@@ -77,11 +77,7 @@ implementation
 // @unit-initialization $561770
 // @unit-finalization $561740
 
-uses SysUtils, Math, Windows, fFilmFile, Globals, GlobalsV, GR_Main,
-  GR_Music, GR_Sound, GI_Main, aMyFunction, aPlayer, aShip, aEFilmEnd, SE_Process,
-  SE_Space, SE_Ship2, SE_Weapon, SE_Star, SE_Planet, SE_Sputnik, SE_Asteroid,
-  aGalaxy, aPlanet, aAsteroid, GI_StarField, GI_StarFieldImg, GI_SpaceImg,
-  GR_Rect, GR_GraphBuf, Classes, fStarMap;
+uses SysUtils, Math, Windows, fFilmFile, Globals, GlobalsV, GR_Main, GR_Music, GR_Sound, GI_Main, aMyFunction, aPlayer, aShip, aEFilmEnd, SE_Process, SE_Space, SE_Ship2, SE_Weapon, SE_Star, SE_Planet, SE_Sputnik, SE_Asteroid, aGalaxy, aPlanet, aAsteroid, GI_StarField, GI_StarFieldImg, GI_SpaceImg, GR_Rect, GR_GraphBuf, Classes, fStarMap;
 
 { @routine $55FD28 TfFilmLoader_Execute }
 procedure TfFilmLoader.Execute;

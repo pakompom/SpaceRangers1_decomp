@@ -6,6 +6,7 @@ interface
 uses GI_MessageLoop, EC_Struct, EC_BlockPar, Types;
 
 type
+  PSpaceImageGI = ^TSpaceImageGI;
   TSpaceImageGI = record // @size $88
     TemplateIndex: Integer; // @offset $00
     FrameIndex: Integer; // @offset $04
@@ -14,6 +15,7 @@ type
     Y: Single; // @offset $10
     Depth: Single; // @offset $14
     InverseDepth: Single; // @offset $18
+    Gap1C: array[0..3] of Byte; { @offset 28 }
     OrbitCenter: TVector3D; // @offset $20
     Unknown38: TVector3D; // @offset $38 Zeroed on creation; use unresolved.
     ImageSize: TPoint; // @offset $50
@@ -21,10 +23,10 @@ type
     PixelPosition: TPoint; // @offset $60
     OrbitStepDegrees: Double; // @offset $68 Per 10 ms callback.
     Unknown70: Integer; // @offset $70 Zeroed on creation; use unresolved.
+    Gap74: array[0..3] of Byte; { @offset 116 }
     OrbitAngleRadians: Double; // @offset $78
     OrbitRadius: Double; // @offset $80
   end;
-  PSpaceImageGI = ^TSpaceImageGI;
 
   TSpaceImgGI = class(TObjectGI) // @size $118
   public
@@ -37,7 +39,7 @@ type
     destructor Destroy; override; // @addr $494F48
     procedure ClearImages; // @addr $494F90
     function AllocateImage(Depth: Single): PSpaceImageGI; // @addr $494FB4 @note "Inserts in descending depth order; reallocates and invalidates earlier pointers."
-    function NearestImageDistance(X, Y: Single): Single; // @addr $495234
+    function NearestImageDistance(X: Single; Y: Single): Single; // @addr $495234
     procedure UpdateImageOrbitAndFrame(Image: PSpaceImageGI); // @addr $4952AC
     procedure ProjectImages; // @addr $495418
     function GetImage(Index: Integer): PSpaceImageGI; // @addr $495484
@@ -52,7 +54,7 @@ type
     procedure Draw(ClipRect: TRect); override; // @addr $4957C4
     procedure LoadSpaceImageProperties(Block: TBlockParEC); // @addr $4957BC @note "Empty in native code."
     constructor Create(Owner: TObjectGI); // @addr $494F0C
-    function AddImage(TemplateIndex: Integer; X, Y, Depth: Single): PSpaceImageGI; // @addr $495074
+    function AddImage(TemplateIndex: Integer; X: Single; Y: Single; Depth: Single): PSpaceImageGI; // @addr $495074
   end;
 
 implementation
@@ -60,8 +62,7 @@ implementation
 // @unit-initialization $4959C8
 // @unit-finalization $495998
 
-uses GlobalsV, EC_OKGF, EC_Mem, EC_CacheGAI, GR_Main, GR_Gi, Windows,
-  aMyFunction, Math;
+uses GlobalsV, EC_OKGF, EC_Mem, EC_CacheGAI, GR_Main, GR_gi, Windows, aMyFunction, Math;
 
 { @routine $494F0C TSpaceImgGI_Create }
 constructor TSpaceImgGI.Create(Owner: TObjectGI);

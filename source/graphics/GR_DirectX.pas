@@ -8,6 +8,10 @@ uses Types;
 
 type
   PDDRect = ^TRect;
+  IDirectDrawClipper = interface;
+  IDirectDrawSurface = interface;
+  PDDOverlayFX = ^TDDOverlayFX;
+  PDDSurfaceDesc = ^TDDSurfaceDesc;
   TDDPixelFormat = record // @size $20
     Size: Cardinal; // @offset $00
     Flags: Cardinal; // @offset $04
@@ -33,7 +37,6 @@ type
     PixelFormat: TDDPixelFormat; // @offset $48
     Caps: Cardinal; // @offset $68
   end;
-  PDDSurfaceDesc = ^TDDSurfaceDesc;
   TDDCaps = record // @size $17C
     Size: Cardinal; // @offset $00
     Caps: Cardinal; // @offset $04
@@ -49,7 +52,6 @@ type
     Reserved: array[0..11] of Cardinal; // @offset $04
     Flags: Cardinal; // @offset $34
   end;
-  PDDOverlayFX = ^TDDOverlayFX;
   TDDGammaRamp = array[0..767] of Word;
   TDDDeviceIdentifier = record // @size $430
     Driver: array[0..511] of AnsiChar; // @offset $00
@@ -58,8 +60,6 @@ type
   end;
   // The mode callback reads only the common descriptor prefix, through RGBBitCount.
   TDDEnumModesCallback = function(const Desc: TDDSurfaceDesc; Context: Pointer): Integer; stdcall;
-  IDirectDrawSurface = interface;
-  IDirectDrawClipper = interface;
   IDirectDraw = interface(IInterface)
     procedure UnrecoveredSlot0C; stdcall; // slot $0C
     function CreateClipper(Flags: Cardinal; out Clipper: IDirectDrawClipper; Outer: IInterface): Integer; stdcall; // slot $10
@@ -221,6 +221,8 @@ const
   DSBPAN_RIGHT = 10000;
 
 type
+  IDirectSoundBuffer = interface;
+  PDSPositionNotify = ^TDSPositionNotify;
   // The engine copies 20 bytes, including the aligned wave-format tail.
   TSoundWaveFormat = record // @size $14
     FormatTag: Word; // @offset 0
@@ -230,6 +232,7 @@ type
     BlockAlign: Word; // @offset 12
     BitsPerSample: Word; // @offset 14
     ExtraSize: Word; // @offset 16
+    Gap12: array[0..1] of Byte; { @offset 18 }
   end;
 
   TDSBufferDesc = record // @size $14
@@ -273,14 +276,10 @@ type
     UnlockTransferRate: Cardinal; // @offset $0C
     PlayCpuOverhead: Cardinal; // @offset $10
   end;
-
-  PDSPositionNotify = ^TDSPositionNotify;
   TDSPositionNotify = record // @size 8
     Offset: Cardinal; // @offset 0
     EventHandle: Cardinal; // @offset 4
   end;
-
-  IDirectSoundBuffer = interface;
   IDirectSound = interface(IInterface)
     ['{279AFA83-4981-11CE-A521-0020AF0BE560}']
     function CreateSoundBuffer(const Desc: TDSBufferDesc; out Buffer: IDirectSoundBuffer; Outer: IInterface): LongInt; stdcall;
@@ -319,10 +318,7 @@ type
     ['{B0210783-89CD-11D0-AF08-00A0C925CD16}']
     function SetNotificationPositions(Count: Cardinal; Positions: PDSPositionNotify): LongInt; stdcall;
   end;
-
-  TDirectSoundCreate = function(Guid: Pointer; out DirectSound: IDirectSound; Outer: IInterface): LongInt; stdcall;
-  TDSEnumCallback = function(Guid: Pointer; Description, Module: PAnsiChar; Context: Pointer): LongBool; stdcall;
-  TDirectSoundEnumerate = function(Callback: TDSEnumCallback; Context: Pointer): LongInt; stdcall;
+  TDSEnumCallback = function (Guid: Pointer; Description: PAnsiChar; Module: PAnsiChar; Context: Pointer): LongBool; stdcall;
 
 var
   IID_IDirectDraw7: TGUID = (D1: $15E65EC0; D2: $3B9C; D3: $11D2; D4: ($B9, $2F, $00, $60, $97, $97, $EA, $5B)); // @addr $617EB8
@@ -338,6 +334,12 @@ function DirectSoundEnumerateA(Callback: TDSEnumCallback; Context: Pointer): Lon
   external 'DSound.dll' name 'DirectSoundEnumerateA'; // @addr $454010
 
 function DirectXErrorText(Code: Integer): AnsiString; // @addr $454018
+
+{$IFDEF DECOMP_METADATA}
+type
+  TDirectSoundCreate = function(Guid: Pointer; out DirectSound: IDirectSound; Outer: IInterface): LongInt; stdcall;
+  TDirectSoundEnumerate = function(Callback: TDSEnumCallback; Context: Pointer): LongInt; stdcall;
+{$ENDIF}
 
 implementation
 

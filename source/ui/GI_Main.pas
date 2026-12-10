@@ -18,9 +18,6 @@ type
   TImageKindYGI = (ikyTopFill=0, ikyCenterFill=1, ikyBottomFill=2, ikyTop=3, ikyCenter=4, ikyBottom=5); // @size $01
   TTextAlignXGI = (taxLeft=0, taxCenter=1, taxRight=2, taxAuto=3); // @size $01
   TTextAlignYGI = (tayTop=0, tayCenter=1, tayCenterEx=2, tayBottom=3, tayAuto=4); // @size $01
-
-procedure BreakUiMessage; // @addr $4A8520 @note "Sets the shared exception-log-copy suppression flag and raises ExceptionBreakMessageGI. Placement in GI_Main is inferred."
-
 function CreateControlByName(Name: WideString; Owner: TObjectGI): TObjectGI; // @addr $4A68F4 @note "Exact type-name lookup; returns nil for unknown names. Placement in GI_Main is inferred from its configuration-helper region."
 
 function ParseImageKindXName(Name: WideString): TImageKindXGI; // @addr $4A776C @note "Exact spelling required; unknown names raise."
@@ -30,18 +27,17 @@ function ParseTextAlignYName(Name: WideString): TTextAlignYGI; // @addr $4A7C18
 function ParseEnabledNameGI(Name: WideString): Boolean; // @addr $4A7D90 @note "True only for Yes, yes, True, true, TRUE or 1."
 function GetColorGI(ColorText: WideString): Cardinal; // @addr $4A7E84 @note "At least three comma-separated components are required; only their low bytes are used."
 function GetPointGI(PointText: WideString): TPoint; // @addr $4A8014
-
-function ParseAutoGeometryFlagsGI(Values: WideString): Integer; // @addr $4A843C @note "Comma-separated pos and size names, trimmed and case-insensitive; unknown names are ignored. Placement in GI_Main is inferred."
-
 function GetFloatPointGI(PointText: WideString): TPointF; // @addr $4A8158
 function GetRectGI(RectText: WideString): TRect; // @addr $4A8280
+function ParseAutoGeometryFlagsGI(Values: WideString): Integer; // @addr $4A843C @note "Comma-separated pos and size names, trimmed and case-insensitive; unknown names are ignored. Placement in GI_Main is inferred."
+procedure BreakUiMessage; // @addr $4A8520 @note "Sets the shared exception-log-copy suppression flag and raises ExceptionBreakMessageGI. Placement in GI_Main is inferred."
 
 implementation
 
 // @unit-initialization $4A8584
 // @unit-finalization $4A8554
 
-uses EC_Str, Classes, GR_Main, GI_PlanetButton, GI_avi, GI_XviD, GI_PSRay, GI_PSRay2, GI_PSRocket, GI_PSLaser, GI_HeavyLaser, GI_LaserCannonRay, GI_Lightning, GI_PSEyes, GI_PSWind, GI_PSSubmesonicCannon, GI_PSDefibrillator, GI_PSPhaser, GI_PSWeapon01, GI_PSWeapon02, GI_PSWeapon06, GI_PSWeapon08, GI_PSWeapon09, GI_PSWeapon13, EC_Struct, GI_AImage, GI_AlphaImage, GI_CheckBox, GI_Circle, GI_CountBar, GI_Door, GI_Edit, GI_Frame, GI_GAI, GI_GAIFile, GI_GI, GI_GraphBuf, GI_GraphButton, GI_Grid, GI_Image, GI_InfiniteImage, GI_Label, GI_Line, GI_MultiImage, GI_Panel, GI_PanelScrollBar, GI_Planet, GI_PolyLine, GI_RadioGroup, GI_RotateImage, GI_RotateImage2, GI_RotateImage5, GI_SBPath, GI_ScrollBar, GI_ShrLight, GI_SimpleButton, GI_SimpleImage, GI_SpaceCircle, GI_SpaceImg, GI_StarField, GI_StarFieldImg, GI_StarFieldM, GI_StatusBar, GI_TextButton, GI_TransImage, GI_Window, GI_Zone, System;
+uses EC_Str, Classes, GR_Main, GI_PlanetButton, GI_avi, GI_XviD, GI_PSRay, GI_PSRay2, GI_PSRocket, GI_PSLaser, GI_HeavyLaser, GI_LaserCannonRay, GI_Lightning, GI_PSEyes, GI_PSWind, GI_PSSubmesonicCannon, GI_PSDefibrillator, GI_PSPhaser, GI_PSWeapon01, GI_PSWeapon02, GI_PSWeapon06, GI_PSWeapon08, GI_PSWeapon09, GI_PSWeapon13, GI_AImage, GI_AlphaImage, GI_CheckBox, GI_Circle, GI_CountBar, GI_Door, GI_Edit, GI_Frame, GI_GAI, GI_GAIFile, GI_GI, GI_GraphBuf, GI_GraphButton, GI_Grid, GI_Image, GI_InfiniteImage, GI_Label, GI_Line, GI_MultiImage, GI_Panel, GI_PanelScrollBar, GI_Planet, GI_PolyLine, GI_RadioGroup, GI_RotateImage, GI_RotateImage2, GI_RotateImage5, GI_SBPath, GI_ScrollBar, GI_ShrLight, GI_SimpleButton, GI_SimpleImage, GI_SpaceCircle, GI_SpaceImg, GI_StarField, GI_StarFieldImg, GI_StarFieldM, GI_StatusBar, GI_TextButton, GI_TransImage, GI_Window, GI_Zone;
 
 { @routine $4A68F4 CreateControlByName }
 function CreateControlByName(Name: WideString; Owner: TObjectGI): TObjectGI;

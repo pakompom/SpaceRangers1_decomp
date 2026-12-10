@@ -27,9 +27,8 @@ type
   end;
 
 function AcquireOrCreateLightPalette(Control: TCacheControlEC): TCLightPalEC; // @addr $489FB8
-
-procedure GetLightPaletteMaskInfo(Mask: Cardinal; Shift, BitCount, LevelCount: PCardinal); // @addr $489FE0
-function BuildLightPalette(Palette: PCardinal; ColorCount: Integer; RedMask, GreenMask, BlueMask: Cardinal): PWord; // @addr $48A020 @note "Returns 64 packed 16-bit brightness levels per source color."
+procedure GetLightPaletteMaskInfo(Mask: Cardinal; Shift: PCardinal; BitCount: PCardinal; LevelCount: PCardinal); // @addr $489FE0
+function BuildLightPalette(Palette: PCardinal; ColorCount: Integer; RedMask: Cardinal; GreenMask: Cardinal; BlueMask: Cardinal): PWord; // @addr $48A020 @note "Returns 64 packed 16-bit brightness levels per source color."
 procedure FreeLightPalette(Palette: PWord); // @addr $48A188
 
 implementation

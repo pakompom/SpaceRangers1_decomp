@@ -63,7 +63,6 @@ type
   end;
 
 var
-  HInstance: Cardinal; // @addr $61B664
   RandSeed: Integer; // @addr $617008
   ExceptObjProc: Pointer; // @addr $61B010
   RaiseExceptionProc: Pointer; // @addr $61B014

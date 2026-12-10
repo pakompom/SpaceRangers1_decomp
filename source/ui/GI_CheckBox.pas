@@ -29,7 +29,7 @@ implementation
 // @unit-initialization $48CBB4
 // @unit-finalization $48CB84
 
-uses Classes, EC_Str, GI_Main;
+uses GR_Main, Classes, EC_Str, GI_Main;
 
 { @routine $48C630 TCheckBoxGI_Create }
 constructor TCheckBoxGI.Create(Owner: TObjectGI);

@@ -2,8 +2,8 @@ unit fInfo;
 // Unit bracket (inferred): CODE 0x0051B870..0x0051F1AB; inclusive evidence, not full bounds.
 // Planetary and station news and paid object search.
 interface
-uses aGalaxy, aPlanet, aItem, GI_Label, GI_MessageLoop, GI_PanelScrollBar, Types,
-  fPanelMain, fPanelPlanet, fPanelRuins;
+uses GI_Main, aGalaxy, aPlanet, aItem, GI_Label, GI_MessageLoop, GI_PanelScrollBar, Types, fPanelMain, fPanelPlanet, fPanelRuins;
+
 type
   TfInfo = class(TMessageLoopGI) // @size $C8
   public
@@ -13,6 +13,7 @@ type
     InfoPanel: TPanelScrollBarGI; // @offset $BC
     InfoContentHeight: Integer; // @offset $C0
     SearchMode: Boolean; // @offset $C4
+    GapC5: array[0..2] of Byte; { @offset 197 }
     constructor Create; // @addr $51B8F4
     destructor Destroy; override; // @addr $51B960
     procedure InitializeLayout; override; // @addr $51B9CC
@@ -24,9 +25,9 @@ type
     procedure ClearInfoContents; // @addr $51C290
     procedure FinishInfoLayout; // @addr $51C2D8
     procedure AddInfoSpacing(Pixels: Integer); // @addr $51C3C0
-    procedure AddInfoHeading(Title, BookmarkText: WideString); // @addr $51C3D8
+    procedure AddInfoHeading(Title: WideString; BookmarkText: WideString); // @addr $51C3D8
     procedure AddInfoText(Text: WideString; Alignment: TTextAlignXGI); // @addr $51C76C
-    procedure AddInfoImageText(ImagePath, Text: WideString); // @addr $51C868
+    procedure AddInfoImageText(ImagePath: WideString; Text: WideString); // @addr $51C868
     procedure AddPlanetInfoText(Planet: TPlanet; Text: WideString); // @addr $51CA88
     procedure AddEquipmentInfoText(Item: TItem; Text: WideString); // @addr $51CCD4
     procedure AddStarInfoText(Star: TStar; Text: WideString); // @addr $51CF14
@@ -41,15 +42,13 @@ type
     procedure ShowSearch; // @addr $51D754
     procedure RunSearch(Sender: TObjectGI); // @addr $51E9D4
   end;
+
 implementation
 
 // @unit-initialization $51F1A4
 // @unit-finalization $51F174
 
-uses Classes, SysUtils, Windows, Math, Globals, GlobalsV, GR_Main, GR_Music,
-  GR_GraphBuf, GI_Main, GI_Image, GI_GraphBuf, GI_GraphButton, GI_GAI, GI_Edit,
-  GI_Panel, aMyFunction, aConst, EC_Str, aPlayer, aShip, aRuins, fShip2,
-  fGov, fEquipmentShop, SE_Planet, SE_Star, GR_gi;
+uses GI_GI, Classes, SysUtils, Windows, Math, Globals, GlobalsV, GR_Main, GR_Music, GR_GraphBuf, GI_Image, GI_GraphBuf, GI_GraphButton, GI_GAI, GI_Edit, GI_Panel, aMyFunction, aConst, EC_Str, aPlayer, aShip, aRuins, fShip2, fGov, fEquipmentShop, SE_Planet, SE_Star, GR_gi;
 
 { @routine $51B8F4 TfInfo_Create }
 constructor TfInfo.Create;

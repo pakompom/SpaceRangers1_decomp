@@ -7,11 +7,11 @@ function AllocEC(ByteCount: Integer): Pointer; // @addr $453998 @note "Uses the 
 function AllocClearEC(ByteCount: Integer): Pointer; // @addr $453A34
 function ReAllocREC(Data: Pointer; ByteCount: Integer): Pointer; // @addr $453AD4 @note "Nonpositive sizes free Data and return nil; raises on allocation failure."
 procedure FreeEC(Data: Pointer); // @addr $453BF0
-procedure FreeFromHeapEC(Heap: Cardinal; Data: Pointer); // @addr $453E44
 // The diagnostics retain AllocEC/AllocClearEC/ReAllocREC for these explicit-heap variants.
 function AllocFromHeapEC(Heap: Cardinal; ByteCount: Integer): Pointer; // @addr $453C04 @note "Raises on allocation failure; does not evict caches."
 function AllocClearFromHeapEC(Heap: Cardinal; ByteCount: Integer): Pointer; // @addr $453C9C @note "Raises on allocation failure; does not evict caches."
 function ReAllocFromHeapREC(Heap: Cardinal; Data: Pointer; ByteCount: Integer): Pointer; // @addr $453D38 @note "Nonpositive sizes free Data and return nil. Raises on allocation failure; does not evict caches."
+procedure FreeFromHeapEC(Heap: Cardinal; Data: Pointer); // @addr $453E44
 // These stack-ABI accessors are handwritten assembly in the native unit.
 function AddPointerOffset(Data: Pointer; ByteOffset: Integer): Pointer; cdecl; // @addr $453E50
 procedure WriteByteEC(Dest: Pointer; Value: Byte); cdecl; // @addr $453E5C

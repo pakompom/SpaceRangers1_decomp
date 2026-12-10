@@ -3,6 +3,7 @@ unit fPanelPlanet;
 // Planet navigation panel; native VMT $602310.
 interface
 uses EC_Struct, GI_MessageLoop, GI_Planet;
+
 type
   TfPanelPlanet = class(TObjectEx) // @size $10
   public
@@ -25,6 +26,7 @@ type
     procedure AdvancePlanetRotation(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $602CAC
     procedure ProcessKeyDown(Key: Cardinal); // @addr $602CC8
   end;
+
 implementation
 
 // @unit-initialization $602DA0

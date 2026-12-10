@@ -2,6 +2,7 @@ unit aConst;
 // Unit bracket (inferred): CODE 0x00611594..0x00613D9B; inclusive evidence, not full bounds.
 // Game constants, item sizing and localized text.
 interface
+uses Windows;
 
 type
   // Script constants t_Food..t_UselessItem. No item class uses t_Artefact.
@@ -18,6 +19,7 @@ type
     t_Weapon13 = 45, t_Weapon14 = 46, t_Weapon15 = 47, t_Protoplasm = 48, t_UselessItem = 49
   ); // @size $01
   TGoodsIndex = t_Food..t_Narcotics;
+
 const
   // SR1 weapon names for the script's t_Weapon1..15.
   t_PhotonGun = t_Weapon1;
@@ -39,6 +41,7 @@ const
   WeaponCategoryItemType = t_PhotonGun;
 
 type
+  PItemSizeFactors = ^TItemSizeFactors;
   TItemTypeMask = set of TItemType; // @size $07
   // Script constants t_Kling..t_SB, with descriptive names for the stations t_RC..t_SB.
   TShipType = (t_Kling = 0, t_Ranger = 1, t_Transport = 2, t_Pirate = 3, t_Warrior = 4, t_Tranclucator = 5,
@@ -49,7 +52,6 @@ type
     gscWarrior = 5, gscKling = 6); // @size $01
   TGreetingShipCategories = set of TGreetingShipCategory; // @size $01
   TItemSizeFactors = array[1..5] of Single;
-  PItemSizeFactors = ^TItemSizeFactors;
   TPercent = 0..100; // @size $01
   TNonRangerRelation = 0..100; // @size $01
   // Owner of a planet or ship; for an item, the race that made it.
@@ -65,8 +67,10 @@ type
   TRelationLevels = set of TRelationLevel; // @size $01
   TShipStatistic = (ssShipsKilled = 0, ssPiratesKilled = 1, ssKlissansKilled = 2, ssSystemsLiberated = 3); // @size $01
   // Machpella endgame state, the script's ScenarioState.
+  {$Z4}
   TScenarioState = (scenNone = 0, scenAllianceAgainstRachekhan = 1, scenMachpellaFled = 2,
     scenPeaceRachekhanAtLarge = 3, scenPeaceRachekhanDestroyed = 4); // @size $04
+  {$Z1}
   TRelationChangeMode = (rcmCapAt = 0, rcmRaiseTo = 1, rcmIncrease = 2, rcmDecrease = 3, rcmDecreaseWithFloor20 = 4); // @size $01
   // Native TStandartCnt.
   TStandardCount = (scZero = 0, scMini = 1, scSmall = 2, scAverage = 3, scBig = 4, scHuge = 5); // @size $01
@@ -78,6 +82,7 @@ type
   TQuestType = (qtSendLetter = 0, qtKillShip = 1, qtPlanetQuest = 2, qtDefendSystem = 3, qtDefendShip = 4); // @size $01
   TQuestTuning = record // @size $0C
     RewardCapitalPercent: Byte; // @offset $00
+    Gap1: array[0..2] of Byte; { @offset 1 }
     BaseDuration: Integer; // @offset $04
     BaseRewardMoney: Integer; // @offset $08
   end;
@@ -87,9 +92,11 @@ type
     htTranclucator = 12, htStation = 13); // @size $01
   THullShipTypeMask = set of THullType; // @size $02
   TTransportType = (ttTransport = 0, ttLiner = 1, ttDiplomat = 2); // @size $01
+
 const
   // Makes SpawnTransport roll the transport type.
   RandomTransportHullType = htRanger;
+
 type
   TGovernmentGoodsFactors = packed record // @size $18
     PriceFactor: Double; // @offset $00
@@ -100,46 +107,55 @@ type
     PriceFactor: Double; // @offset $00
     StockFactor: Double; // @offset $08
     Legal: Boolean; // @offset $10 Read by ship purchases and sales.
+    Gap11: array[0..6] of Byte; { @offset 17 }
   end;
   TPlanetRaceMarket = packed record // @size $E8
     InventionProgressScale: Single; // @offset $00
     InitialInventionBoostCount: Integer; // @offset $04 Planet generation $5C1155.
     Goods: array[TGoodsIndex] of TPlanetRaceGoodsRule; // @offset $08
     GovernmentRollThresholds: array[0..4] of Byte; // @offset $C8 Indexed by Ord(TPlanetGovernment).
+    GapCD: array[0..2] of Byte; { @offset 205 }
     RevolutionChance: Single; // @offset $D0 Used by $5C3748.
     FriendlyRelationScale: Single; // @offset $D4 Transport relation to another transport.
     PirateRelationFactor: Single; // @offset $D8 Transport relation to a pirate.
     UnknownRelationFactor: Single; // @offset $DC Native third relation factor.
     MaximumPirateRelation: Byte; // @offset $E0 Planet relation cap (35–80), $5C6448.
+    GapE1: array[0..6] of Byte; { @offset 225 }
   end;
   TWeaponDamageMode = (wmHullDamage = 0, wmEngineOutputLoss = 1, wmEquipmentWear = 2); // @size $01
+  // A subrange because native code indexes the tracks with byte counters.
+  TInventionTrack = 0..39; // @size $01
+  TTechLevel = 1..8; // @size $01
   TWeaponInfo = record // @size $44
     RequiredTechLevel: Byte; // @offset $00 Checked by ship weapon purchases.
+    Gap1: array[0..2] of Byte; { @offset 1 }
     PriceFactor: Single; // @offset $04
     MinDamage: Byte; // @offset $08
     MaxDamage: Byte; // @offset $09
+    GapA: array[0..1] of Byte; { @offset 10 }
     Weight: Integer; // @offset $0C
     Range: Integer; // @offset $10
     ShotSpeedPercent: Integer; // @offset $14 Subtracted from 100% for turn shot timing.
     SizeInvention: TInventionTrack; // @offset $18
     RangeInvention: TInventionTrack; // @offset $19
     Mode: TWeaponDamageMode; // @offset $1A
+    Gap1B: array[0..0] of Byte; { @offset 27 }
     SplashRadius: Single; // @offset $1C Used by the Submesonic Gun and Field Annihilator in TStar.NextDay.
     MineralDivisor: Single; // @offset $20 Divides asteroid and natural-goods mineral yield.
     DamageLevelFactors: array[TTechLevel] of Single; // @offset $24
   end;
-type
   TOwnerSet = set of TOwnerId; // @size $01
   TAwardType = (atForLiberationSystem = 0, atForAccomplishment = 1, atForSecretMission = 2, atForCowardice = 3,
     atForPerfidy = 4); // @size $01
   TAwardTypeMask = set of TAwardType; // @size $01
   TSkill = (skAccuracy = 0, skMobility = 1, skTechnical = 2, skTrader = 3, skCharm = 4, skLeadership = 5); // @size $01
   TSkillLevel = 0..5; // @size $01
-  TTechLevel = 1..8; // @size $01
+
 var
   IntegrityDataBegin: Cardinal = 0; // @addr $61899C
   DialogueLinePrefix: WideString = '    '; // @addr $6189A0
   GalaxyStarCount: Integer = 50; // @addr $6189A4
+
 type
   TDifLevelInfo = packed record // @size $44
     CareerExperienceFactor: Single; // @offset $00
@@ -154,14 +170,17 @@ type
     StartingHullCapacityBonus: Integer; // @offset $24 Added to starting hull weight and hull points by $51308C.
     InitialCommunicatorResearch: Byte; // @offset $28
     CommunicatorResearchDecayPercent: Byte; // @offset $29 Daily research slows by this percentage every 90 turns.
+    Gap2A: array[0..1] of Byte; { @offset 42 }
     NodeDepositGraceFactor: Single; // @offset $2C Scales the initial and recurring node-deposit grace periods.
     InitialKlissanOccupationPercent: Byte; // @offset $30
+    Gap31: array[0..2] of Byte; { @offset 49 }
     LiberationGroupInterval: Integer; // @offset $34
     MotherShipHullFactor: Single; // @offset $38 Read by TKling.InitMotherShip $543F6C.
     MarketPriceSpreadReduction: Single; // @offset $3C Narrows market bounds by a fraction of the lower half-spread.
     HoleCreationRandomMaximum: Integer; // @offset $40 Inclusive upper bound for the daily black-hole roll.
   end;
   TDifficulty = (dfEasy = 0, dfNormal = 1, dfHard = 2, dfExpert = 3); // @size $01
+
 var
   DifficultyModifiers: array[TDifficulty] of TDifLevelInfo = (
     (
@@ -245,6 +264,7 @@ var
       HoleCreationRandomMaximum: 200
     )
   ); // @addr $6189A8
+
 type
   TEconomyInfo = packed record // @size $0C
     InternalName: WideString; // @offset $00
@@ -256,6 +276,7 @@ type
     DisplayName: WideString; // @offset $04 Initialized by $611594.
     Reserved08: array[0..3] of Byte; // @offset $08 Unresolved native data.
   end;
+
 var
   RelationInfo: array[TRelationLevel] of TRelationTypeInfo = (
     (InternalName: 'War'; DisplayName: 'Враждебное'; Reserved08: (0, 0, 0, 0)),
@@ -269,10 +290,12 @@ var
     (InternalName: 'Mixed'; DisplayName: 'Смешанная'; InventionProgressScale: 1.0),
     (InternalName: 'Industrial'; DisplayName: 'Индустриальная'; InventionProgressScale: 1.399999976158142)
   ); // @addr $618AF4
+
 type
   TShipTypeInfo = record // @size $04
     InternalName: WideString; // @offset $00
   end;
+
 var
   ShipTypeInfo: array[TShipType] of TShipTypeInfo = (
     (InternalName: 'Kling'),
@@ -286,14 +309,17 @@ var
     (InternalName: 'WB'),
     (InternalName: 'SB')
   ); // @addr $618B18
+
 type
   TStatusInfo = packed record // @size $28
     Name: WideString; // @offset $00
+    Gap4: array[0..3] of Byte; { @offset 4 }
     MinimumWealthToAverageRatio: Double; // @offset $08
     MinimumWealthToBestRatio: Double; // @offset $10
     MinimumStrengthToAverageRatio: Double; // @offset $18
     MinimumStrengthToBestRatio: Double; // @offset $20
   end;
+
 var
   CareerTuning: array[TRangerCareer] of TStatusInfo = (
     (Name: 'Торгос'; MinimumWealthToAverageRatio: 1.5; MinimumWealthToBestRatio: 0.4; MinimumStrengthToAverageRatio: 0.9; MinimumStrengthToBestRatio: 0.3),
@@ -305,16 +331,19 @@ var
     'Pirate',
     'Warrior'
   ); // @addr $618BB8
+
 type
   TTransportTypeInfo = record // @size $04
     DisplayName: WideString; // @offset $00
   end;
+
 var
   TransportTypeInfo: array[TTransportType] of TTransportTypeInfo = (
     (DisplayName: 'Транспорт'),
     (DisplayName: 'Пассажирский лайнер'),
     (DisplayName: 'Дипломат')
   ); // @addr $618BC4
+
 type
   // English ShipType.Kling names.
   TKlingType = (ktMakhpella = 0, ktEgemon = 1, ktNondus = 2, ktKatauri = 3, ktRoggit = 4, ktMutenok = 5); // @size $01
@@ -326,7 +355,9 @@ type
     StrengthCap: Double; // @offset $10 Relative to the strongest ranger; generation can remove weapons/shield.
     NodeBase: Word; // @offset $18 Randomized to 0.5..1.5 times this amount in $5443C4.
     RankPoints: Word; // @offset $1A Unseen ranger progression samples between the smallest and largest Klissan rewards.
+    Gap1C: array[0..3] of Byte; { @offset 28 }
   end;
+
 var
   KlissanInfo: array[TKlingType] of TKlingTypeInfo = (
     (DisplayName: 'Матка'; SystemCountLimit: 1; Reserved05: (0, 0, 0); MoneyFactor: 10.0; StrengthCap: 10.0; NodeBase: 100; RankPoints: 250),
@@ -461,6 +492,7 @@ var
   RepairableEquipmentTypes: TItemTypeMask = [t_FuelTanks..t_EyesOfMachpella]; // @addr $618EBC
   RepairableArtefactTypes: TItemTypeMask = [t_ArtefactHull..t_ArtefactAntigrav]; // @addr $618EC4
   ImprovableEquipmentTypes: TItemTypeMask = [t_Hull..t_VortexProjector]; // @addr $618ECC Filter used by TShip.ImproveMostValuableEquipment.
+
 type
   TGoodsInfo = packed record // @size $24
     InternalName: WideString; // @offset $00
@@ -471,6 +503,7 @@ type
     MaxPrice: Integer; // @offset $14
     EconomyPriceFactors: array[TPlanetEconomy] of Single; // @offset $18 Planet market update multiplies prices by this factor.
   end;
+
 var
   GoodsMarket: array[TGoodsIndex] of TGoodsInfo = (
     (InternalName: 'Food'; DisplayName: 'Продовольствие'; BaseStock: 300; MinPrice: 11; BasePrice: 15; MaxPrice: 19; EconomyPriceFactors: (0.8500000238418579, 1.0, 1.149999976158142)),
@@ -498,9 +531,7 @@ var
   DefenseFactorByLevel: array[TTechLevel] of Single = (0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6); // @addr $619078
   ItemSizeFactors: TItemSizeFactors = (2.0, 1.5, 1.0, 0.7, 0.5); // @addr $619098
   WeaponRangeFactors: array[1..5] of Single = (0.9, 0.95, 1.0, 1.05, 1.1); // @addr $6190AC
-type
-  // A subrange because native code indexes the tracks with byte counters.
-  TInventionTrack = 0..39; // @size $01
+
 const
   invHullSize = 0;
   invHull = 1;
@@ -542,13 +573,16 @@ const
   invTachionCleaverRange = 37;
   invVortexProjectorSize = 38;
   invVortexProjectorRange = 39;
+
 type
   tInventionInfo = packed record // @size $08
     DisplayName: WideString; // @offset $00
     MaximumLevel: Byte; // @offset $04 Research percentage step is 100 / MaximumLevel.
     InitialLevel: Byte; // @offset $05 Initial 40-entry research state.
     RequiredMainTechLevel: Byte; // @offset $06 Checked against InventionLevels[invTechLevel].
+    Gap7: array[0..0] of Byte; { @offset 7 }
   end;
+
 var
   PlanetInventionInfo: array[TInventionTrack] of tInventionInfo = (
     (DisplayName: 'Размер корпуса корабля'; MaximumLevel: 5; InitialLevel: 5; RequiredMainTechLevel: 1),
@@ -819,6 +853,7 @@ var
       DamageLevelFactors: (1.0, 1.2, 1.4, 1.6, 1.8, 2.1, 2.8, 3.5)
     )
   ); // @addr $619200
+
 type
   TOwnerInfo = packed record // @size $18
     InternalName: WideString; // @offset $00
@@ -832,9 +867,11 @@ type
     InternalName: WideString; // @offset $00
     DisplayName: WideString; // @offset $04
     RevolutionRelationDelta: array[TRangerCareer] of ShortInt; // @offset $08 Read by TriggerGovernmentRevolution $5C3380.
+    GapB: array[0..0] of Byte; { @offset 11 }
     QuestOfferProbabilities: array[TQuestType] of Single; // @offset $0C
     Goods: array[TGoodsIndex] of TGovernmentGoodsFactors; // @offset $20
   end;
+
 var
   OwnerInfo: array[TOwnerId] of TOwnerInfo = (
     (InternalName: 'Maloc'; DisplayName: 'Малоки'; FuelPriceFactor: 0.699999988079071; FearThresholdScale: 0.800000011920929; Reserved10: (255, 0, 0, 0); ColorTag: '<color=255,000,000>'),
@@ -846,7 +883,7 @@ var
     (InternalName: 'None'; DisplayName: 'Неизвестно'; FuelPriceFactor: 1.0; FearThresholdScale: 1.0; Reserved10: (255, 255, 255, 0); ColorTag: '<color=255,000,255>')
   ); // @addr $6195FC
   CoalitionOwners: TOwnerSet = [oiMaloc..oiGaal]; // @addr $6196A4 Native owner-set test in TStar.LoadFromBuffer.
-  OwnerRelations: array[TOwnerId, TOwnerId] of Byte = (
+  OwnerRelations: array[TOwnerId] of array[TOwnerId] of Byte = (
     (100, 80, 70, 40, 60, 0, 0),
     (70, 100, 70, 30, 40, 0, 0),
     (50, 40, 100, 70, 90, 0, 0),
@@ -855,52 +892,7 @@ var
     (0, 0, 0, 0, 0, 100, 0),
     (0, 0, 0, 0, 0, 0, 100)
   ); // @addr $6196A8 Transport generation and relations.
-
-procedure InitializeGameplayConfig; // @addr $611594
-
-function ShipToHullType(Ship: TObject): THullType; // @addr $612A18
-
-function GetAverageItemSize(ItemType: TItemType): Integer; // @addr $6123B4
-function LocalizedText(const Path: WideString): WideString; // @addr $612B48
-function LocalizedColorText(const Path: WideString): WideString; // @addr $612D74
-procedure ExpandLocalizedTextMarkup(var Text: WideString); // @addr $613004
-
-function PickLocalizedTextVariant(const Path: WideString; SeedOffset: Integer): WideString; // @addr $6131E8
-
-function IsKnownOwnerName(const Name: WideString): Boolean; // @addr $611DA0
-
-function MatchesOwnerName(OwnerId: TOwnerId; const Name: WideString): Boolean; // @addr $611EA0
-
-function PickRandomEquipmentOwner(RandomValue: Dword): TOwnerId; // @addr $611F08
-
-function OwnerFromInternalName(const Tag: WideString): TOwnerId; // @addr $611CC8
-
-function OwnerToRace(OwnerId: TOwnerId): TRaceId; // @addr $611A28
-
-function RaceToOwner(RaceId: TRaceId): TOwnerId; // @addr $611A98
-
-function GetOwnerDamageColor(OwnerId: TOwnerId): Cardinal; // @addr $611B0C
-
-function OwnerToSys(OwnerId: TOwnerId): WideString; // @addr $611BC8
-
-function SysToReward(const Name: WideString): TAwardType; // @addr $611F68
-function MatchesCareerName(Career: TRangerCareer; const Name: WideString): Boolean; // @addr $611F1C
-
-function GetWeaponResourceName(ItemType: TItemType): WideString; // @addr $6120F8
-function IsWeaponItemType(ItemType: TItemType): Boolean; // @addr $6120F0
-
-function IsFinalScenarioActive: Boolean; // @addr $611A14
-
-function StandardToItemTechLevel(ItemType: TItemType; StandardLevel: ShortInt; Seed: Cardinal): Integer; // @addr $6127B4
-
-procedure GetItemSizeBounds(ItemType: TItemType; SizeClass: TStandardCount; var Minimum, Maximum: Integer); // @addr $612540 @note "scZero gives the full size range."
-
-function GenerateItemSize(ItemType: TItemType; SizeClass: TStandardCount; Seed: Cardinal): Integer; // @addr $6126D0 @note "scZero gives the minimum size, like the lower end of scMini."
-
-function GetCommunicatorCost: Integer; // @addr $612B34
-
 // Native protection interval: includes the constant tables below this address.
-var
   PlanetRaceMarket: array[TRaceId] of TPlanetRaceMarket = (
     (
       InventionProgressScale: 0.85;
@@ -1003,15 +995,13 @@ var
       MaximumPirateRelation: 35
     )
   ); // @addr $6196DC
-  PlanetEquipmentOfferQuotas: array[TRaceId, 0..8] of Integer = (
+  PlanetEquipmentOfferQuotas: array[TRaceId] of array[0..8] of Integer = (
     (1, 1, 2, 1, 1, 1, 1, 2, 6),
     (1, 1, 2, 2, 1, 2, 1, 2, 5),
     (1, 1, 2, 1, 2, 1, 1, 2, 5),
     (1, 1, 2, 1, 1, 2, 1, 1, 4),
     (1, 1, 2, 1, 2, 1, 2, 2, 4)
   ); // @addr $619B64 Target counts for hull, fuel, engine, radar, scanner, robot, hook, shield and weapons.
-
-var
   RangerCenterEquipmentQuotas: array[t_Hull..WeaponCategoryItemType] of Integer = (1, 1, 1, 1, 1, 2, 1, 2, 3); // @addr $619C18
   PirateBaseEquipmentQuotas: array[t_Hull..WeaponCategoryItemType] of Integer = (1, 1, 2, 1, 2, 1, 2, 1, 5); // @addr $619C3C
   MilitaryBaseEquipmentQuotas: array[t_Hull..WeaponCategoryItemType] of Integer = (1, 1, 1, 1, 1, 2, 1, 2, 4); // @addr $619C60
@@ -1063,14 +1053,17 @@ var
     (InternalName: 'Republic'; DisplayName: 'Республика'; RevolutionRelationDelta: (10, -20, 0); QuestOfferProbabilities: (0.20000000298023224, 0.30000001192092896, 0.800000011920929, 0.8999999761581421, 0.8999999761581421); Goods: ((PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.1; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 0.8; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 0.7; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.1; StockFactor: 0.7; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)))),
     (InternalName: 'Democracy'; DisplayName: 'Демократия'; RevolutionRelationDelta: (15, -30, 0); QuestOfferProbabilities: (0.20000000298023224, 0.30000001192092896, 0.800000011920929, 0.8999999761581421, 0.8999999761581421); Goods: ((PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.1; StockFactor: 1.0; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 0.8; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.0; StockFactor: 0.5; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0)), (PriceFactor: 1.1; StockFactor: 0.6; Reserved10: (1, 0, 0, 0, 0, 0, 0, 0))))
   ); // @addr $619FA8
+
 type
   TCoalitionRank = (crRookie = 0, crCadet = 1, crPilot = 2, crWingman = 3, crLeader = 4, crAce = 5, crCommander = 6); // @size $01
   TCoalitionRanks = set of TCoalitionRank; // @size $01
   TRewardInfo = packed record // @size $0C
     AwardId: Byte; // @offset $00
+    Gap1: array[0..2] of Byte; { @offset 1 }
     Name: WideString; // @offset $04
     Text: WideString; // @offset $08
   end;
+
 var
   CoalitionAwardConfigNames: array[TAwardType] of WideString = (
     'ForLiberationSystem',
@@ -1097,7 +1090,7 @@ var
     'sCharm',
     'sLeadership'
   ); // @addr $61A448 Used by scanner skill descriptions $58069C.
-  SkillTrainingCosts: array[TSkillLevel, TSkill] of Word = (
+  SkillTrainingCosts: array[TSkillLevel] of array[TSkill] of Word = (
     (0, 0, 0, 0, 0, 0),
     (160, 160, 140, 140, 120, 120),
     (320, 320, 280, 280, 240, 240),
@@ -1105,7 +1098,7 @@ var
     (640, 640, 560, 560, 480, 480),
     (800, 800, 700, 700, 600, 600)
   ); // @addr $61A460
-  SkillEffectValues: array[TSkillLevel, TSkill] of Word = (
+  SkillEffectValues: array[TSkillLevel] of array[TSkill] of Word = (
     (0, 0, 0, 40, 0, 0),
     (20, 20, 10, 50, 10, 1),
     (40, 40, 20, 60, 20, 2),
@@ -1126,6 +1119,36 @@ var
   MinimumShipMass: Integer; // @addr $61D0F8 Initialized to Round(500 * ItemSizeFactors[5] * 2).
   MaximumShipMass: Integer; // @addr $61D0FC Initialized to Round(500 * ItemSizeFactors[1] * 2).
   InitialGoodsMarket: array[TGoodsIndex] of TGoodsInfo; // @addr $61D100 Snapshot made by $611594.
+procedure InitializeGameplayConfig; // @addr $611594
+function IsFinalScenarioActive: Boolean; // @addr $611A14
+function OwnerToRace(OwnerId: TOwnerId): TRaceId; // @addr $611A28
+
+function RaceToOwner(RaceId: TRaceId): TOwnerId; // @addr $611A98
+
+function GetOwnerDamageColor(OwnerId: TOwnerId): Cardinal; // @addr $611B0C
+
+function OwnerToSys(OwnerId: TOwnerId): WideString; // @addr $611BC8
+function OwnerFromInternalName(const Tag: WideString): TOwnerId; // @addr $611CC8
+function IsKnownOwnerName(const Name: WideString): Boolean; // @addr $611DA0
+
+function MatchesOwnerName(OwnerId: TOwnerId; const Name: WideString): Boolean; // @addr $611EA0
+
+function PickRandomEquipmentOwner(RandomValue: Dword): TOwnerId; // @addr $611F08
+function MatchesCareerName(Career: TRangerCareer; const Name: WideString): Boolean; // @addr $611F1C
+function SysToReward(const Name: WideString): TAwardType; // @addr $611F68
+function IsWeaponItemType(ItemType: TItemType): Boolean; // @addr $6120F0
+function GetWeaponResourceName(ItemType: TItemType): WideString; // @addr $6120F8
+function GetAverageItemSize(ItemType: TItemType): Integer; // @addr $6123B4
+procedure GetItemSizeBounds(ItemType: TItemType; SizeClass: TStandardCount; var Minimum: Integer; var Maximum: Integer); // @addr $612540 @note "scZero gives the full size range."
+function GenerateItemSize(ItemType: TItemType; SizeClass: TStandardCount; Seed: Cardinal): Integer; // @addr $6126D0 @note "scZero gives the minimum size, like the lower end of scMini."
+function StandardToItemTechLevel(ItemType: TItemType; StandardLevel: ShortInt; Seed: Cardinal): Integer; // @addr $6127B4
+function ShipToHullType(Ship: TObject): THullType; // @addr $612A18
+function GetCommunicatorCost: Integer; // @addr $612B34
+function LocalizedText(const Path: WideString): WideString; // @addr $612B48
+function LocalizedColorText(const Path: WideString): WideString; // @addr $612D74
+procedure ExpandLocalizedTextMarkup(var Text: WideString); // @addr $613004
+
+function PickLocalizedTextVariant(const Path: WideString; SeedOffset: Integer): WideString; // @addr $6131E8
 
 implementation
 

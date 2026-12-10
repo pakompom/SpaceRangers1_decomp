@@ -3,16 +3,15 @@ unit SE_Planet;
 
 interface
 
-uses Classes, EC_BlockPar, EC_Struct, GI_AlphaImage, GI_GAI, GI_Image, GI_MessageLoop, GI_Planet, GR_GraphBuf, SE_Space, Types;
+uses aConst, Classes, EC_BlockPar, EC_Struct, GI_AlphaImage, GI_GAI, GI_Image, GI_MessageLoop, GI_Planet, GR_GraphBuf, SE_Space, Types;
 
 type
   PPlanetMapOrbitPoint = ^TPlanetMapOrbitPoint;
+  PPlanetCollisionCircle = ^TPlanetCollisionCircle;
   TPlanetMapOrbitPoint = packed record // @size $0C
     Position: TPoint; // @offset $00
     PixelOffset: Integer; // @offset $08  Byte offset in the minimap's 16-bit pixel buffer.
   end;
-
-  PPlanetCollisionCircle = ^TPlanetCollisionCircle;
   TPlanetCollisionCircle = packed record // @size $18
     Next: PPlanetCollisionCircle; // @offset $00
     Prev: PPlanetCollisionCircle; // @offset $04
@@ -44,7 +43,7 @@ type
     MapOrbitPoints: PPlanetMapOrbitPoint; // @offset $98  Owned raw allocation.
     CollisionCircle: PPlanetCollisionCircle; // @offset $9C
     MinimapOwner: TOwnerId; // @offset $A0 Selects the Bm.Planet.M.<owner> minimap icon.
-
+    GapA1: array[0..2] of Byte; { @offset 161 }
     procedure CopyTo(Destination: TObjectSE); override; // @addr $606E6C @slot $00 @note "Destination must be a TPlanetSE. Copies configuration, not attached controls/timers."
     procedure AttachToSpace(ASpace: TSpaceSE); override; // @addr $606EF8
     procedure DetachFromSpace; override; // @addr $607238
@@ -66,18 +65,17 @@ type
     procedure QueueImageLoad(PendingLoads: TList; Owner: TObjectGI); override; // @addr $608C50
   end;
 
-function AllocatePlanetCollisionCircle: PPlanetCollisionCircle; // @addr $608D28 @note "Links a new entry at the head; only links are initialized."
-procedure FreePlanetCollisionCircle(Entry: PPlanetCollisionCircle); // @addr $608D50
-
 var
   FirstPlanetCollisionCircle: PPlanetCollisionCircle = nil; // @addr $618998
+function AllocatePlanetCollisionCircle: PPlanetCollisionCircle; // @addr $608D28 @note "Links a new entry at the head; only links are initialized."
+procedure FreePlanetCollisionCircle(Entry: PPlanetCollisionCircle); // @addr $608D50
 
 implementation
 
 // @unit-initialization $608DB4
 // @unit-finalization $608D84
 
-uses SysUtils, Math, EC_Str, SE_Star, GlobalsV, Globals, GR_Main, GI_Main, aConst, aMyFunction, EC_Mem, EC_Cache, EC_CacheBitmap, Windows, SE_Process;
+uses SysUtils, Math, EC_Str, SE_Star, GlobalsV, Globals, GR_Main, GI_Main, aMyFunction, EC_Mem, EC_Cache, EC_CacheBitmap, Windows, SE_Process;
 
 { @routine $606E6C TPlanetSE_CopyTo }
 procedure TPlanetSE.CopyTo(Destination: TObjectSE);

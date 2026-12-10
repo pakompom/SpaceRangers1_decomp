@@ -3,6 +3,7 @@ unit aRuinsSB;
 // Station service class; native parent TRuins, no added fields.
 interface
 uses aRuins, aShip, aGalaxy;
+
 type
   TSB = class(TRuins) // @size $238
   public
@@ -17,12 +18,13 @@ type
     function GetRepairCost(Ship: TShip): Integer; // @addr $521CE8
     procedure RepairShip(Ship: TShip); // @addr $521DEC
   end;
+
 implementation
 
 // @unit-initialization $521ED8
 // @unit-finalization $521EA8
 
-uses aItem, aConst, aMyFunction, aPlanet, aGalaxy, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
+uses GR_Main, SE_Process, aItem, aConst, aMyFunction, aPlanet, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
 
 { @routine $5208E8 TSB_Init }
 procedure TSB.Init(Star: TStar);

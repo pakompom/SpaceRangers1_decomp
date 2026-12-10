@@ -11,7 +11,7 @@ type
     ImageCache: TCBitmapControlEC; // @offset $100
     RotationCache: TCRotateBufControlEC; // @offset $104
     Angle: Byte; // @offset $108
-
+    Gap109: array[0..2] of Byte; { @offset 265 }
     constructor Create(Owner: TObjectGI); // @addr $47D55C
     destructor Destroy; override; // @addr $47D5E0
     procedure Clear; override; // @addr $47D62C @note "Preserves both cache keys."

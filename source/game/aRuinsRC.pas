@@ -3,6 +3,7 @@ unit aRuinsRC;
 // Ranger center: native VMT $583358, parent TRuins, no added fields.
 interface
 uses aRuins, aShip, aGalaxy;
+
 type
   TRC = class(TRuins) // @size $238
   public
@@ -16,12 +17,13 @@ type
     procedure RefreshEquipmentShopInventory; // @addr $583F80
     function CalculateEquipmentShopTargetCount: Integer; // @addr $584854
   end;
+
 implementation
 
 // @unit-initialization $5848E4
 // @unit-finalization $5848B4
 
-uses aItem, aConst, aMyFunction, aPlanet, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
+uses GR_Main, SE_Process, aItem, aConst, aMyFunction, aPlanet, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
 
 { @routine $5833F4 TRC_Destroy }
 destructor TRC.Destroy;

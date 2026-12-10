@@ -3,6 +3,7 @@ unit aRuinsWB;
 // Station service class; native parent TRuins, no added fields.
 interface
 uses aRuins, aShip, aGalaxy;
+
 type
   TWB = class(TRuins) // @size $238
   public
@@ -17,12 +18,13 @@ type
     function GetRepairCost(Ship: TShip): Integer; // @addr $5206B4
     procedure RepairShip(Ship: TShip); // @addr $520750
   end;
+
 implementation
 
 // @unit-initialization $5207F8
 // @unit-finalization $5207C8
 
-uses aItem, aConst, aMyFunction, aPlanet, aGalaxy, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
+uses GR_Main, SE_Process, aItem, aConst, aMyFunction, aPlanet, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
 
 { @routine $51F294 TWB_Init }
 procedure TWB.Init(Star: TStar);

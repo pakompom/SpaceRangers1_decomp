@@ -3,6 +3,7 @@ unit fJump;
 // Travel advances turn calculation before loading the destination's assets.
 interface
 uses GI_MessageLoop;
+
 type
   TfJump = class(TMessageLoopGI) // @size $BC
   public
@@ -17,11 +18,11 @@ type
     procedure SetProgress(Value: Single); // @addr $55A188
     procedure SelectMusic; override; // @addr $55A270
   end;
+
 implementation
 // @unit-initialization $55A2A4
 // @unit-finalization $55A274
-uses SysUtils, Classes, Math, EC_Struct, GR_Main, GI_Main, GI_Image, Globals, GlobalsV,
-  aPlayer, aShip, aGalaxy, aCalc, aScript, aMyFunction, fLoad, fStarMap;
+uses SysUtils, Classes, Math, EC_Struct, GR_Main, GI_Main, GI_Image, Globals, GlobalsV, aPlayer, aShip, aGalaxy, aCalc, aScript, aMyFunction, fLoad, fStarMap;
 
 { @routine $559CCC TfJump_OnOpen }
 procedure TfJump.OnOpen;

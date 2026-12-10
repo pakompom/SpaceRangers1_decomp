@@ -6,7 +6,7 @@ interface
 uses Classes, EC_Struct, GI_MessageLoop, GI_Tail, ab_Global, GR_Sound;
 
 type
-  TabObject = class(TObjectEx) // @size $90 @methodorder source
+  TabObject = class(TObjectEx) // @size $90
   public
     Prev: TabObject; // @offset $04
     Next: TabObject; // @offset $08
@@ -49,19 +49,18 @@ type
     procedure Advance; virtual; // @addr $50B120 @slot $08
     procedure UpdateVisuals; virtual; // @addr $50B790 @slot $0C
     procedure QueueImageLoad(PendingLoads: TList; Owner: TObjectGI); virtual; // @addr $50B794 @slot $10
-    function RandomRange(BoundA, BoundB: Integer): Integer; // @addr $50B798
+    function RandomRange(BoundA: Integer; BoundB: Integer): Integer; // @addr $50B798
     procedure ChangeSpeed(Delta: Double); // @addr $50AFBC
   end;
 
+var
+  FirstArcadeObject: TabObject = nil; // @addr $6186F0
+  LastArcadeObject: TabObject = nil; // @addr $6186F4
 procedure ab_Object_Clear; // @addr $50B7F4
 procedure ab_Object_Add(Obj: TabObject); // @addr $50B80C
 procedure ab_Object_Delete(Obj: TabObject); // @addr $50B840
 procedure ab_Object_QueueImageLoads(PendingLoads: TList; Owner: TObjectGI); // @addr $50B884
 procedure ab_Object_UpdateSounds; // @addr $50B8B0
-
-var
-  FirstArcadeObject: TabObject = nil; // @addr $6186F0
-  LastArcadeObject: TabObject = nil; // @addr $6186F4
 
 implementation
 

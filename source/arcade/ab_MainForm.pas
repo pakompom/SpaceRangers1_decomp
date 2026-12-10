@@ -2,36 +2,36 @@ unit ab_MainForm;
 // Unit bracket (inferred): CODE 0x004FC658..0x005095C3; inclusive evidence, not full bounds.
 // Native TfAB VMT +$0C is the software and Direct3D frame renderer.
 interface
-uses SE_Ship2, EC_Buf, GI_MessageLoop, GI_Panel, GI_PolyLine, EC_Struct, EC_BlockPar, Types, Classes, GI_GAI, GI_Label, aPath, ab_Space, SE_Space, GI_StarField, GI_Window, GI_GraphButton, GI_Image, EC_Thread, GI_GraphBuf, aItem, ab_Item, ab_Zone, ab_StopLine, fLoad;
+uses ab_Global, SE_Ship2, EC_Buf, GI_MessageLoop, GI_Panel, GI_PolyLine, EC_Struct, EC_BlockPar, Types, Classes, GI_GAI, GI_Label, aPath, ab_Space, SE_Space, GI_StarField, GI_Window, GI_GraphButton, GI_Image, EC_Thread, GI_GraphBuf, aItem, ab_Item, ab_Zone, ab_StopLine, fLoad;
+
 type
+  PArcadeMapColorHeader = ^TArcadeMapColorHeader;
+  PArcadeMapColorSequence = ^TArcadeMapColorSequence;
+  PArcadeMapColorVariant = ^TArcadeMapColorVariant;
   TArcadeHealthBarCorners = packed record // @size $20
     TopLeft: TPoint; // @offset $00
     TopRight: TPoint; // @offset $08
     BottomRight: TPoint; // @offset $10
     BottomLeft: TPoint; // @offset $18
   end;
-  PArcadeHealthBarCorners = ^TArcadeHealthBarCorners;
   TArcadeMapColorHeader = packed record // @size $10
     CurrentColor: Integer; // @offset $00
     VariantCount: Integer; // @offset $04
     SelectedVariant: Integer; // @offset $08
     ByteSize: Integer; // @offset $0C
   end;
-  PArcadeMapColorHeader = ^TArcadeMapColorHeader;
   TArcadeMapColorVariant = packed record // @size $08
     SequenceOffset: Integer; // @offset $00 Relative to the containing color header.
     AppearanceTag: Integer; // @offset $04
   end;
-  PArcadeMapColorVariant = ^TArcadeMapColorVariant;
   TArcadeMapColorSequence = packed record // @size $08
     FrameIndex: Integer; // @offset $00
     FrameCount: Integer; // @offset $04 Followed by FrameCount packed 32-bit colors.
   end;
-  PArcadeMapColorSequence = ^TArcadeMapColorSequence;
 
   TfAB = class(TMessageLoopGI) // @size $26C
   public
-    function ScreenPointToSphere(Point: TPoint; var Longitude, PolarAngle: Double): Boolean; // @addr $500580
+    function ScreenPointToSphere(Point: TPoint; var Longitude: Double; var PolarAngle: Double): Boolean; // @addr $500580
     procedure BeginBattleExit; // @addr $507388
     procedure UpdateExitProgress(Progress: Single); // @addr $507444
     procedure FinishCampaignTransition; // @addr $505E64
@@ -78,6 +78,7 @@ type
     procedure UpdateHelp(Sender: TObjectGI; Show: Boolean); // @addr $509138
     destructor Destroy; override; // @addr $4FC73C
     constructor Create; // @addr $4FC6F4
+  public
     MapPanel: TPanelGI; // @offset $B0
     WorldPanel: TPanelGI; // @offset $B4
     StarField: TStarFieldGI; // @offset $B8
@@ -130,6 +131,7 @@ type
     procedure UpdateSelectionRectangle; // @addr $50012C
     procedure UpdateStopPointLinkPreview; // @addr $500300
     procedure UpdateZoneLinkPreview; // @addr $500440
+  public
     OverlaySegments: array[0..3] of PPolyLineSegmentGI; // @offset $1FC ClearOverlaySegments.
     DraggedStopPoint: PabStopPoint; // @offset $20C
     DragLongitude: Double; // @offset $210
@@ -140,6 +142,7 @@ type
     procedure SaveMapFile(Path: WideString); // @addr $502324
     procedure LoadMap(Buffer: TBufEC; LoadPolygons: Boolean); // @addr $50200C
     procedure LoadMapResource(Path: WideString; LoadPolygons: Boolean); // @addr $50211C
+  public
     TransitionSpeed: Double; // @offset $228
     CampaignTransitionStarted: Boolean; // @offset $230
     CampaignLoadStarted: Boolean; // @offset $231
@@ -147,11 +150,13 @@ type
     procedure HideHelp; // @addr $509174
     procedure HideObjectInfo; // @addr $508364
     procedure ClearGrid; // @addr $5023E4
+  public
     CacheLoader: TCacheLoader; // @offset $234
     procedure BuildGrid; // @addr $50242C
     procedure EnterMapView; // @addr $5035C0
     procedure EnterCurrentSpace; // @addr $503914
     procedure ShowSpaceInfo(Space: TabSpace); // @addr $50752C
+  public
     DefeatCountdownTicks: Integer; // @offset $238
     CampaignLoadProgress: Single; // @offset $23C
     DepartureTurn: Integer; // @offset $240
@@ -162,28 +167,35 @@ type
     InitialRandomSeed: Cardinal; // @offset $254
     procedure AppendShipPathArc(Destination: TPointF); // @addr $506724
     procedure AppendShipPathLine(Destination: TPointF); // @addr $5069EC
+  public
     RandomSeed: Cardinal; // @offset $258
     ViewModeBeforeExit: TArcadeViewMode; // @offset $25C
     SimulationPaused: Boolean; // @offset $260
     VictoryTimer: TCallbackTimerIdGI; // @offset $264
     ListedObjects: TList; // @offset $268 Owned list of borrowed items.
     procedure WorldImageCycleComplete(Sender: TObjectGI); // @addr $506708
-    function RandomRange(BoundA, BoundB: Integer): Integer; // @addr $509060
-    function RandomFloat(BoundA, BoundB: Double): Double; // @addr $5090B4
+    function RandomRange(BoundA: Integer; BoundB: Integer): Integer; // @addr $509060
+    function RandomFloat(BoundA: Double; BoundB: Double): Double; // @addr $5090B4
     procedure ABSpaceBuild(GridSize: Integer; Angle: Single); // @addr $5026B8
     procedure AppendShipPath(Destination: TPointF); // @addr $506C68
-    procedure BuildSpaceRoute(Route: TList; Origin, Destination: TabSpace); // @addr $506CDC
+    procedure BuildSpaceRoute(Route: TList; Origin: TabSpace; Destination: TabSpace); // @addr $506CDC
     procedure RebuildShipPath; // @addr $506EAC
     procedure BuildShipPathImages; // @addr $506F00
     procedure UpdateShipPathImages; // @addr $5071D8
     procedure ClearShipPath; // @addr $5072FC
   end;
+
+{$IFDEF DECOMP_METADATA}
+type
+  PArcadeHealthBarCorners = ^TArcadeHealthBarCorners;
+{$ENDIF}
+
 implementation
 
 // @unit-initialization $5095BC
 // @unit-finalization $50958C
 
-uses GR_Rect, GR_DirectX3D8, ab_Hit, abWall, fScore, fTalk, fStarMap, aCalc, SE_Process, SE_Ship2, ab_W, aScript, ab_Obj3D, Windows, GR_Music, GI_Main, ab_Object, EC_File, EC_CacheBuf, ab_Ship, ab_StopLine, ab_Zone, ab_Polygon, GI_GraphBuf, GI_GI, GI_Window, EC_Str, aGalaxy, aPlanet, aShip, aRuins, SE_Star, SE_Ruins, ab_ShipAI, aConst, fShip2, ab_WorldLine, ab_WorldImage, aMyFunction, Math, SysUtils, GR_Main, Globals, GlobalsV, ab_Global, GI_GAI, GI_MultiImage, aPlayer, aTranclucator, GI_MessageBox;
+uses aKling, GR_Rect, GR_DirectX3D8, ab_Hit, abWall, fScore, fTalk, fStarMap, aCalc, SE_Process, ab_W, aScript, ab_Obj3D, Windows, GR_Music, GI_Main, ab_Object, EC_File, EC_CacheBuf, ab_Ship, ab_Polygon, GI_GI, EC_Str, aGalaxy, aPlanet, aShip, aRuins, SE_Star, SE_Ruins, ab_ShipAI, aConst, fShip2, ab_WorldLine, ab_WorldImage, aMyFunction, Math, SysUtils, GR_Main, Globals, GlobalsV, GI_MultiImage, aPlayer, aTranclucator, GI_MessageBox;
 { @routine $4FC6F4 TfAB_Create }
 constructor TfAB.Create;
 begin

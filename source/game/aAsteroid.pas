@@ -14,6 +14,7 @@ type
     procedure PrepareTurnMovement(StartStepIndex: Integer; RecordFilm: Boolean); // @addr $5C9090
     procedure AdvanceOrbitStep(StepIndex: Integer; RecordFilm: Boolean); // @addr $5C90E0
     procedure InitializeAtStar(Star: TStar); // @addr $5C8D68
+  public
     Id: Cardinal; // @offset $04
     CurrentStar: TStar; // @offset $08
     Position: TPointF; // @offset $0C  World coordinates: PhysicsPosition multiplied by 6e-9.
@@ -43,7 +44,7 @@ implementation
 // @unit-initialization $5C97E4
 // @unit-finalization $5C97B4
 
-uses EC_BlockPar, GR_Main, Globals, SE_Process, SysUtils, EC_Str, aConst, Math, aMyFunction, Classes, SE_Asteroid, EC_Mem;
+uses EC_BlockPar, GR_Main, Globals, SE_Process, SysUtils, EC_Str, aConst, Math, aMyFunction, Classes, EC_Mem;
 
 const
   AsteroidCentralMass = 2e30 - 137438953472.0;

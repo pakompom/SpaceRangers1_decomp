@@ -49,6 +49,8 @@ type
     function GetText: WideString; // @addr $4C2C00 @note "Joins elements with CRLF, without a trailing separator."
   end;
 
+const
+  HexDigits: THexDigits = ('0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f'); // @addr $6183EC
 function CountDelimitedPartsW(const Text: WideString; const Delimiters: WideString): Integer; // @addr $4C2C5C @note "Delimiters is a set of separator characters, not a substring. Counts empty parts; empty Text returns zero."
 function GetDelimitedPartStartIndexW(const Text: WideString; PartIndex: Integer; const Delimiters: WideString): Integer; // @addr $4C2CCC @note "Zero-based part index, one-based character result. Nonpositive PartIndex returns 1; missing positive indexes raise."
 function GetCharDelimitedPartStartIndexW(const Text: WideString; PartIndex: Integer; Delimiter: WideChar): Integer; // @addr $4C2E3C @note "One-based character result. Nonpositive PartIndex returns 1; 1 returns the position after the first delimiter or -1. Native early exit makes every PartIndex above 1 return -1."
@@ -58,34 +60,30 @@ function ExtractDelimitedRangeW(const Text: WideString; FirstPart: Integer; Last
 function ExtractNextDelimitedPartW(var Text: WideString; Delimiter: WideChar): WideString; // @addr $4C2F84 @note "Removes the returned prefix and first delimiter from Text; without a delimiter returns all of Text and clears it."
 function ExtractLineCommentW(const Text: WideString): WideString; // @addr $4C3014 @note "Returns the first // and following text, including immediately preceding spaces, tabs, CR and LF. Empty when absent; does not recognize quoting."
 function RemoveLineCommentW(const Text: WideString): WideString; // @addr $4C3088 @note "Removes the first // and following text, then trims trailing characters <= #32. Without // returns Text unchanged; does not recognize quoting."
-function ReplaceAllWideString(const Text: WideString; const Search: WideString; const Replacement: WideString): WideString; // @addr $4C33C4 @note "Case-sensitive, non-overlapping replacement; empty Search returns Text unchanged."
-function FindTextOffsetW(const Text: WideString; const Search: WideString; StartIndex: Integer = 0): Integer; // @addr $4C3BC8 @note "Zero-based start and result; starts at a nonnegative character offset and returns -1 when absent."
-function FindTextPosW(const Search: WideString; const Text: WideString): Integer; // @addr $4C3C70 @note "One-based result, with Search before Text as in Pos; returns zero when absent."
-function ExtractDigitsToIntW(const Text: WideString): Integer; // @addr $4C3164 @note "Ignores signs and other nondigits; unchecked 32-bit arithmetic."
 function IsIntegerTextW(const Text: WideString): Boolean; // @addr $4C311C @note "True for any nonempty string containing only digits and minus signs, including '-' and '1--2'; does not validate numeric syntax or range."
+function ExtractDigitsToIntW(const Text: WideString): Integer; // @addr $4C3164 @note "Ignores signs and other nondigits; unchecked 32-bit arithmetic."
 function ExtractDecimalToSingleW(const Text: WideString): Single; // @addr $4C31F8 @note "Accepts '.' as the decimal separator; ignores other nondigits and treats any '-' as negative. No exponent syntax."
 function ParseDecimalToSingleW(const Text: WideString): Single; // @addr $4C32DC @note "Accepts '.' or ','; accumulation and the result use Single precision."
+function ReplaceAllWideString(const Text: WideString; const Search: WideString; const Replacement: WideString): WideString; // @addr $4C33C4 @note "Case-sensitive, non-overlapping replacement; empty Search returns Text unchanged."
 function CardinalToHexWideString(Value: Cardinal): WideString; // @addr $4C34D8 @note "Lowercase hexadecimal without a prefix or padding; zero becomes '0'."
 function IntToFixedWidthWideString(Value: Integer; Width: Integer): WideString; // @addr $4C3570 @note "Left-pads with zeros or keeps only the leftmost Width digits. Nonpositive Value produces zeros; nonpositive Width produces an empty string."
 function BoolToWideString(Value: Boolean): WideString; // @addr $4C3634 @note "Returns 'True' or 'False'."
+function PadOrTruncateAnsiString(Value: AnsiString; Width: Integer): AnsiString; // @addr $4C3678
+function AnsiStringToOem(Value: AnsiString): AnsiString; // @addr $4C3828
 function TrimWideString(const Text: WideString): WideString; // @addr $4C3890 @note "Trims only spaces, tabs, CR, LF and NUL characters at both ends."
 function UpperCaseWideString(const Text: WideString): WideString; // @addr $4C3948 @note "Uses the language CaseConv table; characters absent from it remain unchanged."
 function LowerCaseWideString(const Text: WideString): WideString; // @addr $4C39C4 @note "Uses the language CaseConv table in reverse; characters absent from it remain unchanged."
 function GetTextTagLengthW(Text: PWideChar; CharCount: Integer): Integer; // @addr $4C3A3C @note "Returns the leading <...> token length, 1 for leading <<, or zero when no complete tag is present."
 function RemoveTextTagsW(Text: WideString): WideString; // @addr $4C3A78 @note "Removes complete <...> tokens; leading << consumes one character and scanning resumes at the second <. Incomplete tags remain."
 function CompareWideChars(Left: PWideChar; Right: PWideChar): Integer; cdecl; // @addr $4C3B24 @note "Case-sensitive NUL-terminated comparison returning -1, 0 or 1. Nil sorts before every nonnil pointer, including an empty string."
-
-function HasWidePrefix(const Text, Prefix: WideString): Boolean; // @addr $4C3B7C @note "Case-sensitive byte comparison; empty Prefix matches."
+function HasWidePrefix(const Text: WideString; const Prefix: WideString): Boolean; // @addr $4C3B7C @note "Case-sensitive byte comparison; empty Prefix matches."
+function FindTextOffsetW(const Text: WideString; const Search: WideString; StartIndex: Integer = 0): Integer; // @addr $4C3BC8 @note "Zero-based start and result; starts at a nonnegative character offset and returns -1 when absent."
+function FindTextPosW(const Search: WideString; const Text: WideString): Integer; // @addr $4C3C70 @note "One-based result, with Search before Text as in Pos; returns zero when absent."
 function ExtractFileNameW(const Path: WideString): WideString; // @addr $4C3C88
 function ExtractFileNameNoExtW(const Path: WideString): WideString; // @addr $4C3CC0 @note "Accepts slash and backslash; strips only the final dot and suffix from the last path component."
 function ExtractFileExtNoDotW(const Path: WideString): WideString; // @addr $4C3D64 @note "Accepts slash and backslash; returns text after the last dot in the final component, or empty when absent."
 function ExtractFileDirW(const Path: WideString): WideString; // @addr $4C3E0C @note "Accepts slash and backslash; excludes the final separator and component."
 
-const
-  HexDigits: THexDigits = ('0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f'); // @addr $6183EC
-
-function PadOrTruncateAnsiString(Value: AnsiString; Width: Integer): AnsiString; // @addr $4C3678
-function AnsiStringToOem(Value: AnsiString): AnsiString; // @addr $4C3828
 implementation
 
 // @unit-initialization $4C3E84

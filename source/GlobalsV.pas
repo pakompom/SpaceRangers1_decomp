@@ -3,6 +3,7 @@ unit GlobalsV;
 // Scene image caches.
 interface
 uses EC_Struct, Classes;
+
 type
   // Screen 13 has a return screen but no form; 14 is unused.
   TGameScreenId = (
@@ -135,16 +136,12 @@ var
   MaximumSatelliteTemplateRadius: Integer = 60; // @addr $617EA8
 
   SatelliteRenderTemplates: TList = nil; // @addr $617EAC
-
-function GetRegisteredScreenLoop(ScreenId: TGameScreenId): TObject; // @addr $4537B0
-
-function FormToId(Screen: TObject): TGameScreenId; // @addr $45376C
-function IsSpaceBackdropScreen(ScreenId: TGameScreenId): Boolean; // @addr $4537BC
-function ScreenUsesCompositeLoadAssets(ScreenId: TGameScreenId): Boolean; // @addr $4537D4
-
-var
   SpaceImageTemplates: array of TSpaceImageTemplate = nil; // @addr $617EB0
   StarFieldImageTemplates: array of TStarFieldImageTemplate = nil; // @addr $617EB4
+function FormToId(Screen: TObject): TGameScreenId; // @addr $45376C
+function GetRegisteredScreenLoop(ScreenId: TGameScreenId): TObject; // @addr $4537B0
+function IsSpaceBackdropScreen(ScreenId: TGameScreenId): Boolean; // @addr $4537BC
+function ScreenUsesCompositeLoadAssets(ScreenId: TGameScreenId): Boolean; // @addr $4537D4
 
 implementation
 

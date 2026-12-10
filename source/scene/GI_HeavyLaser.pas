@@ -11,8 +11,10 @@ type
     Position: TPointF; // @offset $08
     Color: Word; // @offset $10
     Alpha: Byte; // @offset $12
+    Gap13: array[0..0] of Byte; { @offset 19 }
     Velocity: TPointF; // @offset $14
     State: Byte; // @offset $1C
+    Gap1D: array[0..0] of Byte; { @offset 29 }
     RemainingTicks: Word; // @offset $1E
     SavedPixel1: Word; // @offset $20
     SavedPixel2: Word; // @offset $22
@@ -20,12 +22,15 @@ type
     PreviousByteOffset1: Integer; // @offset $28
     ByteOffset2: Integer; // @offset $2C
     PreviousByteOffset2: Integer; // @offset $30
+    Gap34: array[0..3] of Byte; { @offset 52 }
   end;
   TPSHeavyLaserGI = class(TPSWeaponGI) // @size $140
   public
     procedure Advance(Timer: TCallbackTimerIdGI; UserData: Cardinal); override; // @addr $49B350
+  public
     HalfWidth: Integer; // @offset $110 Used by native projection geometry.
     procedure Draw(ClipRect: TRect); override; // @addr $49BC14
+  public
     Period: Integer; // @offset $114
     PeriodMask: Integer; // @offset $118
     Phase: Single; // @offset $11C
@@ -67,7 +72,7 @@ implementation
 // @unit-initialization $49BEA0
 // @unit-finalization $49BE70
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $49AE0C TPSHeavyLaserGI_Create }
 constructor TPSHeavyLaserGI.Create(Owner: TObjectGI);

@@ -2,7 +2,8 @@ unit aKling;
 // Unit bracket (inferred): CODE 0x00543E5C..0x00548287; inclusive evidence, not full bounds.
 // Klissan ship: native VMT $543E5C, 436-byte instance.
 interface
-uses aShip, aPlanet, aGalaxy, EC_Buf;
+uses aConst, aShip, aPlanet, aGalaxy, EC_Buf;
+
 type
   TKling = class(TShip) // @size $1B4
   public
@@ -15,7 +16,9 @@ type
     procedure InitMotherShip; // @addr $543F6C
     function LandOnRandomFriendlyPlanet(Absolute: Boolean): Boolean; // @addr $5476C8
     procedure MoveToRandomPlanetOrbit; // @addr $547850
+  public
     KlingType: TKlingType; // @offset $1B0 Save/load $547258/$547280 and sprite selection $5B1684.
+    Gap1B1: array[0..2] of Byte; { @offset 433 }
     destructor Destroy; override; // @addr $543F44
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $547258
     procedure LoadFromBuffer(Buffer: TBufEC); override; // @addr $547280
@@ -53,9 +56,9 @@ type
     function AcceptPartnershipOffer(OtherShip: TShip; var Response: WideString; PaymentAmount: Integer): Boolean; override; // @addr $54816C
     function BuildPartnershipOfferResponse(OtherShip: TShip; var Response: WideString; PaymentAmount: Integer): Boolean; override; // @addr $5481B0
   end;
+
 var
   KlingMotherShip: TShip; // @addr $61CFAC Direct accesses in $5472AC/$5478AC establish aKling ownership.
-var
   KlissanSpawnPlanet: TPlanet; // @addr $61CFB0
 
 implementation
@@ -63,7 +66,7 @@ implementation
 // @unit-initialization $548280
 // @unit-finalization $548250
 
-uses aScript, aAsteroid, GlobalsV, Classes, aRanger, aItem, aConst, aMyFunction, Globals, SE_Ship2, Math, SysUtils;
+uses GR_Main, aPlayer, aScript, aAsteroid, GlobalsV, Classes, aRanger, aItem, aMyFunction, Globals, SE_Ship2, Math, SysUtils;
 
 { @routine $543F44 TKling_Destroy }
 destructor TKling.Destroy;

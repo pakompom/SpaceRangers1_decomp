@@ -11,6 +11,7 @@ type
     procedure LoadFromValues(var Source: TValuesList); // @addr $4D13B8
     procedure LoadFromReader(Reader: TBufEC); // @addr $4D0E40
     // Owned Delphi dynamic arrays, indexed 0..RangeCount-1; inclusive bounds.
+  public
     RangeStarts: array of Int64; // @offset $04
     RangeEnds: array of Int64; // @offset $08
     RangeCount: Integer; // @offset $0C
@@ -21,7 +22,7 @@ type
     procedure LoadFromText(Text: AnsiString); // @addr $4D1710 @note "Accepts internal [ahb;c] notation. Endpoints beyond +/-200000000 can widen intervals."
     procedure Assign(var Source: TQuestCPDiapazone); // @addr $4D1334
     procedure Append(var Source: TQuestCPDiapazone); // @addr $4D14DC @note "Preserves overlapping and duplicate ranges."
-    procedure AddRange(MinValue, MaxValue: Int64); // @addr $4D1584 @note "Swaps reversed bounds; does not merge ranges."
+    procedure AddRange(MinValue: Int64; MaxValue: Int64); // @addr $4D1584 @note "Swaps reversed bounds; does not merge ranges."
     procedure AddValue(Value: Extended); // @addr $4D162C @note "Truncates to Int64; caught conversion errors preserve existing ranges."
     function GetMinimum: Int64; // @addr $4D0EB4 @note "Requires at least one range."
     function GetMaximum: Int64; // @addr $4D0F24 @note "Requires at least one range."

@@ -36,14 +36,13 @@ type
     function WaitForIdle(TimeoutMs: Cardinal): Boolean; // @addr $4BE69C @note "False only on timeout; a wait failure also returns true."
   end;
 
-function ThreadEntryEC(Thread: Pointer): Integer; // @addr $4BE168
-
 const
   // Indices into ThreadPriorityValues, not Win32 priority values.
   ThreadPriorityLowest = 1;
   ThreadPriorityAboveNormal = 4;
 
   ThreadPriorityValues: array[0..6] of Integer = (-15, -2, -1, 0, 1, 2, 15); // @addr $617FD0
+function ThreadEntryEC(Thread: Pointer): Integer; // @addr $4BE168
 
 implementation
 

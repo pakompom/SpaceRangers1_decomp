@@ -2,6 +2,7 @@ unit fIntroduction;
 // Unit bracket (inferred): CODE 0x0054E8FC..0x0054F317; inclusive evidence, not full bounds.
 interface
 uses GI_MessageLoop;
+
 type
   TfIntroduction = class(TMessageLoopGI) // @size $C0
   public
@@ -17,16 +18,17 @@ type
     procedure MainPanelKeyDown(Sender: TObjectGI; Key: Cardinal); // @addr $54F250
     procedure SelectMusic; override; // @addr $54F2BC
   end;
+
 var
   IntroductionPulseCounter: Integer = 0; // @addr $618778
   NewGameGenerationStage: Integer; // @addr $61CFC4 Direct writes in OnOpen $54E988; read by progress timer $54EDC0.
+
 implementation
 
 // @unit-initialization $54F310
 // @unit-finalization $54F2E0
 
-uses Classes, Windows, EC_Struct, EC_Str, GI_Label, GI_GraphBuf, GI_GraphButton,
-  GR_Main, GR_Music, GR_GraphBuf, GlobalsV, aMyFunction, aPlayer, fGameSettings, Globals;
+uses aConst, Classes, Windows, EC_Struct, EC_Str, GI_Label, GI_GraphBuf, GI_GraphButton, GR_Main, GR_Music, GR_GraphBuf, GlobalsV, aMyFunction, aPlayer, fGameSettings, Globals;
 
 var
   IntroductionPulseRed: Byte; // @addr $61CFCC

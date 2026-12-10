@@ -20,8 +20,7 @@ type
     procedure Clear; // @addr $608F18
     procedure Load(Specification: WideString); // @addr $608F4C
   end;
-
-  TShip2SE = class(TObjectSE) // @size $E4 @fieldpadding explicit @methodorder source
+  TShip2SE = class(TObjectSE) // @size $E4
   public
     ImageSize: TPoint; // @offset $48
     ImageScale: TPointF; // @offset $50
@@ -29,6 +28,7 @@ type
     ImageCenter: TPointF; // @offset $60
     Angle: Byte; // @offset $68
     Alpha: Byte; // @offset $69
+    Gap6A: array[0..1] of Byte; { @offset 106 }
     MinimapImagePath: WideString; // @offset $6C
     MinimapImageOrigin: TPoint; // @offset $70
     StateIntervalMs: Integer; // @offset $78
@@ -42,6 +42,7 @@ type
     FirstTail: TTailGI; // @offset $A0
     SecondTail: TTailGI; // @offset $A4
     SharedAnimations: Boolean; // @offset $A8
+    GapA9: array[0..2] of Byte; { @offset 169 }
     FirstAnimation: TShip2AnimSE; // @offset $AC
     LastAnimation: TShip2AnimSE; // @offset $B0
     FirstReducedAnimation: TShip2AnimSE; // @offset $B4
@@ -55,6 +56,7 @@ type
     TotalReducedAnimationWeight: Integer; // @offset $D4
     TailsActive: Boolean; // @offset $D8
     Use3D: Boolean; // @offset $D9
+    GapDA: array[0..1] of Byte; { @offset 218 }
     Mesh: TObject; // @offset $DC Native callers check TabObj3D with an as cast.
     UploadedFrameIndex: Integer; // @offset $E0
 

@@ -7,8 +7,7 @@ uses SyncObjs;
 
 type
   THsFolderEC = class;
-  PHsFolderEC = ^THsFolderEC;
-
+  PPackEntryEC = ^TPackEntryEC;
   TPackEntryEC = packed record // @size $9E
     StoredSize: Cardinal; // @offset $00
     DataSize: Cardinal; // @offset $04
@@ -19,10 +18,10 @@ type
     KindCopy: Integer; // @offset $8A
     Flags: Cardinal; // @offset $8E
     // The four bytes at +0x92 remain unresolved.
+    Gap92: array[0..3] of Byte; { @offset 146 }
     TargetOffset: Cardinal; // @offset $96
     ChildFolder: THsFolderEC; // @offset $9A
   end;
-  PPackEntryEC = ^TPackEntryEC;
 
   THsFolderEC = class(TObject) // @size $24
   public
@@ -35,14 +34,14 @@ type
     EntryBuffer: PPackEntryEC; // @offset $1C
     ChangedFlag: Boolean; // @offset $20
     InitializedEmptyFlag: Boolean; // @offset $21
-
+    Gap22: array[0..1] of Byte; { @offset 34 }
     constructor Create(FolderName: AnsiString); // @addr $4AF33C
     constructor CreateChild(FolderName: AnsiString; Parent: THsFolderEC); // @addr $4AF3F8
     destructor Destroy; override; // @addr $4AF4B8
     function GetEntry(Index: Cardinal): PPackEntryEC; // @addr $4AF4D8 @note "Returns nil for an out-of-range index."
     function FindEntry(EntryName: AnsiString): PPackEntryEC; // @addr $4AF4F4 @note "Uppercases EntryName and skips entries with nonzero Flags."
     procedure InitializeEmpty; // @addr $4AF5AC @note "Requires an unloaded folder."
-    function Load(FileHandle, SubtreeOffset: Cardinal): Boolean; // @addr $4AF5D4 @note "Returns false when already loaded; flagged child folders are skipped."
+    function Load(FileHandle: Cardinal; SubtreeOffset: Cardinal): Boolean; // @addr $4AF5D4 @note "Returns false when already loaded; flagged child folders are skipped."
     procedure Unload; // @addr $4AF794 @note "Marks this folder and its parent changed."
     function EntryExists(EntryPath: AnsiString): Boolean; // @addr $4AF810 @note "Accepts slash/backslash paths; a directory alone is not a file."
     function ResolveEntryByPath(EntryPath: AnsiString): PPackEntryEC; // @addr $4AF8C8 @note "Accepts slash and backslash separators; returns nil when absent."
@@ -56,6 +55,7 @@ type
     Unknown0C: Integer; // @offset $0C
     KeySuffix: array[0..31] of AnsiChar; // @offset $10
     // +0x0C is set to one on insertion; +0x30 remains unresolved.
+    Gap30: array[0..3] of Byte; { @offset 48 }
   end;
   THashSlotArray = array[0..1023] of THashSlotEC;
 
@@ -83,6 +83,7 @@ type
     RootFolder: THsFolderEC; // @offset $18
     OpenSlots: TPackOpenSlotArray; // @offset $1C
     RootSubtreeOffset: Cardinal; // @offset $1FC
+    Gap200: array[0..11] of Byte; { @offset 512 }
     CollectionIndex: Integer; // @offset $20C
 
     constructor Create; // @addr $4ADE80
@@ -99,10 +100,10 @@ type
     function OpenEntryByPath(EntryPath: AnsiString; DesiredAccess: Cardinal): Integer; // @addr $4AE508
     function CreateLooseFile(FilePath: AnsiString): Integer; // @addr $4AE820
     function CloseEntrySlot(SlotIndex: Cardinal): Boolean; // @addr $4AE8EC
-    function GetChainedBlockStoredSizeAtIndex(FirstBlockOffset, BlockIndex: Cardinal): Cardinal; // @addr $4AEAB0
+    function GetChainedBlockStoredSizeAtIndex(FirstBlockOffset: Cardinal; BlockIndex: Cardinal): Cardinal; // @addr $4AEAB0
     function ReadEntrySlot(SlotIndex: Cardinal; Buffer: Pointer; ByteCount: Cardinal): Boolean; // @addr $4AEAFC
     function WriteEntrySlot(SlotIndex: Cardinal; Buffer: Pointer; ByteCount: Cardinal): Boolean; // @addr $4AED88
-    function SeekEntrySlot(SlotIndex, Offset: Cardinal; Origin: Integer): Boolean; // @addr $4AEF40
+    function SeekEntrySlot(SlotIndex: Cardinal; Offset: Cardinal; Origin: Integer): Boolean; // @addr $4AEF40
     function GetEntrySlotPosition(SlotIndex: Cardinal): Cardinal; // @addr $4AF100
     function GetEntrySlotSize(SlotIndex: Cardinal): Cardinal; // @addr $4AF1EC
   end;
@@ -125,7 +126,7 @@ type
     function ReleaseTable: Boolean; // @addr $4B0350 @note "Returns true without changing the table."
     function ComputeLookupBucketAndFullHash(var Key: AnsiString; out FullHash: Cardinal): Integer; // @addr $4B0154 @note "Key is not modified; only its trailing 32 bytes contribute to the hash."
     function FindOrInsertKeySlot(Key: AnsiString): Integer; // @addr $4B0198 @note "Returns -1 on failure. Native probing can reach slot 1024; promoted hits return the pre-swap index."
-    procedure SetSlotMappedValue(SlotIndex, Value: Integer); // @addr $4B0314
+    procedure SetSlotMappedValue(SlotIndex: Integer; Value: Integer); // @addr $4B0314
     function GetSlotMappedValue(SlotIndex: Integer): Integer; // @addr $4B0354
     procedure MaybeResetStatistics; // @addr $4B035C
     procedure NoteStaleMappedValue; // @addr $4B0394
@@ -163,13 +164,16 @@ type
 var
   PackageCollection: TPackCollectionEC; // @addr $61C00C
   PackageFileLock: TCriticalSection; // @addr $61C010
-
+function OffsetPackPointer(Data: Pointer; ByteOffset: Cardinal): Pointer; // @addr $4ADD10
+function AnsiBeforeFirstDelimiter(Text: AnsiString; Delimiters: AnsiString): AnsiString; // @addr $4ADD14 @note "Returns Text when no delimiter occurs."
+function AnsiAfterFirstDelimiter(Text: AnsiString; Delimiters: AnsiString): AnsiString; // @addr $4ADDC8 @note "Returns an empty string when no delimiter occurs."
 function MatchLookupKeySuffix(var Key: AnsiString; SuffixBytes: Pointer; SuffixLength: Integer): Boolean; // @addr $4B0078 @note "Ignores SuffixLength; compares up to 32 trailing key bytes without checking stored length. Key is not modified."
 procedure CopyLookupKeySuffix(DestSuffixBytes: Pointer; SuffixLength: Integer; var Key: AnsiString); // @addr $4B00C4 @note "Ignores SuffixLength; copies up to 32 trailing key bytes without terminator or padding. Key is not modified."
 
-function AnsiBeforeFirstDelimiter(Text, Delimiters: AnsiString): AnsiString; // @addr $4ADD14 @note "Returns Text when no delimiter occurs."
-function AnsiAfterFirstDelimiter(Text, Delimiters: AnsiString): AnsiString; // @addr $4ADDC8 @note "Returns an empty string when no delimiter occurs."
-function OffsetPackPointer(Data: Pointer; ByteOffset: Cardinal): Pointer; // @addr $4ADD10
+{$IFDEF DECOMP_METADATA}
+type
+  PHsFolderEC = ^THsFolderEC;
+{$ENDIF}
 
 implementation
 

@@ -2,13 +2,16 @@ unit aArtifactTextFieldClass;
 // Unit bracket (inferred): CODE 0x004CFE54..0x004CFFFF; inclusive evidence, not full bounds.
 interface
 uses EC_Buf;
+
 type
   TTextField = class(TObject) // @size $08 Native VMT $4CFE54.
   public
     procedure LoadTextLinesFromReader(Reader: TBufEC); // @addr $4CFED0 @note "Preserves whitespace and inserts CRLF between counted lines."
     procedure ClearText; // @addr $4CFEC0
+  public
     Text: WideString; // @offset $04
   end;
+
 implementation
 
 // @unit-initialization $4CFFF8

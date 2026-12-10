@@ -2,6 +2,7 @@ unit fPlanet;
 // Unit bracket (inferred): CODE 0x0060145C..0x006022C3; inclusive evidence, not full bounds.
 interface
 uses fPanelMain, fPanelPlanet, GI_MessageLoop, Types;
+
 type
   TfPlanet = class(TMessageLoopGI) // @size $BC
   public
@@ -17,19 +18,18 @@ type
     procedure EndTurnClicked(Sender: TObjectGI); // @addr $602154
     procedure MainPanelKeyDown(Sender: TObjectGI; Key: Cardinal); // @addr $602194
     procedure SelectMusic; override; // @addr $6021F4
+  public
     MainPanel: TfPanelMain; // @offset $B0
     PlanetPanel: TfPanelPlanet; // @offset $B4
-
+    GapB8: array[0..3] of Byte; { @offset 184 }
   end;
+
 implementation
 
 // @unit-initialization $6022BC
 // @unit-finalization $60228C
 
-uses Classes, SysUtils, Windows, GR_Main, Globals, GlobalsV, GI_GraphButton,
-  GI_GAI, GI_Image, GI_Label, GI_Window, GI_MessageBox, aConst, aMyFunction,
-  aGalaxy, aPlanet, aPlayer, aRanger, aSaveLoad, aScript, fEquipmentShop,
-  fSaveManager, fPlanetQuest;
+uses Classes, SysUtils, Windows, GR_Main, Globals, GlobalsV, GI_GraphButton, GI_GAI, GI_Image, GI_Label, GI_Window, GI_MessageBox, aConst, aMyFunction, aGalaxy, aPlanet, aPlayer, aRanger, aSaveLoad, aScript, fEquipmentShop, fSaveManager, fPlanetQuest;
 
 { @routine $6014E4 TfPlanet_Create }
 constructor TfPlanet.Create;

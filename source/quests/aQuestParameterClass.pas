@@ -3,7 +3,9 @@ unit aQuestParameterClass;
 // Field layouts follow the native protection traversals at $5E98EC and $5EB564.
 interface
 uses EC_Buf, aQuestParViewStringClass, aArtifactTextFieldClass, aQuestValueListClass, aQuestCPDiapClass;
+
 type
+  {$Z4}
   TQuestOutcome = (qoNone = 0, qoFailure = 1, qoSuccess = 2, qoDeath = 3); // @size $04
   TQuestParameter = class(TObject) // @size $5C
   public
@@ -16,6 +18,7 @@ type
     procedure Reset(Index: Integer); // @addr $4D201C
     destructor Destroy; override; // @addr $4D1FA0
     constructor Create(Index: Integer); // @addr $4D1E5C
+  public
     MinValue: Integer; // @offset $4
     MaxValue: Integer; // @offset $8
     Value: Integer; // @offset $C
@@ -33,6 +36,7 @@ type
     InitialValues: TValuesList; // @offset $54
     InitialRange: TQuestCPDiapazone; // @offset $58
   end;
+
 implementation
 
 // @unit-initialization $4D2214

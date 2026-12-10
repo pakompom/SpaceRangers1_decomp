@@ -32,7 +32,7 @@ implementation
 // @unit-initialization $6000E0
 // @unit-finalization $6000B0
 
-uses Globals, GR_Main, GI_Main, EC_Str, SE_Process;
+uses aMyFunction, Globals, GR_Main, GI_Main, EC_Str, SE_Process;
 
 { @routine $5FFAD0 THoleSE_AttachToSpace }
 procedure THoleSE.AttachToSpace(ASpace: TSpaceSE);

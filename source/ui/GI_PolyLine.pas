@@ -14,6 +14,7 @@ type
     Last: TPoint; // @offset $10
     UserData: Integer; // @offset $18
     Animated: Boolean; // @offset $1C
+    Gap1D: array[0..2] of Byte; { @offset 29 }
     PixelCount: Integer; // @offset $20
     PixelCapacity: Integer; // @offset $24
     PixelFirst: TPoint; // @offset $28
@@ -22,8 +23,10 @@ type
     Visible: Boolean; // @offset $3C
     PreviousFirst: TPoint; // @offset $3D
     PreviousLast: TPoint; // @offset $45
+    Gap4D: array[0..2] of Byte; { @offset 77 }
     PreviousPixels: Pointer; // @offset $50
     PreviouslyVisible: Boolean; // @offset $54
+    Gap55: array[0..2] of Byte; { @offset 85 }
     ClippedColor: Cardinal; // @offset $58
     ClippedEndColor: Cardinal; // @offset $5C
     Color: Cardinal; // @offset $60
@@ -51,9 +54,9 @@ type
     procedure RemoveSegment(Segment: PPolyLineSegmentGI); // @addr $4A4F04
     procedure AllocatePixelBuffers(Segment: PPolyLineSegmentGI); // @addr $4A4F88
     procedure RebuildBounds; // @addr $4A5018
-    function AddParentLine(First, Last: TPoint; Color: Cardinal; UserData: Integer): PPolyLineSegmentGI; // @addr $4A5184
-    function AddLine(First, Last: TPoint; Color: Cardinal): PPolyLineSegmentGI; // @addr $4A5224
-    function AddLocalLine(First, Last: TPoint; Color: Cardinal; UserData: Integer): PPolyLineSegmentGI; // @addr $4A5254
+    function AddParentLine(First: TPoint; Last: TPoint; Color: Cardinal; UserData: Integer): PPolyLineSegmentGI; // @addr $4A5184
+    function AddLine(First: TPoint; Last: TPoint; Color: Cardinal): PPolyLineSegmentGI; // @addr $4A5224
+    function AddLocalLine(First: TPoint; Last: TPoint; Color: Cardinal; UserData: Integer): PPolyLineSegmentGI; // @addr $4A5254
     procedure UpdateSegmentLength(Segment: PPolyLineSegmentGI); // @addr $4A52CC
     procedure RetireSegment(Segment: PPolyLineSegmentGI); // @addr $4A5328
     procedure StartAnimation; // @addr $4A5378
@@ -77,8 +80,7 @@ implementation
 // @unit-initialization $4A5C28
 // @unit-finalization $4A5BF8
 
-uses EC_OKGF, EC_Mem, EC_Struct, GR_Main, GR_GraphBuf, GR_Rect,
-  Classes, SysUtils, aMyFunction;
+uses GlobalsV, EC_OKGF, EC_Mem, EC_Struct, GR_Main, GR_GraphBuf, GR_Rect, Classes, SysUtils, aMyFunction;
 
 { @routine $4A4D14 TPolyLineGI_Create }
 constructor TPolyLineGI.Create(Owner: TObjectGI);

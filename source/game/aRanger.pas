@@ -3,15 +3,20 @@ unit aRanger;
 interface
 // Save/load $5988D8/$598AE8 and quest cleanup in Destroy $597E0C.
 uses aNormalShip, Classes, aPlanet, aShip, EC_Buf, aGalaxy, aConst;
+
 type
+  PQuest = ^TQuest;
+  PPlayerOldQuest = ^TPlayerOldQuest;
   TQuest = packed record // @size $20
     QuestType: TQuestType; // @offset $00
+    Gap1: array[0..0] of Byte; { @offset 1 }
     QuestNumber: Word; // @offset $02
     Planet: TPlanet; // @offset $04
     DeadlineTurn: Integer; // @offset $08
     RewardMoney: Integer; // @offset $0C
     ObjectiveTarget: TObject; // @offset $10 Planet, ship or item; resolved after loading.
     Successful: Boolean; // @offset $14
+    Gap15: array[0..2] of Byte; { @offset 21 }
     Description: WideString; // @offset $18
     CompletionText: WideString; // @offset $1C
   end;
@@ -22,10 +27,7 @@ type
     QuestType: TQuestType; // @offset $09
     QuestNumber: Word; // @offset $0A
   end;
-  PPlayerOldQuest = ^TPlayerOldQuest;
-  PQuest = ^TQuest;
-
-  TRanger = class(TNormalShip) // @size $1EC @methodorder source
+  TRanger = class(TNormalShip) // @size $1EC
   public
     procedure InitializeAtPlanet(Planet: TPlanet; InitialMoney: Integer); virtual; // @addr $59800C @slot $98
     function GetTypeNameKey: WideString; override; // @addr $599A64
@@ -69,6 +71,7 @@ type
     function GetObjectInfoText(Instance: TObject): WideString; // @addr $599E48
     procedure SelectNearestReachableDestination; // @addr $59BB84
     function ProcessPendingPlayerFollowTargeting: Boolean; // @addr $59989C
+  public
     PlaceInRating: Word; // @offset $1D0 Read as Word by CollectLiberationRewards $5A6684.
     CareerStatus: array[TRangerCareer] of TPercent; // @offset $1D2
     EminentProgress: array[TRangerCareer] of Byte; // @offset $1D5
@@ -126,6 +129,7 @@ type
     procedure LoadFromBuffer(Buffer: TBufEC); override; // @addr $598AE8
     procedure ResolveLoadedReferences; override; // @addr $598CEC
   end;
+
 var
   PendingPlayerFollowTarget: TShip = nil; // @addr $6188C8
   PlayerAutomaticControl: Boolean = False; // @addr $6188CC Direct accesses in $59989C establish aRanger ownership.
@@ -137,7 +141,7 @@ implementation
 // @unit-initialization $5A6160
 // @unit-finalization $5A6130
 
-uses EC_Struct, SE_Ship2, aItem, aMyFunction, SysUtils, Math, Globals, GR_Main, EC_Str, aPlayer, aArtifact, aTransport, GlobalsV, aRuins, aKling, aGroup, aTranclucator, aWarrior;
+uses aAsteroid, EC_Struct, SE_Ship2, aItem, aMyFunction, SysUtils, Math, Globals, GR_Main, EC_Str, aPlayer, aArtifact, aTransport, GlobalsV, aRuins, aKling, aGroup, aTranclucator, aWarrior;
 
 { @routine $597E0C TRanger_Destroy }
 destructor TRanger.Destroy;

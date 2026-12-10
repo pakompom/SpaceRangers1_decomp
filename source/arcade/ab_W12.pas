@@ -27,7 +27,7 @@ implementation
 // @unit-initialization $4F4640
 // @unit-finalization $4F4610
 
-uses GlobalsV;
+uses aMyFunction, GlobalsV;
 
 { @routine $4F4118 TabW12_Create }
 constructor TabW12.Create;

@@ -39,7 +39,7 @@ implementation
 // @unit-initialization $486D28
 // @unit-finalization $486CF8
 
-uses EC_Struct, Math, GR_Main;
+uses aMyFunction, EC_Struct, Math, GR_Main;
 
 { @routine $486794 TZoneGI_Create }
 constructor TZoneGI.Create(Owner: TObjectGI);

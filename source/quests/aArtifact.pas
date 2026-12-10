@@ -3,6 +3,7 @@ unit aArtifact;
 // Native quest-content VMT $5E14D8; consumers include ranger quest descriptions.
 interface
 uses EC_Buf, aArtifactTextFieldClass, aQuestParameterClass, aArtifactLocationClass, aArtifactPathClass;
+
 type
   TQuestFlagBits = set of 0..7; // @size $01
   TQuestGameContent = class(TObject) // @size $150
@@ -19,6 +20,7 @@ type
     function ConvertLegacyTargetOwnerMask(Value: Integer): TQuestFlagBits; // @addr $5E1668
     function ConvertLegacyPlayerCareerMask(Value: Integer): TQuestFlagBits; // @addr $5E1624
     function ConvertLegacyPlayerRaceMask(Value: Integer): TQuestFlagBits; // @addr $5E15B8
+  public
     FormatVersion: Integer; // @offset $4
     EditorScreenWidth: Integer; // @offset $8
     EditorScreenHeight: Integer; // @offset $C
@@ -56,12 +58,13 @@ type
     PathCount: Integer; // @offset $148
     UnresolvedValue14C: Integer; // @offset $14C
   end;
+
 implementation
 
 // @unit-initialization $5E2374
 // @unit-finalization $5E2344
 
-uses EC_Cache, EC_CacheBuf, SysUtils;
+uses GR_Main, EC_Cache, EC_CacheBuf, SysUtils;
 
 { @routine $5E1550 TQuestGameContent_HasEmptyPathLabel }
 function TQuestGameContent.HasEmptyPathLabel(PathIndex: Integer): Boolean;

@@ -12,16 +12,15 @@ type
     Height: Integer; // @offset $00
     AutoHeightMinimum: Integer; // @offset $04
     AutoHeight: Boolean; // @offset $08
+    Gap9: array[0..2] of Byte; { @offset 9 }
   end;
-  PGridRowGI = ^TGridRowGI;
-  TGridRowsGI = array of TGridRowGI;
   TGridCanSelectCellEventGI = function(Sender: TObjectGI; Cell: TPoint): Boolean of object;
 
   TGridGI = class(TPanelScrollBarGI) // @size $198
   public
     ColumnCount: Integer; // @offset $148
     RowCount: Integer; // @offset $14C
-    ColumnWidths: ^Integer; // @offset $150
+    ColumnWidths: PInteger; // @offset $150
     Rows: array of TGridRowGI; // @offset $154
     FontName: WideString; // @offset $158
     TextColor: Cardinal; // @offset $15C
@@ -52,11 +51,11 @@ type
     procedure SetRowCount(Value: Integer); // @addr $48E72C @note "New rows default to 15 pixels."
     procedure SetGridType(Value: TGridTypeGI); // @addr $48E854
     function GetColumnWidth(ColumnIndex: Integer): Integer; // @addr $48E880
-    procedure SetColumnWidth(ColumnIndex, Width: Integer); // @addr $48E99C
+    procedure SetColumnWidth(ColumnIndex: Integer; Width: Integer); // @addr $48E99C
     function GetRowHeight(RowIndex: Integer): Integer; // @addr $48E9F0
-    procedure SetRowHeight(RowIndex, Height: Integer); // @addr $48EAF8 @note "Also updates AutoHeightMinimum when the row's AutoHeight flag is set."
+    procedure SetRowHeight(RowIndex: Integer; Height: Integer); // @addr $48EAF8 @note "Also updates AutoHeightMinimum when the row's AutoHeight flag is set."
     procedure SetRowAutoHeightEnabled(RowIndex: Integer; Enabled: Boolean); // @addr $48EB84 @note "Does not validate RowIndex."
-    function GetCell(CellX, CellY: Integer): TLabelGI; // @addr $48EBA8 @note "Raises for out-of-range coordinates or a missing cell label."
+    function GetCell(CellX: Integer; CellY: Integer): TLabelGI; // @addr $48EBA8 @note "Raises for out-of-range coordinates or a missing cell label."
     procedure SetRowSelectEnabled(Value: Boolean); // @addr $48ED9C
     procedure SetColSelectEnabled(Value: Boolean); // @addr $48EDB4
     procedure SetBackgroundImagePath(Path: WideString); // @addr $48EDCC
@@ -74,6 +73,12 @@ type
     procedure Draw(ClipRect: TRect); override; // @addr $490398
     procedure LoadGridProperties(Block: TBlockParEC); // @addr $48F4E4
   end;
+
+{$IFDEF DECOMP_METADATA}
+type
+  PGridRowGI = ^TGridRowGI;
+  TGridRowsGI = array of TGridRowGI;
+{$ENDIF}
 
 implementation
 

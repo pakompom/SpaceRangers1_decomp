@@ -42,7 +42,7 @@ type
     function CollapseOperatorRun(var Text: AnsiString): AnsiString; // @addr $4D35A4 @note "Requires a nonempty operator run. Minus parity controls the sign; ties choose the leftmost weakest operator."
     function NormalizeParameterReference(Text: AnsiString): AnsiString; // @addr $4D48A4 @note "Uses only the first three digits; zero/missing digits produce [err]. Does not check parameter-list bounds."
     function FindTopLevelOperator(var Text: AnsiString; TextLength: Integer): Integer; // @addr $4D5368 @note "One-based; zero when absent. Rightmost ties give left associativity. Delimiter balance is unchecked."
-    function HasBalancedParenthesesInSlice(var Text: AnsiString; FirstIndex, LastIndex: Integer): Boolean; // @addr $4D5E08 @note "One-based inclusive bounds, unchecked. Empty slices pass; square brackets are ignored."
+    function HasBalancedParenthesesInSlice(var Text: AnsiString; FirstIndex: Integer; LastIndex: Integer): Boolean; // @addr $4D5E08 @note "One-based inclusive bounds, unchecked. Empty slices pass; square brackets are ignored."
     function HasBalancedParentheses(var Text: AnsiString): Boolean; // @addr $4D5FC0 @note "Empty text passes."
 
     procedure Prepare(Text: AnsiString; DefaultParameterIndex: Integer); // @addr $4D5B54 @note "Resets state; stores Expression even on error. Empty input becomes (), not the default parameter."
@@ -57,25 +57,24 @@ type
     function SubstituteParameters(var Parameters: TQuestParameterValues): AnsiString; // @addr $4D5E54 @note "Unmatched references remain unchanged; negative values are parenthesized."
 
     // Native numeric operators use floating values; ranges keep inclusive Int64 bounds.
-    procedure ApplyAdd(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2294
-    procedure ApplySubtract(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D22D4
-    procedure ApplyMultiply(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2314
-    procedure ApplyLessThan(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2844
-    procedure ApplyGreaterThan(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D28A4
-    procedure ApplyLessOrEqual(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2904
-    procedure ApplyGreaterOrEqual(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2964
-    procedure ApplyEqual(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D29C4
-    procedure ApplyNotEqual(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2A24
-    procedure ApplyDivide(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2354
-    procedure ApplyIntDivide(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2414
-    procedure ApplyModulo(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D24E0
-    procedure ApplyRange(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D262C
-    procedure ApplyMembership(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D26E4
-    procedure ApplyAnd(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2A84
-    procedure ApplyOr(var Left, Right, OutValue: TQuestCPVariant); // @addr $4D2B80
+    procedure ApplyAdd(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2294
+    procedure ApplySubtract(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D22D4
+    procedure ApplyMultiply(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2314
+    procedure ApplyLessThan(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2844
+    procedure ApplyGreaterThan(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D28A4
+    procedure ApplyLessOrEqual(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2904
+    procedure ApplyGreaterOrEqual(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2964
+    procedure ApplyEqual(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D29C4
+    procedure ApplyNotEqual(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2A24
+    procedure ApplyDivide(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2354
+    procedure ApplyIntDivide(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2414
+    procedure ApplyModulo(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D24E0
+    procedure ApplyRange(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D262C
+    procedure ApplyMembership(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D26E4
+    procedure ApplyAnd(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2A84
+    procedure ApplyOr(var Left: TQuestCPVariant; var Right: TQuestCPVariant; var OutValue: TQuestCPVariant); // @addr $4D2B80
   end;
-
-function ReplaceQuestText(Text, Pattern, Replacement: AnsiString): AnsiString; // @addr $4D5A1C
+function ReplaceQuestText(Text: AnsiString; Pattern: AnsiString; Replacement: AnsiString): AnsiString; // @addr $4D5A1C
 
 implementation
 

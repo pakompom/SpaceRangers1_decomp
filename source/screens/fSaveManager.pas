@@ -2,6 +2,7 @@ unit fSaveManager;
 // Unit bracket (inferred): CODE 0x0054FB24..0x005529E7; inclusive evidence, not full bounds.
 interface
 uses GI_MessageLoop, Types;
+
 type
   TSaveManagerMode = (smmLoad, smmSave); // @size $01
   TSMSlot = record // @size $28
@@ -13,10 +14,12 @@ type
     RaceName: WideString; // @offset $14
     LastWriteTime: Int64; // @offset $18 Raw FILETIME, compared as a signed Int64 by the native sorter.
     RecencyRank: Integer; // @offset $20 Zero is newest; -1 when the header was rejected.
+    Gap24: array[0..3] of Byte; { @offset 36 }
   end;
   TfSaveManager = class(TMessageLoopGI) // @size $270
   public
     constructor Create; // @addr $54FBC0
+  public
     SelectedSlot: Integer; // @offset $B0
     Slots: array[0..10] of TSMSlot; // @offset $B8 Ten manual slots followed by autosave.
 
@@ -48,9 +51,7 @@ implementation
 // @unit-initialization $5529E0
 // @unit-finalization $5529B0
 
-uses Classes, SysUtils, Windows, Math, GI_Main, GI_Panel, GI_PanelScrollBar, GI_Image, GI_GraphBuf,
-  GI_GraphButton, GI_Edit, GI_Label, GI_MessageBox, GR_Main, GR_GraphBuf, EC_File, EC_Buf,
-  EC_Str, aConst, aMyFunction, aPlayer, aShip, aGalaxy, aSaveLoad, Globals, GlobalsV;
+uses Classes, SysUtils, Windows, Math, GI_Main, GI_Panel, GI_PanelScrollBar, GI_Image, GI_GraphBuf, GI_GraphButton, GI_Edit, GI_Label, GI_MessageBox, GR_Main, GR_GraphBuf, EC_File, EC_Buf, EC_Str, aConst, aMyFunction, aPlayer, aShip, aGalaxy, aSaveLoad, Globals, GlobalsV;
 { @routine $54FBC0 TfSaveManager_Create }
 constructor TfSaveManager.Create;
 begin

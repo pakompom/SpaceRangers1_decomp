@@ -3,6 +3,7 @@ unit fMainForm;
 // Main menu.
 interface
 uses GI_MessageLoop, Types;
+
 type
   TfMainForm = class(TMessageLoopGI) // @size $C0
   public
@@ -31,10 +32,11 @@ type
     procedure SelectMusic; override; // @addr $55FBE8
     procedure OpenPopup; // @addr $55F208
   end;
+
 implementation
 // @unit-initialization $55FC3C
 // @unit-finalization $55FC0C
-uses Classes, SysUtils, Windows, GR_Main, Globals, GlobalsV, aGalaxy, EC_Str, GI_Image, GI_GAI, GI_Label, GI_GraphButton, GI_MessageBox, EC_BlockPar, GI_Panel, GI_PanelScrollBar, GI_ShrLight, GI_Main, GR_Music, GR_Demo, aMyFunction;
+uses fSaveManager, Classes, SysUtils, Windows, GR_Main, Globals, GlobalsV, aGalaxy, EC_Str, GI_Image, GI_GAI, GI_Label, GI_GraphButton, GI_MessageBox, EC_BlockPar, GI_Panel, GI_PanelScrollBar, GI_ShrLight, GI_Main, GR_Music, GR_Demo, aMyFunction;
 
 { @routine $55E2C0 TfMainForm_OnOpen }
 procedure TfMainForm.OnOpen;

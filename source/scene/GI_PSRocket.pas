@@ -13,13 +13,16 @@ type
     SavedPixel1: Word; // @offset $12
     SavedPixel2: Word; // @offset $14
     Alpha: Byte; // @offset $16
+    Gap17: array[0..0] of Byte; { @offset 23 }
     Velocity: TPointF; // @offset $18
     State: Byte; // @offset $20
+    Gap21: array[0..0] of Byte; { @offset 33 }
     Unknown22: Word; // @offset $22 Initialized to 30000; not used by this update.
     ByteOffset1: Integer; // @offset $24
     PreviousByteOffset1: Integer; // @offset $28
     ByteOffset2: Integer; // @offset $2C
     PreviousByteOffset2: Integer; // @offset $30
+    Gap34: array[0..3] of Byte; { @offset 52 }
   end;
   TPSRocketGI = class(TPSWeaponGI) // @size $138
   public
@@ -62,14 +65,15 @@ type
     procedure CommitFrameDraw; override; // @addr $499D74
   end;
 
-function NextRocketRandom: Integer; // @addr $498934
 var
   RocketRandomIndex: Integer = 0; // @addr $617F1C
+function NextRocketRandom: Integer; // @addr $498934
+
 implementation
 // @unit-initialization $499EBC
 // @unit-finalization $499E8C
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 var
   RocketInitializationIndex: Integer;
 

@@ -5,6 +5,7 @@ interface
 function InitializePackageCollection: Boolean; // @addr $4B03D0
 function LoadConfiguredPackages: Boolean; // @addr $4B0440
 procedure FinalizePackageCollection; // @addr $4B0524
+
 implementation
 
 // @unit-initialization $4B05A4

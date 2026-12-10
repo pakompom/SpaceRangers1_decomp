@@ -13,8 +13,10 @@ type
     SavedPixel: Word; // @offset $12
     Velocity: TPointF; // @offset $14
     Alpha: Byte; // @offset $1C
+    Gap1D: array[0..2] of Byte; { @offset 29 }
     RadialVelocity: TPointF; // @offset $20
     Kind: Byte; // @offset $28
+    Gap29: array[0..2] of Byte; { @offset 41 }
   end;
   TPSSubmesonicCannonGI = class(TPSWeaponGI) // @size $140
   public
@@ -29,7 +31,7 @@ type
     ProjectionBounds: TRect; // @offset $130 Native projection rectangle, independently read by both bounds methods.
 
     procedure Draw(ClipRect: TRect); override; // @addr $4A2174
-    procedure EmitRing(CenterX, CenterY, Radius: Integer; ParticleColor: Word; Alpha: Byte; RadialSpeed, TravelSpeed: Double; Count: Integer; Kind: Byte); // @addr $4A1E9C
+    procedure EmitRing(CenterX: Integer; CenterY: Integer; Radius: Integer; ParticleColor: Word; Alpha: Byte; RadialSpeed: Double; TravelSpeed: Double; Count: Integer; Kind: Byte); // @addr $4A1E9C
     procedure Advance(Timer: TCallbackTimerIdGI; UserData: Cardinal); override; // @addr $4A2094
     constructor Create(Owner: TObjectGI); // @addr $4A1714
     destructor Destroy; override; // @addr $4A17B4

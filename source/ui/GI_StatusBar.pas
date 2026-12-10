@@ -18,7 +18,7 @@ type
     constructor Create(Owner: TObjectGI); // @addr $4896C4
     destructor Destroy; override; // @addr $4897DC
     procedure Clear; override; // @addr $489824
-    procedure SetRange(MinValue, MaxValue: Double); // @addr $48984C @note "If MinValue exceeds MaxValue, lowers MinValue to MaxValue. Does not clamp the stored Value."
+    procedure SetRange(MinValue: Double; MaxValue: Double); // @addr $48984C @note "If MinValue exceeds MaxValue, lowers MinValue to MaxValue. Does not clamp the stored Value."
     procedure SetValue(NewValue: Double); // @addr $4898C0
     procedure SetSize(Size: TPoint); override; // @addr $48993C
     procedure UpdateImageLayout; // @addr $48996C
@@ -32,7 +32,7 @@ implementation
 // @unit-initialization $489E58
 // @unit-finalization $489E28
 
-uses Classes, EC_Str, GI_Main;
+uses GR_Main, Classes, EC_Str, GI_Main;
 
 { @routine $4896C4 TStatusBarGI_Create }
 constructor TStatusBarGI.Create(Owner: TObjectGI);

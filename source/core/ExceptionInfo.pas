@@ -2,13 +2,13 @@ unit ExceptionInfo;
 // Unit bracket (inferred): CODE 0x004D89B4..0x004D9743; inclusive evidence, not full bounds.
 interface
 uses Windows;
+
 type
   PWinExceptionRecord = ^TExceptionRecord;
+  PExceptionContext = ^TExceptionContext;
   // D7 SysUtils.GetExceptionObject and Windows.RaiseException signatures.
   TExceptionObjectProc = function(Rec: PWinExceptionRecord): TObject;
-  TRaiseExceptionProc = procedure(Code, Flags, ArgumentCount: Cardinal;
-    Arguments: PCardinal); stdcall;
-  PExceptionContext = ^TExceptionContext;
+  TRaiseExceptionProc = procedure (Code: Cardinal; Flags: Cardinal; ArgumentCount: Cardinal; Arguments: PCardinal); stdcall;
   // The native RaiseException hook reserves and clears $2CC bytes, including
   // the extended-register tail beyond Delphi 7's $CC-byte Windows.TContext.
   TExceptionContext = packed record // @size $2CC
@@ -31,6 +31,9 @@ type
     SegSs: Cardinal; // @offset $C8
     ExtendedRegisters: array[0..511] of Byte; // @offset $CC
   end;
+
+const
+  ExportHexDigits: array[0..15] of WideChar = ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'); // @addr $618418
 function HexDigit(Value: Byte): WideChar; // @addr $4D89B4
 function ByteToHexText(Value: Byte): WideString; // @addr $4D89C4
 function DWordToHexText(Value: Cardinal): WideString; // @addr $4D8A04
@@ -38,8 +41,7 @@ function FormatExceptionReport(Context: PExceptionContext; Rec: PWinExceptionRec
 procedure LogException(Context: PExceptionContext; Rec: PWinExceptionRecord; Instance: TObject); stdcall; // @addr $4D9394
 procedure HardwareExceptionHook; // @addr $4D95DC
 procedure RaiseExceptionHook; // @addr $4D9600
-const
-  ExportHexDigits: array[0..15] of WideChar = ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'); // @addr $618418
+
 implementation
 // @unit-initialization $4D970C
 // @unit-finalization $4D96DC

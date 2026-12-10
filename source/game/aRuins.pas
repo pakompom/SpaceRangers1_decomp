@@ -2,10 +2,11 @@ unit aRuins;
 // Unit bracket (inferred): CODE 0x00592DA8..0x00593BBF; inclusive evidence, not full bounds.
 // Base for ranger centers and military, science and pirate stations.
 interface
-uses aShip, aPlanet, aGalaxy, aItem, aMyFunction, EC_Buf;
+uses aConst, aShip, aPlanet, aGalaxy, aItem, aMyFunction, EC_Buf;
+
 type
   TStationServiceFlags = set of 0..7; // @size $01
-  TRuins = class(TShip) // @size $238 @methodorder source
+  TRuins = class(TShip) // @size $238
   public
     StationFlags: TStationServiceFlags; // @offset $1B0 Bits 1/2/3 enable equipment/goods/info controls; bit 0 remains unresolved. Serialized as one byte.
     EquipmentShop: TObjectList; // @offset $1B4 Owned shop items, distinct from installed inventory.
@@ -51,12 +52,13 @@ type
     function AcceptPartnershipOffer(OtherShip: TShip; var Response: WideString; PaymentAmount: Integer): Boolean; override; // @addr $593B00
     function BuildPartnershipOfferResponse(OtherShip: TShip; var Response: WideString; PaymentAmount: Integer): Boolean; override; // @addr $593B44
   end;
+
 implementation
 
 // @unit-initialization $593BB8
 // @unit-finalization $593B88
 
-uses aConst, aRanger, aTranclucator, aAsteroid, GlobalsV, SysUtils, Math;
+uses aPlayer, aRanger, aTranclucator, aAsteroid, GlobalsV, SysUtils, Math;
 
 { @routine $592E94 TRuins_Create }
 constructor TRuins.Create;

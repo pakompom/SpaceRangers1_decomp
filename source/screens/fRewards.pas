@@ -3,6 +3,7 @@ unit fRewards;
 // The medal display is a read-only, staggered three-column platform layout.
 interface
 uses GI_MessageLoop, GI_PanelScrollBar, aShip;
+
 type
   TfRewards = class(TMessageLoopGI) // @size $BC
   public
@@ -21,14 +22,13 @@ type
     procedure SelectMusic; override; // @addr $516878
   end;
 function RunRewards(Parent: TMessageLoopGI): Boolean; // @addr $5169C8
+
 implementation
 
 // @unit-initialization $516ABC
 // @unit-finalization $516A8C
 
-uses Classes, SysUtils, Math, Windows, EC_Struct, GI_Image, GI_Label, GI_GraphButton,
-  GI_GraphBuf, GR_Main, GR_Music, aPlayer, aNormalShip, aPlanet, aConst, aMyFunction,
-  Globals, GlobalsV, fShip2, fRating;
+uses Classes, SysUtils, Math, Windows, EC_Struct, GI_Image, GI_Label, GI_GraphButton, GI_GraphBuf, GR_Main, GR_Music, aPlayer, aNormalShip, aPlanet, aConst, aMyFunction, Globals, GlobalsV, fShip2, fRating;
 
 { @routine $515D40 TfRewards_InitializeLayout }
 procedure TfRewards.InitializeLayout;

@@ -2,14 +2,15 @@ unit fRating;
 // Unit bracket (inferred): CODE 0x00516AC8..0x0051B86F; inclusive evidence, not full bounds.
 // The rating table uses column spans and expandable rows.
 interface
-uses GI_MessageLoop, GI_Panel, GI_PanelScrollBar, GI_Window, GI_Label, GI_Image, Types,
-  aRanger, aNormalShip;
+uses GI_Main, GI_MessageLoop, GI_Panel, GI_PanelScrollBar, GI_Window, GI_Label, GI_Image, Types, aRanger, aNormalShip;
+
 type
   TRatingColumn = record // @size $08
     Width: Integer; // @offset $00
     CanAscend: Boolean; // @offset $04
     CanDescend: Boolean; // @offset $05
     Ascending: Boolean; // @offset $06
+    Gap7: array[0..0] of Byte; { @offset 7 }
   end;
   TRatingRow = record // @size $0C
     Ranger: TRanger; // @offset $00 Borrowed.
@@ -53,18 +54,18 @@ type
     function FindRowByRangerId(RangerId: Cardinal): Integer; // @addr $5175C4
     procedure ClearRows; // @addr $517620
     function ColumnRight(Index: Integer): Integer; // @addr $5176D0
-    procedure AddColumnLine(Column, Offset: Integer; NaturalHeight: Boolean); // @addr $517708
-    procedure AddColumnHeader(Column, LastColumn, SortIndex: Integer; Text: WideString); // @addr $517840
+    procedure AddColumnLine(Column: Integer; Offset: Integer; NaturalHeight: Boolean); // @addr $517708
+    procedure AddColumnHeader(Column: Integer; LastColumn: Integer; SortIndex: Integer; Text: WideString); // @addr $517840
     procedure BeginRow(Index: Integer); // @addr $517AA8
     procedure FinishRow(RangerId: Cardinal; Selected: Boolean); // @addr $517AC8
-    procedure AddTextCell(Column, Row, LastColumn, LastRow: Integer; Text: WideString; AlignX: TTextAlignXGI; AlignY: TTextAlignYGI; WordWrap: Boolean; ExtraHeight: Integer); // @addr $517D84
-    procedure AddImageCell(Column, Row, LastColumn, LastRow: Integer; Path: WideString; Padding: Integer; AlignX: TImageKindXGI; AlignY: TImageKindYGI; Height: Integer); // @addr $517F08
-    procedure AddStatusCell(Column, Row, LastColumn, LastRow, Percent, Padding: Integer; AlignX: TImageKindXGI; AlignY: TImageKindYGI); // @addr $518060
-    procedure AddShipCell(Column, Row, LastColumn, LastRow: Integer; Ranger: TRanger; Padding: Integer; Animate: Boolean; AlignX: TImageKindXGI; AlignY: TImageKindYGI); // @addr $518244
-    procedure AddAwardsCell(Column, Row, LastColumn, LastRow: Integer; Ranger: TRanger); // @addr $51861C
-    procedure AddRewardButton(Column, Row, LastColumn, LastRow: Integer; Ranger: TRanger; Offset: TPoint); // @addr $518AA0
-    procedure AddSpacerCell(Column, Row, LastColumn, LastRow, Height: Integer); // @addr $518D0C
-    procedure AddFillCell(Column, Row, LastColumn, LastRow: Integer; AColor: Word; Translucent: Boolean); // @addr $518DDC
+    procedure AddTextCell(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; Text: WideString; AlignX: TTextAlignXGI; AlignY: TTextAlignYGI; WordWrap: Boolean; ExtraHeight: Integer); // @addr $517D84
+    procedure AddImageCell(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; Path: WideString; Padding: Integer; AlignX: TImageKindXGI; AlignY: TImageKindYGI; Height: Integer); // @addr $517F08
+    procedure AddStatusCell(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; Percent: Integer; Padding: Integer; AlignX: TImageKindXGI; AlignY: TImageKindYGI); // @addr $518060
+    procedure AddShipCell(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; Ranger: TRanger; Padding: Integer; Animate: Boolean; AlignX: TImageKindXGI; AlignY: TImageKindYGI); // @addr $518244
+    procedure AddAwardsCell(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; Ranger: TRanger); // @addr $51861C
+    procedure AddRewardButton(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; Ranger: TRanger; Offset: TPoint); // @addr $518AA0
+    procedure AddSpacerCell(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; Height: Integer); // @addr $518D0C
+    procedure AddFillCell(Column: Integer; Row: Integer; LastColumn: Integer; LastRow: Integer; AColor: Word; Translucent: Boolean); // @addr $518DDC
     procedure RefreshFeaturedRangers; // @addr $518ED8
     procedure SelectMusic; override; // @addr $519930
     procedure ProcessCallbackTimers; override; // @addr $519AC8
@@ -75,14 +76,13 @@ type
     procedure CreateRow(Index: Integer); // @addr $51A6E8
   end;
 function ShowRangerRating(Parent: TMessageLoopGI): Boolean; // @addr $519AF8
+
 implementation
 
 // @unit-initialization $51B868
 // @unit-finalization $51B838
 
-uses SysUtils, Classes, Windows, Math, GR_Main, GR_GraphBuf, GR_Music, GR_gi,
-  GI_Main, GI_GraphBuf, GI_GAI, GI_Frame, GI_GraphButton, aGalaxy, aPlayer, aShip,
-  aPlanet, aConst, aMyFunction, EC_Str, Globals, GlobalsV, fRewards, fShip2;
+uses GI_GI, SysUtils, Classes, Windows, Math, GR_Main, GR_GraphBuf, GR_Music, GR_gi, GI_GraphBuf, GI_GAI, GI_Frame, GI_GraphButton, aGalaxy, aPlayer, aShip, aPlanet, aConst, aMyFunction, EC_Str, Globals, GlobalsV, fRewards, fShip2;
 
 { @routine $516BA4 TfRating_Create }
 constructor TfRating.Create;

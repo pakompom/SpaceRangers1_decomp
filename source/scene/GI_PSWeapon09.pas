@@ -4,6 +4,7 @@ interface
 uses GI_GAI, GI_MessageLoop, GI_PSWeapon, EC_Struct, EC_BlockPar, Types;
 
 type
+  PWeapon09BranchParticle = ^TWeapon09BranchParticle;
   PWeapon09Particle = ^TWeapon09Particle;
   TWeapon09Particle = record // @size $28
     Kind: Integer; // @offset $0
@@ -13,8 +14,8 @@ type
     Color: Word; // @offset $14
     SavedPixel: Word; // @offset $16
     Alpha: Byte; // @offset $18
+    Gap19: array[0..14] of Byte; { @offset 25 }
   end;
-  PWeapon09BranchParticle = ^TWeapon09BranchParticle;
   TWeapon09BranchParticle = record // @size $28
     Kind: Integer; // @offset $0
     Position: TPointF; // @offset $4
@@ -23,6 +24,7 @@ type
     Color: Word; // @offset $14
     SavedPixel: Word; // @offset $16
     Alpha: Byte; // @offset $18
+    Gap19: array[0..2] of Byte; { @offset 25 }
     Velocity: TPointF; // @offset $1C
     DelayTicks: Byte; // @offset $24
     MovementDelay: Byte; // @offset $25
@@ -40,7 +42,7 @@ type
     AnimationPosition: TPointF; // @offset $128
     AnimationVelocity: TPointF; // @offset $130
     Unknown138: Byte; // @offset $138
-
+    Gap139: array[0..2] of Byte; { @offset 313 }
     constructor Create(Owner: TObjectGI); // @addr $4C80F0
     destructor Destroy; override; // @addr $4C819C
     procedure Invalidate; override; // @addr $4C81E8
@@ -70,7 +72,7 @@ type
     ParticleCapacity: Integer; // @offset $11C
     OriginalLength: Single; // @offset $120
     Unknown124: Byte; // @offset $124
-
+    Gap125: array[0..2] of Byte; { @offset 293 }
     constructor Create(Owner: TObjectGI); // @addr $4C75F8
     destructor Destroy; override; // @addr $4C7648
     procedure Invalidate; override; // @addr $4C767C
@@ -99,7 +101,7 @@ implementation
 // @unit-initialization $4C8BD4
 // @unit-finalization $4C8BA4
 
-uses aMyFunction, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, aMyFunction, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $4C75F8 TPSWeapon09BranchGI_Create }
 constructor TPSWeapon09BranchGI.Create(Owner: TObjectGI);

@@ -6,10 +6,9 @@ interface
 uses EC_Buf, EC_Struct;
 
 type
-  TBlockParKind = (bpkText = 0, bpkString = 1, bpkBlock = 2); // @size $04
   TBlockParEC = class;
-  PBlockParEC = ^TBlockParEC;
-
+  {$Z4}
+  TBlockParKind = (bpkText = 0, bpkString = 1, bpkBlock = 2); // @size $04
   TBlockParElEC = class(TObjectEx) // @size $2C
   public
     Prev: TBlockParElEC; // @offset $04
@@ -29,7 +28,6 @@ type
     procedure Clear; // @addr $464F80 @note "Frees ChildBlock; links and index metadata remain unchanged."
     procedure MakeChildBlock; // @addr $464FB4 @note "Replaces the owned child; caller must update owner counts and index."
   end;
-  PBlockParElEC = ^TBlockParElEC;
 
   TBlockParEC = class(TObjectEx) // @size $24
   public
@@ -37,6 +35,7 @@ type
     procedure WriteAnsiTextIndented(Buf: TBufEC; Indent: Integer); // @addr $4668D8
     procedure WriteTextBuffer(Buf: TBufEC; AnsiText: Boolean); // @addr $466B48
     procedure SaveTextFile(FileName: PAnsiChar; AnsiText: Boolean); // @addr $466B7C
+  public
     FirstEntry: TBlockParElEC; // @offset $04
     LastEntry: TBlockParElEC; // @offset $08
     EntryCount: Integer; // @offset $0C
@@ -63,8 +62,8 @@ type
     // '[name]' or '[path]' when missing; ordinary getters raise instead.
     function GetParamByPath(const Path: WideString): WideString; // @addr $4656E8
     function CountParamsByPath(const Path: WideString): Integer; // @addr $46579C @note "Creates missing intermediate subtrees."
-    function AddParam(const ParamName, ParamValue: WideString): TBlockParElEC; // @addr $465850
-    procedure SetOrAddParam(const ParamName, ParamValue: WideString); // @addr $465898
+    function AddParam(const ParamName: WideString; const ParamValue: WideString): TBlockParElEC; // @addr $465850
+    procedure SetOrAddParam(const ParamName: WideString; const ParamValue: WideString); // @addr $465898
     procedure DeleteChildBlock(const BlockName: WideString); // @addr $4658E0 @note "Only the first match is affected; raises when absent."
     function GetParam(const ParamName: WideString): WideString; // @addr $4659D0
     function GetParamOrMarker(const ParamName: WideString): WideString; // @addr $465AB4
@@ -96,7 +95,7 @@ type
 
     // Text writers append at Dest.Position. Sorted applies only with UseSortedIndex.
     // Text parsers append entries; they do not clear the existing tree.
-    procedure ParseTextBuffer(Buf: TBufEC; const InitialText: WideString; AnsiText, PreserveComments: Boolean); // @addr $466C58
+    procedure ParseTextBuffer(Buf: TBufEC; const InitialText: WideString; AnsiText: Boolean; PreserveComments: Boolean); // @addr $466C58
     procedure LoadFromTextBufferWithEncodingProbe(Buf: TBufEC; PreserveComments: Boolean); // @addr $467078 @note "Does nothing with at most two bytes remaining; otherwise consumes a UTF-16LE BOM or parses ANSI text."
     procedure LoadFromTextFileWithEncodingProbe(FileName: PAnsiChar; PreserveComments: Boolean); // @addr $4670C8
     procedure WriteEncodedBuffer(Buf: TBufEC); // @addr $46712C
@@ -105,7 +104,11 @@ type
     procedure LoadFromDecodedBuffer(Buf: TBufEC); // @addr $467238 @note "Replaces existing contents; trusts sorted-group metadata from the stream."
   end;
 
-const
+{$IFDEF DECOMP_METADATA}
+type
+  PBlockParEC = ^TBlockParEC;
+  PBlockParElEC = ^TBlockParElEC;
+{$ENDIF}
 
 implementation
 

@@ -7,6 +7,8 @@ interface
 uses EC_Buf, EC_Struct, Types;
 
 type
+  PColorRGBA = ^TColorRGBA;
+  PColorRGBAArray = ^TColorRGBAArray;
   TPixelFormatGR = class(TObject) // @size $4C
   public
     RedMask: Cardinal; // @offset $04
@@ -32,8 +34,8 @@ type
     function UnpackGreen(Color: Cardinal): Byte; // @addr $4BE990
     function UnpackBlue(Color: Cardinal): Byte; // @addr $4BE9A4
     procedure RebuildChannelMetrics; // @addr $4BE7AC @note "Ignores disjoint bits after each mask's first contiguous run; BytesPerPixel is unchanged."
-    function PackRgbBytes(Red, Green, Blue: Byte): Cardinal; // @addr $4BE8A8
-    function PackNormalizedRgb(Red, Green, Blue: Double): Cardinal; // @addr $4BE90C @note "Does not clamp inputs or include alpha."
+    function PackRgbBytes(Red: Byte; Green: Byte; Blue: Byte): Cardinal; // @addr $4BE8A8
+    function PackNormalizedRgb(Red: Double; Green: Double; Blue: Double): Cardinal; // @addr $4BE90C @note "Does not clamp inputs or include alpha."
   end;
 
   TColorRGBA = packed record // @size $04
@@ -42,56 +44,45 @@ type
     B: Byte; // @offset $02
     A: Byte; // @offset $03
   end;
-  PColorRGBA = ^TColorRGBA;
   TColorRGBAArray = array[0..0] of TColorRGBA;
-  PColorRGBAArray = ^TColorRGBAArray;
-  // Screen/texture byte order used by the brightness and grayscale routines.
-  TColorBGRA = packed record // @size $04
-    B: Byte; // @offset $00
-    G: Byte; // @offset $01
-    R: Byte; // @offset $02
-    A: Byte; // @offset $03
-  end;
-  PColorBGRA = ^TColorBGRA;
-  TPixelWordsGR = array[0..0] of Word;
-  PPixelWordsGR = ^TPixelWordsGR;
   TGraphBufGR = class(TObjectEx) // @size $18
   public
-    procedure ShiftBand16(X, Y, Width, Height, Shift: Integer; Clip: TRect); // @addr $4BEF48
-    function GetPixel16Checked(X, Y: Integer): Cardinal; // @addr $4BF1CC
-    procedure DrawAlphaLine16Clipped(X1, Y1, X2, Y2: Integer; Color: Word; Alpha: Byte; Clip: TRect); // @addr $4BF240
-    function GetPixel16(X, Y: Integer): Cardinal; // @addr $4BEF10
-    procedure SetPixel16(X, Y: Integer; Color: Cardinal); // @addr $4BEF28
-    function GetBrightness16(X, Y: Integer): Cardinal; // @addr $4BF158
-    procedure DrawHorizontalLine16(X, Y, Count: Integer; Color: Cardinal); // @addr $4BF2B4
-    procedure DrawVerticalLine16(X, Y, Count: Integer; Color: Cardinal); // @addr $4BF300
-    procedure DrawHorizontalLine16Clipped(X, Y, Count: Integer; Color: Cardinal; Clip: TRect); // @addr $4BF354
-    procedure DrawVerticalLine16Clipped(X, Y, Count: Integer; Color: Cardinal; Clip: TRect); // @addr $4BF3C0
-    procedure DrawLine32(First, Last: TPoint; Color: Cardinal); // @addr $4BF7CC
+    procedure ShiftBand16(X: Integer; Y: Integer; Width: Integer; Height: Integer; Shift: Integer; Clip: TRect); // @addr $4BEF48
+    function GetPixel16Checked(X: Integer; Y: Integer): Cardinal; // @addr $4BF1CC
+    procedure DrawAlphaLine16Clipped(X1: Integer; Y1: Integer; X2: Integer; Y2: Integer; Color: Word; Alpha: Byte; Clip: TRect); // @addr $4BF240
+    function GetPixel16(X: Integer; Y: Integer): Cardinal; // @addr $4BEF10
+    procedure SetPixel16(X: Integer; Y: Integer; Color: Cardinal); // @addr $4BEF28
+    function GetBrightness16(X: Integer; Y: Integer): Cardinal; // @addr $4BF158
+    procedure DrawHorizontalLine16(X: Integer; Y: Integer; Count: Integer; Color: Cardinal); // @addr $4BF2B4
+    procedure DrawVerticalLine16(X: Integer; Y: Integer; Count: Integer; Color: Cardinal); // @addr $4BF300
+    procedure DrawHorizontalLine16Clipped(X: Integer; Y: Integer; Count: Integer; Color: Cardinal; Clip: TRect); // @addr $4BF354
+    procedure DrawVerticalLine16Clipped(X: Integer; Y: Integer; Count: Integer; Color: Cardinal; Clip: TRect); // @addr $4BF3C0
+    procedure DrawLine32(First: TPoint; Last: TPoint; Color: Cardinal); // @addr $4BF7CC
     procedure ClearPixels; // @addr $4BF810
     procedure FillPixels(Value: Byte); // @addr $4BF820
     procedure FillRect32(Rect: TRect; Color: Cardinal); // @addr $4BF850
-    procedure BlendPixel16(X, Y: Integer; Color: Cardinal; Alpha: Byte); // @addr $4BF200
-    procedure DrawLine16(First, Last: TPoint; Color: Cardinal); // @addr $4BF42C
-    procedure DrawAnimatedLine16(First, Last: TPoint; Color: Cardinal; Phase: Integer; Clip: TRect); // @addr $4BF4AC
-    procedure DrawShadowLine16(First, Last: TPoint; Color: Cardinal; Phase: Integer; Clip: TRect; ShadowPixels: Pointer; ShadowPitch: Integer); // @addr $4BF538
-    procedure DrawAlphaTrapezium16(X1, Y1, X2, Y2, X3, X4: Integer; Color: Word; Alpha: Byte; Clip: TRect); // @addr $4BF5D0
-    procedure DrawLine16Clipped(First, Last: TPoint; Color: Cardinal; Clip: TRect); // @addr $4BF6CC
+    procedure BlendPixel16(X: Integer; Y: Integer; Color: Cardinal; Alpha: Byte); // @addr $4BF200
+    procedure DrawLine16(First: TPoint; Last: TPoint; Color: Cardinal); // @addr $4BF42C
+    procedure DrawAnimatedLine16(First: TPoint; Last: TPoint; Color: Cardinal; Phase: Integer; Clip: TRect); // @addr $4BF4AC
+    procedure DrawShadowLine16(First: TPoint; Last: TPoint; Color: Cardinal; Phase: Integer; Clip: TRect; ShadowPixels: Pointer; ShadowPitch: Integer); // @addr $4BF538
+    procedure DrawAlphaTrapezium16(X1: Integer; Y1: Integer; X2: Integer; Y2: Integer; X3: Integer; X4: Integer; Color: Word; Alpha: Byte; Clip: TRect); // @addr $4BF5D0
+    procedure DrawLine16Clipped(First: TPoint; Last: TPoint; Color: Cardinal; Clip: TRect); // @addr $4BF6CC
     procedure FillPixels16(Color: Word); // @addr $4BF834
     procedure ScaleAlpha(Rect: TRect; Alpha: Byte); // @addr $4BF8CC
     procedure RotateLeft16; // @addr $4BF960
-    procedure Stretch16(Width, Height: Cardinal); // @addr $4BFAC0
+    procedure Stretch16(Width: Cardinal; Height: Cardinal); // @addr $4BFAC0
     procedure ConvertRgbTo565; // @addr $4BFB2C
     procedure ShiftLight16(Shift: Integer; Rect: TRect); // @addr $4BFBAC
     procedure DrawCircleOutline16(Center: TPoint; Radius: Integer; Color: Cardinal; Clip: TRect); // @addr $4BFC54
-    procedure DrawCircle16(Center: TPoint; Radius: Integer; OutlineColor, FillColor: Cardinal; Clip: TRect); // @addr $4BFCB4
-    procedure DrawCircle8(Center: TPoint; Radius: Integer; OutlineColor, FillColor: Cardinal; Clip: TRect); // @addr $4BFD40
+    procedure DrawCircle16(Center: TPoint; Radius: Integer; OutlineColor: Cardinal; FillColor: Cardinal; Clip: TRect); // @addr $4BFCB4
+    procedure DrawCircle8(Center: TPoint; Radius: Integer; OutlineColor: Cardinal; FillColor: Cardinal; Clip: TRect); // @addr $4BFD40
     procedure ApplyOperations(const Operations: WideString); // @addr $4BFDCC
-    procedure RescaleRgb(Width, Height: Integer); // @addr $4BFF7C
-    procedure RescaleRgba(Width, Height, Filter: Integer); // @addr $4C0000
-    procedure RescaleBilinearRgba(Width, Height: Integer); // @addr $4C009C
+    procedure RescaleRgb(Width: Integer; Height: Integer); // @addr $4BFF7C
+    procedure RescaleRgba(Width: Integer; Height: Integer; Filter: Integer); // @addr $4C0000
+    procedure RescaleBilinearRgba(Width: Integer; Height: Integer); // @addr $4C009C
     procedure FillPolygon32(Points: array of TPoint; Color: Cardinal); // @addr $4C0364
     procedure BlendRect32(Dest: TPoint; Source: TGraphBufGR; Rect: TRect); // @addr $4C05D8
+  public
     Width: Integer; // @offset $04
     Height: Integer; // @offset $08
     PitchBytes: Integer; // @offset $0C
@@ -103,14 +94,14 @@ type
     constructor Create; // @addr $4BE9AC
     destructor Destroy; override; // @addr $4BE9F8
     procedure Clear; // @addr $4BEA24
-    procedure AllocateNativePitch(Width, Height, PitchBytes: Integer); // @addr $4BEAE0
-    procedure AttachPixels(Width, Height, PitchBytes: Integer; Data: Pointer); // @addr $4BEB14
-    procedure AllocateNative(Width, Height: Integer); // @addr $4BEA58 @note "Records 16-bit pixels; software pitch uses CurrentPixelFormat.BytesPerPixel and four-byte alignment."
-    procedure AllocateRgbaTight(Width, Height: Integer); // @addr $4BEB48 @note "Software storage uses Width*4 pitch; texture storage uses the returned surface pitch."
-    procedure AllocateRgba(Width, Height, PitchBytes: Integer); // @addr $4BEB78
-    procedure AllocateRgbTight(Width, Height: Integer); // @addr $4BEBAC
-    procedure AllocateRgb(Width, Height, PitchBytes: Integer); // @addr $4BEBDC @note "Always allocates software storage, even when UseTexture is enabled."
-    procedure AllocateGrayscale(Width, Height: Integer); // @addr $4BEC10 @note "Eight-bit software pixels with four-byte-aligned pitch."
+    procedure AllocateNativePitch(Width: Integer; Height: Integer; PitchBytes: Integer); // @addr $4BEAE0
+    procedure AttachPixels(Width: Integer; Height: Integer; PitchBytes: Integer; Data: Pointer); // @addr $4BEB14
+    procedure AllocateNative(Width: Integer; Height: Integer); // @addr $4BEA58 @note "Records 16-bit pixels; software pitch uses CurrentPixelFormat.BytesPerPixel and four-byte alignment."
+    procedure AllocateRgbaTight(Width: Integer; Height: Integer); // @addr $4BEB48 @note "Software storage uses Width*4 pitch; texture storage uses the returned surface pitch."
+    procedure AllocateRgba(Width: Integer; Height: Integer; PitchBytes: Integer); // @addr $4BEB78
+    procedure AllocateRgbTight(Width: Integer; Height: Integer); // @addr $4BEBAC
+    procedure AllocateRgb(Width: Integer; Height: Integer; PitchBytes: Integer); // @addr $4BEBDC @note "Always allocates software storage, even when UseTexture is enabled."
+    procedure AllocateGrayscale(Width: Integer; Height: Integer); // @addr $4BEC10 @note "Eight-bit software pixels with four-byte-aligned pitch."
     // Decode the entire file payload, ignoring Buffer.Position. Failures raise.
     procedure LoadImage(Buffer: TBufEC); // @addr $4BEC90 @note "Uses CurrentPixelFormat masks and byte width."
     procedure LoadImageRgba(Buffer: TBufEC); // @addr $4BED7C @note "Produces BGRA byte order, with alpha in the high byte."
@@ -119,12 +110,26 @@ type
     procedure LoadFromBuffer(Buffer: TBufEC); // @addr $4C079C @note "Accepts zlib-packed or raw buffer data. Allocates software pixels and leaves Position immediately after the 12-byte image header."
   end;
 
+{$IFDEF DECOMP_METADATA}
+type
+  // Screen/texture byte order used by the brightness and grayscale routines.
+  TColorBGRA = packed record // @size $04
+    B: Byte; // @offset $00
+    G: Byte; // @offset $01
+    R: Byte; // @offset $02
+    A: Byte; // @offset $03
+  end;
+  PColorBGRA = ^TColorBGRA;
+  TPixelWordsGR = array[0..0] of Word;
+  PPixelWordsGR = ^TPixelWordsGR;
+{$ENDIF}
+
 implementation
 
 // @unit-initialization $4C0834
 // @unit-finalization $4C0804
 
-uses EC_OKGF, EC_Mem, GR_Main, EC_Str, Math, SysUtils, Classes, Windows;
+uses EC_CacheLightPal, EC_OKGF, EC_Mem, GR_Main, EC_Str, Math, SysUtils, Classes, Windows;
 
 { @routine $4BE7AC TPixelFormatGR_RebuildChannelMetrics }
 procedure TPixelFormatGR.RebuildChannelMetrics;

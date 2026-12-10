@@ -6,11 +6,13 @@ interface
 uses EC_Buf, EC_Struct, ab_StopLine;
 
 type
+  PabPolygon = ^TabPolygon;
+  PabPolygonGroup = ^TabOptGroup;
+  PabPolygonCell = ^TabOptUnit;
   TabPolygonVertex = record // @size $08
     Point: PabStopPoint; // @offset $00
     Color: PCardinal; // @offset $04
   end;
-  PabPolygon = ^TabPolygon;
   TabPolygon = record // @size $34
     Prev: PabPolygon; // @offset $00
     Next: PabPolygon; // @offset $04
@@ -18,30 +20,18 @@ type
     LegacyMapValue: Integer; // @offset $20 Written only by the retained legacy editor serializer.
     EditorColor: Cardinal; // @offset $24
     EditorColorKind: Integer; // @offset $28 Debug Q/W/E/R tags 0..3.
+    Gap2C: array[0..3] of Byte; { @offset 44 }
     MapValue30: Integer; // @offset $30  Serialized value; meaning not yet established.
   end;
-  PabPolygonGroup = ^TabOptGroup;
   TabOptGroup = record // @size $68
     Polygons: array of PabPolygon; // @offset $00
+    Gap4: array[0..3] of Byte; { @offset 4 }
     Corners: array[0..3] of TVector3D; // @offset $08
   end;
-  PabPolygonCell = ^TabOptUnit;
   TabOptUnit = record // @size $08
     Points: array of PabStopPoint; // @offset $00
     Groups: array of PabPolygonGroup; // @offset $04
   end;
-
-function ab_Polygon_FindByPoint(Point: PabStopPoint): PabPolygon; // @addr $4FBBCC
-procedure ab_Polygon_DrawVisible; // @addr $4FC3B8
-procedure ab_Polygon_Save(Buffer: TBufEC); // @addr $4FC4A4
-procedure ab_Polygon_Clear; // @addr $4FBB84
-function ab_Polygon_Count: Integer; // @addr $4FBBB4
-procedure ab_Polygon_ClearVisibility; // @addr $4FBBF4
-procedure ab_Polygon_LoadVisibility(Buffer: TBufEC); // @addr $4FBCAC
-procedure ab_Polygon_SelectVisibilityCell; // @addr $4FC010
-procedure ab_Polygon_ProjectVisiblePoints; // @addr $4FC0A8
-procedure ab_Polygon_QueueUpdateRects; // @addr $4FC134
-procedure ab_Polygon_Load(Buffer: TBufEC); // @addr $4FC54C
 
 var
   FirstPolygon: PabPolygon = nil; // @addr $6186E8
@@ -52,13 +42,24 @@ var
   LongitudeCellCount: Integer; // @addr $61CF24
   PolarCellCount: Integer; // @addr $61CF28
   CurrentPolygonCell: PabPolygonCell; // @addr $61CF2C
+procedure ab_Polygon_Clear; // @addr $4FBB84
+function ab_Polygon_Count: Integer; // @addr $4FBBB4
+function ab_Polygon_FindByPoint(Point: PabStopPoint): PabPolygon; // @addr $4FBBCC
+procedure ab_Polygon_ClearVisibility; // @addr $4FBBF4
+procedure ab_Polygon_LoadVisibility(Buffer: TBufEC); // @addr $4FBCAC
+procedure ab_Polygon_SelectVisibilityCell; // @addr $4FC010
+procedure ab_Polygon_ProjectVisiblePoints; // @addr $4FC0A8
+procedure ab_Polygon_QueueUpdateRects; // @addr $4FC134
+procedure ab_Polygon_DrawVisible; // @addr $4FC3B8
+procedure ab_Polygon_Save(Buffer: TBufEC); // @addr $4FC4A4
+procedure ab_Polygon_Load(Buffer: TBufEC); // @addr $4FC54C
 
 implementation
 
 // @unit-initialization $4FC650
 // @unit-finalization $4FC600
 
-uses Classes, EC_Mem, GI_Tail, ab_Global, GR_Main, Globals;
+uses EC_CacheLightPal, Classes, EC_Mem, GI_Tail, ab_Global, GR_Main, Globals;
 
 { @routine $4FBB84 ab_Polygon_Clear }
 procedure ab_Polygon_Clear;

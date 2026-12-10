@@ -3,6 +3,7 @@ unit aNormalShip;
 interface
 // Create $5A6258 and save/load $5A6334/$5A63FC establish the complete extension.
 uses aShip, aPlanet, EC_Buf, aConst, aGalaxy;
+
 type
   TNormalShip = class(TShip) // @size $1CC
   public
@@ -20,6 +21,7 @@ type
     procedure UpdateRelationsForNearbyCombat; // @addr $5A7464 Nearby rangers attacking a friend incur a penalty; attacks on an enemy can improve relations.
     function GetAwardInfo(AwardId: Byte): TRewardInfo; // @addr $5A789C
     function SelectSituationalMessage(Automatic: Boolean): WideString; // @addr $5A7E30
+  public
     LastDockedPlanet: TPlanet; // @offset $1B0
     ScriptStatistics: array[TShipStatistic] of Word; // @offset $1B4 Script.ShipStatistic $52DCBC.
     CurrentSystemKillCount: Word; // @offset $1BC
@@ -43,7 +45,7 @@ implementation
 // @unit-initialization $5AA9C8
 // @unit-finalization $5AA998
 
-uses aKling, aPirate, aTranclucator, aItem, EC_Str, Classes, Math, aRanger, GR_Main, SysUtils, Globals, aGalaxy, aMyFunction, GlobalsV, aPlayer;
+uses aKling, aPirate, aTranclucator, aItem, EC_Str, Classes, Math, aRanger, GR_Main, SysUtils, Globals, aMyFunction, GlobalsV, aPlayer;
 
 { @routine $5A6258 TNormalShip_Create }
 constructor TNormalShip.Create;

@@ -9,6 +9,7 @@ type
   TRadioGroupGI = class(TObjectGI) // @size $108
   public
     procedure Clear; override; // @addr $48CD30 Native empty override.
+  public
     SelectionChangedCallback: TObjectNotifyEventGI; // @offset $100
 
     constructor Create(Owner: TObjectGI); // @addr $48CCD0

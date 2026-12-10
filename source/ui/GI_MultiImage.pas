@@ -6,10 +6,9 @@ interface
 uses GI_MessageLoop, EC_CacheGI, EC_BlockPar, Classes, Types;
 
 type
-  TMultiImageUnitGI = class;
   TMultiImageColGI = class;
   TMultiImageRowGI = class;
-
+  TMultiImageUnitGI = class;
   TMultiImageUnitGI = class(TObject) // @size $28
   public
     Prev: TMultiImageUnitGI; // @offset $04

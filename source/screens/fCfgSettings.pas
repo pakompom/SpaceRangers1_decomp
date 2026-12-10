@@ -25,10 +25,10 @@ type
     procedure ShowControlHelp(Sender: TObjectGI; Show: Boolean); // @addr $54A93C
     procedure GroupClicked(Sender: TObjectGI); // @addr $54A9A0
     procedure RefreshVisibleGroup; // @addr $54AA80
-    procedure AddOptionLabel(OptionName, Caption: WideString; UnusedFlag: Boolean); // @addr $54ACB0
-    procedure AddOptionChoice(Value: Integer; Caption: WideString; Selected, Disabled: Boolean); // @addr $54AF38
+    procedure AddOptionLabel(OptionName: WideString; Caption: WideString; UnusedFlag: Boolean); // @addr $54ACB0
+    procedure AddOptionChoice(Value: Integer; Caption: WideString; Selected: Boolean; Disabled: Boolean); // @addr $54AF38
     procedure OptionChoiceMouseDown(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $54B2EC
-    procedure AddOptionSlider(Minimum, Maximum, Position: Integer; ShowValue: Boolean; Callback: TOptionSliderEvent); // @addr $54B440 @note "Invokes Callback immediately with the new slider."
+    procedure AddOptionSlider(Minimum: Integer; Maximum: Integer; Position: Integer; ShowValue: Boolean; Callback: TOptionSliderEvent); // @addr $54B440 @note "Invokes Callback immediately with the new slider."
     function HasOptionValue(OptionName: WideString): Boolean; // @addr $54B98C @note "Searches only the active group."
     function GetOptionValue(OptionName: WideString): Integer; // @addr $54BABC @note "Searches only the active group; raises when no selected choice or slider exists."
     procedure SetOptionValue(OptionName: WideString; Value: Integer); // @addr $54BC40 @note "Searches only the active group; missing options are ignored."
@@ -47,7 +47,7 @@ implementation
 
 // @unit-initialization $54DCFC
 // @unit-finalization $54DCCC
-uses Classes, SysUtils, Math, Windows, EC_Str, EC_Struct, GI_GraphButton, GI_PanelScrollBar, GR_Main, Globals, GlobalsV, aConst, aMyFunction, GR_Sound, GR_Music, aPlayer, aPlanet, aShip;
+uses GI_Main, aGalaxy, Classes, SysUtils, Math, Windows, EC_Str, EC_Struct, GI_GraphButton, GI_PanelScrollBar, GR_Main, Globals, GlobalsV, aConst, aMyFunction, GR_Sound, GR_Music, aPlayer, aPlanet, aShip;
 
 { @routine $548324 TfCfgSettings_InitializeLayout }
 procedure TfCfgSettings.InitializeLayout;

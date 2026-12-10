@@ -2,7 +2,8 @@ unit fScore;
 // Unit bracket (inferred): CODE 0x004D9748..0x004DE477; inclusive evidence, not full bounds.
 // Score entries, component scoring and the version 0/1 format.
 interface
-uses Classes, EC_Buf, GI_MessageLoop, Types;
+uses aConst, Classes, EC_Buf, GI_MessageLoop, Types;
+
 type
   TScoreQuestResult = packed record // @size $04
     Successful: Boolean; // @offset $00
@@ -53,6 +54,7 @@ type
     Entries: TList; // @offset $B0 Owned TfScoreUnit objects; eleven slots.
     SelectedIndex: Integer; // @offset $B4
     ReturnToEndScreen: Boolean; // @offset $B8
+    GapB9: array[0..2] of Byte; { @offset 185 }
     constructor Create; // @addr $4DB770
     destructor Destroy; override; // @addr $4DB7B8
     procedure CreateDefaultTable; // @addr $4DAAD4
@@ -73,14 +75,13 @@ type
     procedure ShowControlHelp(Sender: TObjectGI; Visible: Boolean); // @addr $4DE3B8
     procedure SelectMusic; override; // @addr $4DE41C
   end;
+
 implementation
 
 // @unit-initialization $4DE470
 // @unit-finalization $4DE440
 
-uses SysUtils, Windows, Math, EC_File, EC_Str, GR_Main, GlobalsV, Globals,
-  ExceptionInfo, GI_GAI, EC_Struct, aGalaxy, aConst, aMyFunction, aRanger, aShip, aPlayer, GR_Music,
-  GI_GraphButton, GI_Image, GI_Label, GI_Panel, GI_MessageBox, GI_Main;
+uses SysUtils, Windows, Math, EC_File, EC_Str, GR_Main, GlobalsV, Globals, ExceptionInfo, GI_GAI, EC_Struct, aGalaxy, aMyFunction, aRanger, aShip, aPlayer, GR_Music, GI_GraphButton, GI_Image, GI_Label, GI_Panel, GI_MessageBox, GI_Main;
 
 { @routine $4D985C TfScoreUnit_Create }
 constructor TfScoreUnit.Create;

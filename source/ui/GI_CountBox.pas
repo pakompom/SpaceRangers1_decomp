@@ -3,6 +3,7 @@ unit GI_CountBox;
 // Quantity dialog.
 interface
 uses GI_MessageLoop, GI_Label, GI_CountBar;
+
 type
   TCountBoxGI = class(TMessageLoopGI) // @size $D0
   public
@@ -21,7 +22,8 @@ type
     procedure DialogKeyDown(Sender: TObjectGI; VirtualKey: Cardinal); // @addr $5855DC
     procedure ProcessCallbackTimers; override; // @addr $5855FC
   end;
-function ShowCountBoxGI(Parent: TMessageLoopGI; const Text: WideString; Minimum, Maximum, Step: Integer; var Value: Integer): Cardinal; // @addr $585628
+function ShowCountBoxGI(Parent: TMessageLoopGI; const Text: WideString; Minimum: Integer; Maximum: Integer; Step: Integer; var Value: Integer): Cardinal; // @addr $585628
+
 implementation
 
 // @unit-initialization $5857A4

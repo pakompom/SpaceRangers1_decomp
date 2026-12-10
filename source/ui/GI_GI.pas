@@ -11,7 +11,7 @@ type
     ImageCache: TCGiControlEC; // @offset $100
     ImageKindX: TImageKindXGI; // @offset $104
     ImageKindY: TImageKindYGI; // @offset $105
-
+    Gap106: array[0..1] of Byte; { @offset 262 }
     constructor Create(Owner: TObjectGI); // @addr $46D9FC
     destructor Destroy; override; // @addr $46DA6C
     procedure Clear; override; // @addr $46DAA4 @note "Preserves alpha and the cache key."

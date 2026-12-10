@@ -3,7 +3,7 @@ unit aTranclucator;
 
 interface
 
-uses EC_Buf, aGalaxy, aPlanet, aShip;
+uses aConst, EC_Buf, aGalaxy, aPlanet, aShip;
 
 type
   TTranclucator = class(TShip) // @size $1B8
@@ -12,9 +12,10 @@ type
     procedure BuyInitialEquipment; override; // @addr $4D81E8 Native empty override.
     procedure InitializeForOwner(AOwnerShip: TShip; Owner: TOwnerId); // @addr $4D7AB4
     function CanFollowOwnerInCurrentStar: Boolean; // @addr $4D819C
+  public
     OwnerShip: TShip; // @offset $1B0
     FollowOwner: Boolean; // @offset $1B4 Cleared with OwnerShip by TShip.Destroy.
-
+    Gap1B5: array[0..2] of Byte; { @offset 437 }
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $4D7F74 @slot $0
     procedure LoadFromBuffer(Buffer: TBufEC); override; // @addr $4D7FB4 @slot $4
     procedure ResolveLoadedReferences; override; // @addr $4D7FE0 @slot $8
@@ -59,7 +60,7 @@ implementation
 // @unit-initialization $4D8974
 // @unit-finalization $4D8944
 
-uses SysUtils, GR_Main, aItem, Classes, EC_Struct, SE_Process, SE_Ship2, aMyFunction, aConst;
+uses SysUtils, GR_Main, aItem, Classes, EC_Struct, SE_Process, SE_Ship2, aMyFunction;
 
 { @routine $4D7A8C TTranclucator_Destroy }
 destructor TTranclucator.Destroy;

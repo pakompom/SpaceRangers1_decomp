@@ -3,48 +3,54 @@ unit aEObjInfo;
 
 interface
 
-uses EC_Struct, EC_Buf, aGalaxy;
+uses aConst, EC_Struct, EC_Buf, aGalaxy;
 
 type
+  PEAsteroidInfo = ^TEOTAsteroid;
+  PEItemInfo = ^TEOTItem;
   PEPlanetInfo = ^TEOTPlanet;
+  PEShipInfo = ^TEOTShip;
   TEOTPlanet = record // @size $14
     Id: Cardinal; // @offset $00
     Name: WideString; // @offset $04
     OwnerId: TOwnerId; // @offset $08
     RaceId: TRaceId; // @offset $09
+    GapA: array[0..1] of Byte; { @offset 10 }
     Population: Integer; // @offset $0C
     Economy: TPlanetEconomy; // @offset $10
     Government: TPlanetGovernment; // @offset $11
     Relation: TRelationLevel; // @offset $12
+    Gap13: array[0..0] of Byte; { @offset 19 }
   end;
-  PEShipInfo = ^TEOTShip;
   TEOTShip = record // @size $30
     Id: Cardinal; // @offset $00
     Name: WideString; // @offset $04
     FullName: WideString; // @offset $08
     OwnerId: TOwnerId; // @offset $0C
+    GapD: array[0..2] of Byte; { @offset 13 }
     TypeName: WideString; // @offset $10
     Speed: Integer; // @offset $14
     HullCapacity: Integer; // @offset $18
     HullPoints: Integer; // @offset $1C
     DefenseText: WideString; // @offset $20
     Relation: TRelationLevel; // @offset $24
+    Gap25: array[0..2] of Byte; { @offset 37 }
     WinChance: Integer; // @offset $28
     PortraitImage: WideString; // @offset $2C
   end;
-  PEItemInfo = ^TEOTItem;
   TEOTItem = record // @size $28
     Id: Cardinal; // @offset $00
     Name: WideString; // @offset $04
     ImagePath: WideString; // @offset $08
     ItemType: TItemType; // @offset $0C
+    GapD: array[0..2] of Byte; { @offset 13 }
     InfoText: WideString; // @offset $10
     Weight: Integer; // @offset $14
     Cost: Integer; // @offset $18
     OwnerId: TOwnerId; // @offset $1C
+    Gap1D: array[0..2] of Byte; { @offset 29 }
     ConditionPercent: Double; // @offset $20
   end;
-  PEAsteroidInfo = ^TEOTAsteroid;
   TEOTAsteroid = record // @size $0C
     Id: Cardinal; // @offset $00
     Name: WideString; // @offset $04
@@ -76,7 +82,7 @@ implementation
 // @unit-initialization $5656FC
 // @unit-finalization $5656CC
 
-uses SysUtils, aPlanet, aShip, aRanger, aRuins, aItem, aAsteroid, aConst, Globals, aMyFunction, GR_Main, EC_Str;
+uses aPlayer, SysUtils, aPlanet, aShip, aRanger, aRuins, aItem, aAsteroid, Globals, aMyFunction, GR_Main, EC_Str;
 
 { @routine $564520 TEObjInfo_Create }
 constructor TEObjInfo.Create;

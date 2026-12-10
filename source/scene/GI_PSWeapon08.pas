@@ -13,8 +13,11 @@ type
     Color: Word; // @offset $14
     SavedPixel: Word; // @offset $16
     Alpha: Byte; // @offset $18
+    Gap19: array[0..2] of Byte; { @offset 25 }
     Velocity: TPointF; // @offset $1C
+    Gap24: array[0..1] of Byte; { @offset 36 }
     Unknown26: Byte; // @offset $26
+    Gap27: array[0..0] of Byte; { @offset 39 }
   end;
   TPSWeapon08GI = class(TPSWeaponGI) // @size $130
   public
@@ -52,7 +55,7 @@ implementation
 // @unit-initialization $4CA170
 // @unit-finalization $4CA140
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $4C9838 TPSWeapon08GI_Create }
 constructor TPSWeapon08GI.Create(Owner: TObjectGI);

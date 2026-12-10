@@ -3,6 +3,7 @@ unit aArtifactPathClass;
 // Field layouts follow the native protection traversals at $5E98EC and $5EB564.
 interface
 uses EC_Buf, aArtifactTextFieldClass, aQuestParameterDeltaClass;
+
 type
   TPath = class(TObject) // @size $1A0
   public
@@ -15,9 +16,10 @@ type
     procedure LoadLegacyV2FromReader(Reader: TBufEC); // @addr $4D7468
     procedure LoadLegacyV1FromReader(Reader: TBufEC); // @addr $4D73F8
     procedure LoadLegacyV0FromReader(Reader: TBufEC); // @addr $4D7394
-    constructor Create(Index, FromId, ToId, Unused1, Unused2, Unused3, Unused4, Unused5, Unused6: Integer); // @addr $4D7278 @note "The final six stack dwords are ignored; their original types and grouping remain unresolved."
+    constructor Create(Index: Integer; FromId: Integer; ToId: Integer; Unused1: Integer; Unused2: Integer; Unused3: Integer; Unused4: Integer; Unused5: Integer; Unused6: Integer); // @addr $4D7278 @note "The final six stack dwords are ignored; their original types and grouping remain unresolved."
     destructor Destroy; override; // @addr $4D731C
     procedure Reset; // @addr $4D7204
+  public
     Priority: Double; // @offset $8
     IsAutomatic: Boolean; // @offset $10
     AlwaysShow: Boolean; // @offset $11
@@ -31,7 +33,9 @@ type
     TransitionText: TTextField; // @offset $30
     ConditionExpression: TTextField; // @offset $34
     ParameterChanges: array[1..48] of TQuestParameterDelta; // @offset $38
+    GapF8: array[0..167] of Byte; { @offset 248 }
   end;
+
 implementation
 
 // @unit-initialization $4D7888

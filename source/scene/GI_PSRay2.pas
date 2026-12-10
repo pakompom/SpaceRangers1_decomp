@@ -12,9 +12,11 @@ type
     FloatPosition: TPointF; // @offset $10
     Color: Word; // @offset $18
     Alpha: Byte; // @offset $1A
+    Gap1B: array[0..0] of Byte; { @offset 27 }
     Velocity: TPoint; // @offset $1C
     FloatVelocity: TPointF; // @offset $24
     State: Byte; // @offset $2C
+    Gap2D: array[0..0] of Byte; { @offset 45 }
     Unknown2E: Word; // @offset $2E
     Radius: Integer; // @offset $30
     ByteOffset1: Integer; // @offset $34
@@ -90,7 +92,7 @@ implementation
 // @unit-initialization $49880C
 // @unit-finalization $4987DC
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $496F94 TPSRailRayGI_Create }
 constructor TPSRailRayGI.Create(Owner: TObjectGI);

@@ -3,17 +3,21 @@ unit aGroup;
 // Native VMT $4E0B30; Create, SaveToBuffer and LoadFromBuffer establish the layout.
 interface
 uses Classes, EC_Buf, EC_Struct, aGalaxy, aShip;
+
 type
   TGroupRouteOrder = record // @size $14
     Kind: TShipOrder; // @offset $00
+    Gap1: array[0..2] of Byte; { @offset 1 }
     Target: TObject; // @offset $04 Object ID until ResolveLoadedReferences.
     Destination: TPointF; // @offset $08
     WaitMode: Byte; // @offset $10
+    Gap11: array[0..2] of Byte; { @offset 17 }
   end;
   TGroup = class(TObjectEx) // @size $1C
   public
     function FindCentralMemberStar: TStar; // @addr $4E1754 Chooses a member's current star minimizing summed rounded distances to all galaxy planets.
     function GetShipGreeting(Ship: TShip): WideString; // @addr $4E1618
+  public
     CreatedTurn: Integer; // @offset $04 Serialized as Word.
     GenerationSeed: Cardinal; // @offset $08
     RandomState: Cardinal; // @offset $0C
@@ -32,6 +36,7 @@ type
     procedure AdvanceRouteForShips; // @addr $4E15C8
     function AreShipsAssembled: Boolean; // @addr $4E1548 Requires a nonempty list; native code reads Ships[0] first.
   end;
+
 implementation
 
 // @unit-initialization $4E183C

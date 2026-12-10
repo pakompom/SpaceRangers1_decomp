@@ -14,6 +14,7 @@ type
     Velocity: TPointF; // @offset $10
     Animation: TgaiGI; // @offset $18
     Finished: Boolean; // @offset $1C
+    Gap1D: array[0..2] of Byte; { @offset 29 }
   end;
 
   TCometSE = class(TObjectSE) // @size $11C
@@ -27,7 +28,9 @@ type
     TrailPath: WideString; // @offset $60
     TrailFrames: WideString; // @offset $64
     FirstTrailEntry: PCometTrailEntry; // @offset $68
+    Gap6C: array[0..3] of Byte; { @offset 108 }
     SavedFrameIndex: Integer; // @offset $70
+    Gap74: array[0..119] of Byte; { @offset 116 }
     TrailHistoryCount: Integer; // @offset $EC
     Animation: TgaiGI; // @offset $F0
     CompletedExplosion: TgaiGI; // @offset $F4

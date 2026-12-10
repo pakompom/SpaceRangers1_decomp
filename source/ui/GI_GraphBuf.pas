@@ -20,9 +20,9 @@ type
     procedure SetImageKindY(Value: TImageKindYGI); // @addr $46EE28
     procedure Clear; override; // @addr $46EE40
     procedure SetHalfAlpha(Value: Boolean); // @addr $46EE70
-    procedure AllocateBuffer(Width, Height: Integer); // @addr $46EE88
+    procedure AllocateBuffer(Width: Integer; Height: Integer); // @addr $46EE88
     procedure ClearOwnedBuffer; // @addr $46EEA0
-    procedure CopyScreenRectToBuffer(ScreenRect, BufferRect: TRect); // @addr $46EEAC @note "Requires equal nonempty extents, in-bounds rectangles and a buffer without per-pixel alpha."
+    procedure CopyScreenRectToBuffer(ScreenRect: TRect; BufferRect: TRect); // @addr $46EEAC @note "Requires equal nonempty extents, in-bounds rectangles and a buffer without per-pixel alpha."
     procedure LoadBitmapPathAsRgba(const BitmapPath: WideString); // @addr $46EFCC
     procedure LoadBitmapPathAsRgb(const BitmapPath: WideString); // @addr $46F088
     function GetVisualCenter: TPoint; // @addr $46F144 @note "Uses nonzero pixels. CenterFill is unsupported and can leave bounds changed and temporary storage leaked."

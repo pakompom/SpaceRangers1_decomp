@@ -20,19 +20,19 @@ type
     FrontEndColor: Cardinal; // @offset $48
     BackEndColor: Cardinal; // @offset $4C
     ShowBehindSphere: Boolean; // @offset $50
+    Gap51: array[0..6] of Byte; { @offset 81 }
   end;
-
-procedure ab_WorldLine_Clear; // @addr $5127B8
-function ab_WorldLine_Add: PabWorldLine; // @addr $5127EC @note "Allocates and links a node owned by the world list."
-procedure ab_WorldLine_Delete(Line: PabWorldLine); // @addr $512890
-function ab_WorldLine_Create(First, Last: TVector3D; Kind: Integer; FrontColor, BackColor: Cardinal; ShowBehindSphere: Boolean): PabWorldLine; // @addr $512900
-procedure ab_WorldLine_Set(Line: PabWorldLine; First, Last: TVector3D; Kind: Integer; FrontColor, BackColor: Cardinal; ShowBehindSphere: Boolean); // @addr $512964
-procedure ab_WorldLine_Update; // @addr $5129E8
 
 var
   WorldLineHeap: Cardinal = 0; // @addr $61876C
   FirstWorldLine: PabWorldLine = nil; // @addr $618770
   LastWorldLine: PabWorldLine = nil; // @addr $618774
+procedure ab_WorldLine_Clear; // @addr $5127B8
+function ab_WorldLine_Add: PabWorldLine; // @addr $5127EC @note "Allocates and links a node owned by the world list."
+procedure ab_WorldLine_Delete(Line: PabWorldLine); // @addr $512890
+function ab_WorldLine_Create(First: TVector3D; Last: TVector3D; Kind: Integer; FrontColor: Cardinal; BackColor: Cardinal; ShowBehindSphere: Boolean): PabWorldLine; // @addr $512900
+procedure ab_WorldLine_Set(Line: PabWorldLine; First: TVector3D; Last: TVector3D; Kind: Integer; FrontColor: Cardinal; BackColor: Cardinal; ShowBehindSphere: Boolean); // @addr $512964
+procedure ab_WorldLine_Update; // @addr $5129E8
 
 implementation
 

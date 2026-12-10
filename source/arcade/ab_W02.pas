@@ -25,7 +25,7 @@ implementation
 // @unit-initialization $4F09B8
 // @unit-finalization $4F0988
 
-uses ab_Ship, GlobalsV;
+uses aMyFunction, ab_Ship, GlobalsV;
 
 { @routine $4F0520 TabW02_Create }
 constructor TabW02.Create;

@@ -9,13 +9,10 @@ const
   SoundStreamPrimeAll = -1;
 
 type
-
-  TSoundStreamReader = function(Data: Pointer; var ByteCount: Integer): LongBool; stdcall;
-
-  TSoundBufferControl = class;
   TSoundBuffer = class;
+  TSoundBufferControl = class;
   TSoundControl = class;
-
+  TSoundStreamReader = function(Data: Pointer; var ByteCount: Integer): LongBool; stdcall;
   TSoundBufferControl = class(TObjectEx) // @size $14
   public
     SoundPath: WideString; // @offset $04
@@ -94,15 +91,14 @@ type
     procedure SignalStop; // @addr $4BE0A8
     constructor Create; // @addr $4BC818
   end;
-
-function EnumerateSoundDevice(Guid: Pointer; Description, Module: PAnsiChar; Context: Pointer): LongBool; stdcall; // @addr $4BC780
+function EnumerateSoundDevice(Guid: Pointer; Description: PAnsiChar; Module: PAnsiChar; Context: Pointer): LongBool; stdcall; // @addr $4BC780
 
 implementation
 
 // @unit-initialization $4BE104
 // @unit-finalization $4BE0D4
 
-uses GR_DirectX, Windows, SysUtils, GR_Main, GlobalsV, MMSystem, EC_Cache, EC_CacheSound, EC_Str, EC_Mem, Math;
+uses Windows, SysUtils, GR_Main, GlobalsV, MMSystem, EC_Cache, EC_CacheSound, EC_Str, EC_Mem, Math;
 
 const
   UnsignedPcmSilence = $80;

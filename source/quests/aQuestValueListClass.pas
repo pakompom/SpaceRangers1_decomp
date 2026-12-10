@@ -3,10 +3,11 @@ unit aQuestValueListClass;
 // Field layouts follow the native protection traversals at $5E98EC and $5EB564.
 interface
 uses EC_Buf;
+
 type
   TValuesList = class(TObject) // @size $10
   public
-    function ReplaceText(Text, Search, Replacement: AnsiString): AnsiString; // @addr $4D009C
+    function ReplaceText(Text: AnsiString; Search: AnsiString; Replacement: AnsiString): AnsiString; // @addr $4D009C
     function NormalizeSemicolonText(Text: AnsiString): AnsiString; // @addr $4D01D8
     function ValidateText(Text: AnsiString): Boolean; // @addr $4D05E0
     procedure LoadFromReader(Reader: TBufEC); // @addr $4D055C
@@ -14,10 +15,12 @@ type
     procedure Clear; // @addr $4D05B8
     destructor Destroy; override; // @addr $4D0534
     constructor Create; // @addr $4D04F8
+  public
     AcceptListed: Boolean; // @offset $04
     Values: array of Integer; // @offset $8
     Count: Integer; // @offset $0C
   end;
+
 implementation
 
 // @unit-initialization $4D0828

@@ -6,8 +6,7 @@ interface
 uses Classes, EC_BlockPar, EC_CacheFont, EC_Str, GI_Image, GI_Main, GI_MessageLoop, GR_GraphBuf, Types;
 
 type
-
-  TLabelGI = class(TObjectGI) // @size $13C @methodorder source
+  TLabelGI = class(TObjectGI) // @size $13C
   public
     FontCache: TCFontControlEC; // @offset $100
     EmbeddedImage: TImageGI; // @offset $104
@@ -25,7 +24,7 @@ type
     TextLeft: Integer; // @offset $130
     TextTop: Integer; // @offset $134
     WordWrapEnabled: Boolean; // @offset $138
-
+    Gap139: array[0..2] of Byte; { @offset 313 }
     constructor Create(Owner: TObjectGI); // @addr $474DD0
     destructor Destroy; override; // @addr $474EC0
     procedure Clear; override; // @addr $474F0C
@@ -60,12 +59,9 @@ type
     procedure ProcessLeftButtonUp(KeyState: Cardinal; Point: TPoint); override; // @addr $475900
     procedure QueueImageLoad(PendingLoads: TList); override; // @addr $477244
   end;
-
-procedure RenderLabelTextToBuffer(Buffer: TGraphBufGR; Width, BorderWidth, ShadowOffset: Integer; const Text, FontName: WideString; TextColor, BorderColor, ShadowColor: Cardinal); // @addr $47751C
-
 function MeasureWrappedLabelBounds(Width: Integer; TextLines: TStringsEC; Font: TCFontEC): TRect; // @addr $477250
-
-procedure DrawWrappedLabelLines(Buffer: TGraphBufGR; Width, X, Y: Integer; TextLines: TStringsEC; Font: TCFontEC); // @addr $4773C0
+procedure DrawWrappedLabelLines(Buffer: TGraphBufGR; Width: Integer; X: Integer; Y: Integer; TextLines: TStringsEC; Font: TCFontEC); // @addr $4773C0
+procedure RenderLabelTextToBuffer(Buffer: TGraphBufGR; Width: Integer; BorderWidth: Integer; ShadowOffset: Integer; const Text: WideString; const FontName: WideString; TextColor: Cardinal; BorderColor: Cardinal; ShadowColor: Cardinal); // @addr $47751C
 
 implementation
 

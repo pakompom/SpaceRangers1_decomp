@@ -6,11 +6,17 @@ interface
 uses SysUtils, GR_Rect, Classes, EC_BlockPar, EC_Str, EC_Struct, Types;
 
 type
+  TFormSoundGroup = class;
+  TMessageLoopGI = class;
+  TObjectGI = class;
+  PCallbackTimerGI = ^TCallbackTimerGI;
+  PCursorStateGI = ^TCursorStateGI;
   TCursorStateGI = packed record // @size $18
     ImagePath: WideString; // @offset $00
     Active: Boolean; // @offset $04
     HotSpot: TPoint; // @offset $05
     Position: TPoint; // @offset $0D
+    Gap15: array[0..2] of Byte; { @offset 21 }
   end;
   // Native VMT $4A88AC lies in GI_MessageLoop; caught by ProcessWindowMessage.
   ExceptionBreakMessageGI = class(EAbort) // @size $0C
@@ -21,13 +27,8 @@ type
   TObjectMouseEventGI = procedure(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint) of object;
   TObjectHelpEventGI = procedure(Sender: TObjectGI; Visible: Boolean) of object;
   TObjectKeyEventGI = procedure(Sender: TObjectGI; Key: Cardinal) of object;
-
-  TObjectGI = class;
-  TFormSoundGroup = class;
-  TMessageLoopGI = class;
-
   // Mouse-event slots follow the native WM_* dispatcher at $4AB738.
-  TObjectGI = class(TObjectEx) // @size $100 @methodorder source
+  TObjectGI = class(TObjectEx) // @size $100
   public
     FirstChild: TObjectGI; // @offset $04
     LastChild: TObjectGI; // @offset $08
@@ -77,7 +78,7 @@ type
     procedure Clear; virtual; // @addr $4A8C1C @slot $0 @note "Does not free children."
     property ML: TMessageLoopGI read MessageLoop;
     procedure AttachOwnedChild(Child: TObjectGI); // @addr $4A8C6C @note "Takes ownership; caller must detach an existing parent. Descendants' MessageLoop values are unchanged."
-    procedure InsertOwnedChildBefore(BeforeChild, Child: TObjectGI); // @addr $4A8C98
+    procedure InsertOwnedChildBefore(BeforeChild: TObjectGI; Child: TObjectGI); // @addr $4A8C98
     procedure InsertOwnedChildByDepth(Child: TObjectGI; NewDepth: Double); // @addr $4A8CD0 @note "Inserts in descending Depth order."
     procedure FreeOwnedChild(Child: TObjectGI); // @addr $4A8D20
     procedure UnlinkOwnedChild(Child: TObjectGI); // @addr $4A8D34 @note "Leaves sibling pointers and MessageLoop unchanged."
@@ -129,7 +130,7 @@ type
     procedure OnMouseEnter; virtual; // @addr $4A9358 @slot $38
     procedure OnMouseLeave; virtual; // @addr $4A93AC @slot $3C
     function FindByNameRecursive(const Name: WideString): TObjectGI; // @addr $4A97A0 @note "Case-sensitive; includes Self. Duplicate names resolve in child-list order."
-    procedure DispatchNamedEvent(EventKind, Param1, Param2: Integer); // @addr $4A9820
+    procedure DispatchNamedEvent(EventKind: Integer; Param1: Integer; Param2: Integer); // @addr $4A9820
     procedure InvalidateChildren(IncludePanels: Boolean); // @addr $4A9914
     function InvalidateScrollOverlap(Rect: TRect; Delta: TPoint; StartControl: TObjectGI): TObjectGI; // @addr $4A995C @note "Walks active panel subtrees until StartControl, then invalidates affected controls by moving them out and back. Rect is passed through but unused."
     procedure OnActivate; virtual; // @addr $4A9424 @slot $40
@@ -178,8 +179,6 @@ type
     procedure LoadFromBlock(Block: TBlockParEC); virtual; // @addr $4AA0A0 @slot $B0
     procedure UpdateAutoGeometry; virtual; // @addr $4AA608 @slot $B4
   end;
-
-  PCursorStateGI = ^TCursorStateGI;
   TFormSoundGroup = class(TObjectEx) // @size $1C
   public
     Section: Integer; // @offset $04
@@ -199,7 +198,6 @@ type
   end;
 
   TCallbackTimerIdGI = Cardinal;
-  PCallbackTimerGI = ^TCallbackTimerGI;
   TCallbackTimerEventGI = procedure(Timer: TCallbackTimerIdGI; UserData: Cardinal) of object;
   TCallbackTimerGI = packed record // @size $20
     Callback: TCallbackTimerEventGI; // @offset $00
@@ -209,6 +207,7 @@ type
     Prev: PCallbackTimerGI; // @offset $14
     Next: PCallbackTimerGI; // @offset $18
     // The final dword is not initialized or read by the timer list routines.
+    Gap1C: array[0..3] of Byte; { @offset 28 }
   end;
 
   TSavedLineGI = record // @size $18
@@ -217,7 +216,6 @@ type
     Pixels: Pointer; // @offset $10
     Heap: Cardinal; // @offset $14
   end;
-  TSavedLinesGI = array of TSavedLineGI;
 
   TMessageLoopGI = class(TObjectEx) // @size $B0
   public
@@ -268,7 +266,7 @@ type
     procedure AdvanceTimerTick; virtual; // @addr $4AB69C @slot $8
     procedure DrawFrame; virtual; // @addr $4AB6EC @slot $C
     procedure Present; virtual; // @addr $4AB708 @slot $10
-    procedure ProcessNamedControlEvent(ControlName: WideString; EventKind, Param1, Param2: Integer); virtual; // @addr $4AC23C @slot $14
+    procedure ProcessNamedControlEvent(ControlName: WideString; EventKind: Integer; Param1: Integer; Param2: Integer); virtual; // @addr $4AC23C @slot $14
     procedure OnOpen; virtual; // @addr $4AC268 @slot $18
     procedure OnClose; virtual; // @addr $4AC26C @slot $1C
     procedure ProcessCallbackTimers; virtual; // @addr $4AC270 @slot $20 @note "May wait for a timer or Windows message; zero RepeatMs still repeats."
@@ -292,15 +290,15 @@ type
     procedure ErasePreviousFrame; // @addr $4AAC9C
     procedure PrepareFrameDraw; // @addr $4AACA8
     function ProcessUiIteration: Boolean; // @addr $4AB140
-    procedure ProcessWindowMessage(Message, WParam: Cardinal; LParam: Integer); // @addr $4AB738 @note "Dispatches mouse/keyboard messages, deferred UI code and layout-inspector keys. Mouse coordinates are unsigned words; wheel delta is signed."
+    procedure ProcessWindowMessage(Message: Cardinal; WParam: Cardinal; LParam: Integer); // @addr $4AB738 @note "Dispatches mouse/keyboard messages, deferred UI code and layout-inspector keys. Mouse coordinates are unsigned words; wheel delta is signed."
     procedure ReplayFormTransition; // @addr $4ABE74 @note "Skips queued input until the next matching form record, except for the game-load and load screens."
     procedure RequestClose(Code: Integer); // @addr $4AC134
     function GetByName(const Name: WideString): TObjectGI; // @addr $4AC138 @note "Search is limited to ContentPanel; raises when absent."
     function FindControlByPath(const Path: WideString): TObjectGI; // @addr $4AC200 @note "Each component may match a descendant, not just a direct child. Returns nil when absent."
     procedure SetFocusedControl(Control: TObjectGI); // @addr $4AC20C
-    function ScheduleCallbackTimer(DelayMs, RepeatMs: Cardinal; Callback: TCallbackTimerEventGI; UserData: Cardinal = 0): TCallbackTimerIdGI; // @addr $4AC308 @note "Computes DueTick from the stored TimerTick, not a new clock sample."
+    function ScheduleCallbackTimer(DelayMs: Cardinal; RepeatMs: Cardinal; Callback: TCallbackTimerEventGI; UserData: Cardinal = 0): TCallbackTimerIdGI; // @addr $4AC308 @note "Computes DueTick from the stored TimerTick, not a new clock sample."
     procedure CancelCallbackTimer(Timer: TCallbackTimerIdGI); // @addr $4AC378
-    procedure UpdateCallbackTimer(Timer: TCallbackTimerIdGI; DelayMs, RepeatMs: Cardinal); // @addr $4AC3C0
+    procedure UpdateCallbackTimer(Timer: TCallbackTimerIdGI; DelayMs: Cardinal; RepeatMs: Cardinal); // @addr $4AC3C0
     procedure ReinsertCallbackTimer(Timer: TCallbackTimerIdGI); // @addr $4AC3E8
     procedure RefreshTimerTick; // @addr $4AC474
     procedure SetCursorImage(const ImagePath: WideString; HotSpot: TPoint); // @addr $4AC484
@@ -314,7 +312,7 @@ type
     function GetCursorPoint: TPoint; // @addr $4AC5B8 @note "Returns CursorControl's local position."
     procedure SetSystemCursorPosition(Point: TPoint); // @addr $4AC5C8 @note "Uses screen coordinates."
     function ConsumeTimerTickChange: Boolean; // @addr $4AC5E8 @note "Returns true once for each changed TimerTick."
-    function QueryPointOcclusionState(Point: TPoint; IgnoreControl, StartControl: TObjectGI): Integer; // @addr $4AC5FC @note "Starts at RootUiObject when StartControl is nil; returns 1 for a blocker, -1 for IgnoreControl, or 0 for no hit."
+    function QueryPointOcclusionState(Point: TPoint; IgnoreControl: TObjectGI; StartControl: TObjectGI): Integer; // @addr $4AC5FC @note "Starts at RootUiObject when StartControl is nil; returns 1 for a blocker, -1 for IgnoreControl, or 0 for no hit."
     procedure FreeSavedPixels16; // @addr $4AC684
     procedure SavePixel16(ByteOffset: Integer; Color: Word); // @addr $4AC6A4
     procedure RestoreSavedPixels16; // @addr $4AC710 @note "Contains a native handwritten PUSHAD/POPAD loop at $4AC738..$4AC754."
@@ -322,7 +320,7 @@ type
     procedure QueuePixelPresent(ByteOffset: Integer); // @addr $4AC784
     procedure ResetSecondaryPixelCount; // @addr $4AC7D4
     procedure FreeSavedLines; // @addr $4AC834 @note "Frees every allocated array slot, including slots beyond SavedLineCount."
-    procedure AddSavedLine(First, Last: TPoint; Pixels: Pointer); // @addr $4AC88C @note "Takes the pixel allocation; records the process heap."
+    procedure AddSavedLine(First: TPoint; Last: TPoint; Pixels: Pointer); // @addr $4AC88C @note "Takes the pixel allocation; records the process heap."
     procedure RestoreSavedLines; // @addr $4AC954
     procedure ResetSavedLineCount; // @addr $4AC9D0 Copies saved line regions to the presentation buffer before resetting.
     procedure ShowTransientText(Position: TPoint; const Text: WideString); // @addr $4ACA68
@@ -332,14 +330,17 @@ type
     procedure InitializeFromConfig(ConfigRoot: TBlockParEC; const ScreenName: WideString; UnusedFlag: Boolean); // @addr $4ACF38
   end;
 
-var
+{$IFDEF DECOMP_METADATA}
+type
+  TSavedLinesGI = array of TSavedLineGI;
+{$ENDIF}
 
 implementation
 
 // @unit-initialization $4AD240
 // @unit-finalization $4AD210
 
-uses GI_GAI, GI_Main, EC_Mem, MMSystem, Windows, Messages, GR_Main, GR_Demo, SysUtils, aMyFunction, GR_Sound, GI_Cursor, GI_Label, GI_Panel, GlobalsV, EC_OKGF, GI_GraphBuf, GI_Window;
+uses GI_GAI, GI_Main, EC_Mem, MMSystem, Windows, Messages, GR_Main, GR_Demo, aMyFunction, GR_Sound, GI_Cursor, GI_Label, GI_Panel, GlobalsV, EC_OKGF, GI_GraphBuf, GI_Window;
 
 { @routine $4A8B30 TObjectGI_Create }
 constructor TObjectGI.Create(Owner: TObjectGI);

@@ -3,12 +3,14 @@ unit fPanelRuins;
 // Station navigation panel; native VMT $5D0464.
 interface
 uses EC_Struct, GI_MessageLoop;
+
 type
   TfPanelRuins = class(TObjectEx) // @size $08
   public
     destructor Destroy; override; // @addr $5D04F8
     procedure Show; // @addr $5D088C
     procedure Hide; // @addr $5D08C4
+  public
     Screen: TMessageLoopGI; // @offset $04
     constructor Create; // @addr $5D04C0
     procedure InitializeLayout(Screen: TMessageLoopGI; Help: TObjectHelpEventGI); // @addr $5D0520
@@ -21,6 +23,7 @@ type
     procedure InformationClicked(Sender: TObjectGI); // @addr $5D0944
     procedure TakeoffClicked(Sender: TObjectGI); // @addr $5D095C
   end;
+
 implementation
 // @unit-initialization $5D0D80
 // @unit-finalization $5D0D50

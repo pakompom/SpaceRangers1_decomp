@@ -6,6 +6,7 @@ interface
 uses Classes, EC_Struct, GI_GAI, Types;
 
 type
+  PabSpaceLink = ^TabSpaceLink;
   TabSpace = class(TObjectEx) // @size $6C
   public
     Prev: TabSpace; // @offset $04
@@ -45,8 +46,6 @@ type
     procedure PopulateHoleEncounter; // @addr $50CA5C
     procedure RecountLinks; // @addr $50E114
   end;
-
-  PabSpaceLink = ^TabSpaceLink;
   TabSpaceLink = record // @size $6C Allocation size at $55E2E8.
     Prev: PabSpaceLink; // @offset $00
     Next: PabSpaceLink; // @offset $04
@@ -55,22 +54,6 @@ type
     ExitIndex: Integer; // @offset $10
     Points: array[0..10] of TPoint; // @offset $14 Arrow outline and halo geometry.
   end;
-
-procedure ab_Space_UpdateApproachDanger; // @addr $50E144
-procedure ab_Space_CreateImages; // @addr $50E06C
-procedure ab_Space_ClearImages; // @addr $50E088
-procedure ab_SpaceLink_Invalidate; // @addr $50E274
-procedure ab_SpaceLink_BuildGeometry; // @addr $50E350
-procedure ab_SpaceLink_Draw; // @addr $50E7CC
-procedure ab_SpaceLink_ClearImages; // @addr $50E7B8
-procedure ab_Space_Clear; // @addr $50DF88
-function ab_Space_Add: TabSpace; // @addr $50DFC0
-procedure ab_Space_Delete(Space: TabSpace); // @addr $50E000
-procedure ab_Space_RecountLinks; // @addr $50E0F8
-procedure ab_SpaceLink_Clear; // @addr $50E178
-function ab_SpaceLink_Add: PabSpaceLink; // @addr $50E190
-procedure ab_SpaceLink_Delete(Link: PabSpaceLink); // @addr $50E1D0
-procedure ab_SpaceLink_Connect(First, Last: TabSpace); // @addr $50E210
 
 var
   FirstArcadeSpace: TabSpace = nil; // @addr $6186F8
@@ -82,26 +65,33 @@ var
   HoveredArcadeSpace: TabSpace = nil; // @addr $618710
   FirstArcadeSpaceLink: PabSpaceLink = nil; // @addr $618714
   LastArcadeSpaceLink: PabSpaceLink = nil; // @addr $618718
-
-procedure ab_Space_Update; // @addr $50E0A8
-
-var
-
-function ab_Space_Find(GridPosition: TPoint): TabSpace; // @addr $50E0C4
-
-function ab_SpaceLink_Find(First, Last: TabSpace): PabSpaceLink; // @addr $50E224
-
-function ab_SpaceLink_FindExit(Space: TabSpace; ExitIndex: Integer): PabSpaceLink; // @addr $50E250
-
-var
   ArcadeFinalEncounter: Boolean; // @addr $61CF44 Final boss is present in the current arcade space.
+procedure ab_Space_Clear; // @addr $50DF88
+function ab_Space_Add: TabSpace; // @addr $50DFC0
+procedure ab_Space_Delete(Space: TabSpace); // @addr $50E000
+procedure ab_Space_CreateImages; // @addr $50E06C
+procedure ab_Space_ClearImages; // @addr $50E088
+procedure ab_Space_Update; // @addr $50E0A8
+function ab_Space_Find(GridPosition: TPoint): TabSpace; // @addr $50E0C4
+procedure ab_Space_RecountLinks; // @addr $50E0F8
+procedure ab_Space_UpdateApproachDanger; // @addr $50E144
+procedure ab_SpaceLink_Clear; // @addr $50E178
+function ab_SpaceLink_Add: PabSpaceLink; // @addr $50E190
+procedure ab_SpaceLink_Delete(Link: PabSpaceLink); // @addr $50E1D0
+procedure ab_SpaceLink_Connect(First: TabSpace; Last: TabSpace); // @addr $50E210
+function ab_SpaceLink_Find(First: TabSpace; Last: TabSpace): PabSpaceLink; // @addr $50E224
+function ab_SpaceLink_FindExit(Space: TabSpace; ExitIndex: Integer): PabSpaceLink; // @addr $50E250
+procedure ab_SpaceLink_Invalidate; // @addr $50E274
+procedure ab_SpaceLink_BuildGeometry; // @addr $50E350
+procedure ab_SpaceLink_ClearImages; // @addr $50E7B8
+procedure ab_SpaceLink_Draw; // @addr $50E7CC
 
 implementation
 
 // @unit-initialization $50EA24
 // @unit-finalization $50E9F4
 
-uses aConst, SysUtils, Math, EC_Mem, GR_Main, Globals, GI_Tail, ab_Global, aMyFunction, aItem, aPlayer, aGalaxy, ab_W, ab_Ship, ab_ShipAI, ab_Item, ab_MainForm;
+uses aKling, aConst, SysUtils, Math, EC_Mem, GR_Main, Globals, GI_Tail, ab_Global, aMyFunction, aItem, aPlayer, aGalaxy, ab_W, ab_Ship, ab_ShipAI, ab_Item, ab_MainForm;
 
 { @routine $50BB40 TabSpace_Create }
 constructor TabSpace.Create;

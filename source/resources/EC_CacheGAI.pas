@@ -33,8 +33,8 @@ type
     function IsFrameCompressed(FrameIndex: Integer): Boolean; // @addr $46E930 @note "Does not validate FrameIndex."
     function GetSequenceCount: Integer; // @addr $46E97C @note "Returns zero when no sequence table exists. Other sequence accessors require a valid table and indexes."
     function GetSequenceFrameCount(SequenceIndex: Integer): Integer; // @addr $46E990
-    function GetSequenceFrameIndex(SequenceIndex, FrameInSequence: Integer): Integer; // @addr $46EAEC
-    function GetSequenceFrameDelay(SequenceIndex, FrameInSequence: Integer): Integer; // @addr $46EB38
+    function GetSequenceFrameIndex(SequenceIndex: Integer; FrameInSequence: Integer): Integer; // @addr $46EAEC
+    function GetSequenceFrameDelay(SequenceIndex: Integer; FrameInSequence: Integer): Integer; // @addr $46EB38
     procedure LoadFromConfigBuffer(SourceBuffer: TBufEC; const LoadOption: WideString); override; // @addr $46EB84 @note "Requires a complete header; frame and sequence offsets are trusted."
     procedure FillSequenceFrameIndexTable(SequenceIndex: Integer; DestTable: Pointer; EntryStride: Integer); // @addr $46E9CC
     procedure FillSequenceFrameDelayTable(SequenceIndex: Integer; DestTable: Pointer; EntryStride: Integer); // @addr $46EA5C
@@ -47,7 +47,7 @@ implementation
 // @unit-initialization $46EC64
 // @unit-finalization $46EC34
 
-uses EC_Mem, EC_Str, EC_Struct, GR_Main, GR_GraphBuf, Windows;
+uses SysUtils, EC_Mem, EC_Str, EC_Struct, GR_Main, GR_GraphBuf, Windows;
 
 { @routine $46E6F4 TCGaiControlEC_QueueLoadIfMissing }
 procedure TCGaiControlEC.QueueLoadIfMissing(PendingLoads: TList);

@@ -6,7 +6,7 @@ interface
 uses GI_MessageLoop, EC_BlockPar, EC_File, EC_Buf, GR_GraphBuf, GR_DirectX;
 
 type
-  TXvidEntry = function(Handle: Pointer; Operation: Integer; Param1, Param2: Pointer): Integer; cdecl;
+  TXvidEntry = function (Handle: Pointer; Operation: Integer; Param1: Pointer; Param2: Pointer): Integer; cdecl;
   TXvidInit = record // @size $0C
     Version: Integer; // @offset $00
     CpuFlags: Cardinal; // @offset $04
@@ -50,7 +50,7 @@ type
     DriverCaps: TDDCaps; // @offset $130
     ColorSpace: Integer; // @offset $2AC
     OverlayNeedsPresent: Boolean; // @offset $2B0
-
+    Gap2B1: array[0..2] of Byte; { @offset 689 }
     constructor Create(Owner: TObjectGI); // @addr $4A5D54
     destructor Destroy; override; // @addr $4A5D8C
     procedure Clear; override; // @addr $4A5DB8
@@ -60,25 +60,23 @@ type
     procedure LoadFromBlock(Block: TBlockParEC); override; // @addr $4A60F0
     procedure LoadVideoProperties(Block: TBlockParEC); // @addr $4A610C
     function DecodeNextFrame: Boolean; // @addr $4A6110 @note "Refills the compressed stream and handles decoder-reported dimensions. Unhandled overlay-lock errors still enter the decode path."
-    function InitializeOverlay(Width, Height: Integer): Boolean; // @addr $4A6624
+    function InitializeOverlay(Width: Integer; Height: Integer): Boolean; // @addr $4A6624
     procedure ReleaseOverlay; // @addr $4A6828
     procedure SetFramePosition(Frame: Integer); // @addr $4A686C @note "Forward only; Frame is the requested count of decoded samples."
   end;
-
-function PackFourCC(A, B, C, D: Byte): Cardinal; // @addr $4A65F8
 
 var
   XvidLibrary: Cardinal = 0; // @addr $617F20
   XvidGlobal: TXvidEntry = nil; // @addr $617F24
   XvidDecode: TXvidEntry = nil; // @addr $617F28
-
-function Resample_Init(Filter: Integer; DestWidth, DestHeight, SourceWidth, SourceHeight: Double): Pointer; cdecl; external 'okgf.dll' name 'Resample_Init'; // @addr $4A5D3C
+function Resample_Init(Filter: Integer; DestWidth: Double; DestHeight: Double; SourceWidth: Double; SourceHeight: Double): Pointer; cdecl; external 'okgf.dll' name 'Resample_Init'; // @addr $4A5D3C
 procedure Resample_Deinit(Context: Pointer); cdecl; external 'okgf.dll' name 'Resample_Deinit'; // @addr $4A5D44
-procedure Resample_Process(Context, Source: Pointer; SourcePitch, SourceWidth, SourceHeight: Integer; Dest: Pointer; DestPitch, DestWidth, DestHeight: Integer); cdecl; external 'okgf.dll' name 'Resample_Process'; // @addr $4A5D4C
+procedure Resample_Process(Context: Pointer; Source: Pointer; SourcePitch: Integer; SourceWidth: Integer; SourceHeight: Integer; Dest: Pointer; DestPitch: Integer; DestWidth: Integer; DestHeight: Integer); cdecl; external 'okgf.dll' name 'Resample_Process'; // @addr $4A5D4C
+function PackFourCC(A: Byte; B: Byte; C: Byte; D: Byte): Cardinal; // @addr $4A65F8
 
 implementation
 
-uses Windows, Types, Math, EC_Str, GR_Main;
+uses SysUtils, Windows, Types, Math, EC_Str, GR_Main;
 
 // @unit-initialization $4A68EC
 // @unit-finalization $4A68BC

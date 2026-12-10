@@ -2,8 +2,10 @@ unit aPlanet;
 // Unit bracket (inferred): CODE 0x005BF4A0..0x005C8C8B; inclusive evidence, not full bounds.
 interface
 // Create $5BF6FC / Destroy $5BF7BC and SaveToBuffer $5C1A68.
-uses aItem, EC_Struct, Classes, aConst, aGalaxy, aMyFunction, SE_Planet, SE_Sputnik, aEFilm, EC_Buf;
+uses EC_Str, Types, aItem, EC_Struct, Classes, aConst, aGalaxy, aMyFunction, SE_Planet, SE_Sputnik, aEFilm, EC_Buf;
+
 type
+  PPlanetGoodsEntry = ^TPlanetGoodsEntry;
   // VMT $5BF4A0. Save/load embeds the scene state and a separate orbit angle.
   TSputnik = class(TObjectEx) // @size $10
   public
@@ -21,7 +23,6 @@ type
     PurchasePrice: Integer; // @offset $08
     BaseSalePrice: Integer; // @offset $0C
   end;
-  PPlanetGoodsEntry = ^TPlanetGoodsEntry;
   TPlanet = class(TObjectEx) // @size $158
   public
     function GetCivilInfoText: WideString; // @addr $5C65A8
@@ -55,7 +56,8 @@ type
     procedure SelectCurrentInvention; // @addr $5C4F1C
     procedure InitializeFilmState(StepIndex: Integer; RecordFilm: Boolean); // @addr $5C2ABC
     procedure AdvanceOrbitStep(StepIndex: Integer; RecordFilm: Boolean); // @addr $5C2C34
-    procedure InitGenerated(Star: TStar; TotalPlanets, Inhabited: Integer); // @addr $5BF870
+    procedure InitGenerated(Star: TStar; TotalPlanets: Integer; Inhabited: Integer); // @addr $5BF870
+  public
     Id: Cardinal; // @offset $04
     GenerationSeed: Cardinal; // @offset $08
     RandomState: Cardinal; // @offset $0C
@@ -79,6 +81,7 @@ type
     RaceId: TRaceId; // @offset $82
     Government: TPlanetGovernment; // @offset $83
     UnresolvedValue84: Byte; // @offset $84 Read through ReadByteValue and saved at $5C1A68.
+    Gap85: array[0..6] of Byte; { @offset 133 }
     Goods: array[TGoodsIndex] of TPlanetGoodsEntry; // @offset $8C
     GoodsScarcityTicks: array[TGoodsIndex] of Byte; // @offset $10C
     GoodsSurplusTicks: array[TGoodsIndex] of Byte; // @offset $114
@@ -118,6 +121,7 @@ type
     constructor Create; // @addr $5BF6FC
     destructor Destroy; override; // @addr $5BF7BC
   end;
+
 var
   EconomicEventChance: Integer = 4; // @addr $6188E8
 
@@ -126,7 +130,7 @@ implementation
 // @unit-initialization $5C8C84
 // @unit-finalization $5C8C54
 
-uses Windows, aTransport, aPirate, aWarrior, aKling, aPlayer, EC_BlockPar, Math, aRanger, EC_Str, Globals, aShip, aItem, SysUtils, SE_Process, aConst, GlobalsV, aScript;
+uses GR_Main, aTranclucator, Windows, aTransport, aPirate, aWarrior, aKling, aPlayer, EC_BlockPar, Math, aRanger, Globals, aShip, SysUtils, SE_Process, GlobalsV, aScript;
 
 { @routine $5BF560 TSputnik_Create }
 constructor TSputnik.Create;

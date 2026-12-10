@@ -3,6 +3,7 @@ unit fTalk;
 // Ship and scripted-planet dialogue.
 interface
 uses GI_MessageLoop, EC_Struct, Types, aShip, aPlanet;
+
 type
   TDialogTextChoiceEvent = procedure(Text: WideString) of object;
   // Native VMT $5786BC owns the fallback WideString at $1C.
@@ -39,6 +40,7 @@ type
     procedure ExitPartnerConversation(Action: Integer); // @addr $57E284
     procedure OrderTranclucatorReturn(Action: Integer); // @addr $57E28C
     function GetShipGreeting: WideString; // @addr $57E6F8
+  public
     ParentLoop: TMessageLoopGI; // @offset $B0
     DialogText: WideString; // @offset $B4
     procedure BuildStandardChoices; // @addr $5799C4
@@ -56,6 +58,7 @@ type
     procedure OnClose; override; // @addr $579130
     procedure ProcessCallbackTimers; override; // @addr $5797A4
     procedure SelectMusic; override; // @addr $5798C0
+  public
     PresentedTextLength: Integer; // @offset $B8 Text-presentation progress, $579420/$57949C.
     TextPresentationTimer: TCallbackTimerIdGI; // @offset $BC
     ChoiceHeight: Integer; // @offset $C0 Accumulated by AddChoice, cleared by ClearDialogChoices.
@@ -65,7 +68,10 @@ type
     procedure ChoiceMouseDown(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $5793CC
     procedure RestartTextPresentation; // @addr $579420
     procedure AdvanceTextPresentation(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $57949C
+  public
+    GapC4: array[0..11] of Byte; { @offset 196 }
     ScriptChoicesActive: Boolean; // @offset $D0
+    GapD1: array[0..2] of Byte; { @offset 209 }
     procedure AddScriptExitChoice(Text: WideString); // @addr $57A954
     procedure BuildBuiltinChoices; // @addr $579A30
     procedure AddChoice(Text: WideString; Value: Integer; Callback: TDialogChoiceEventGI); // @addr $579204

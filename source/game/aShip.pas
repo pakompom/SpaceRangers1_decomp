@@ -3,6 +3,7 @@ unit aShip;
 // Layout from Create $5AAAD0, SaveToBuffer $5AAFB0 and order/cleanup consumers.
 interface
 uses aConst, aAsteroid, EC_Struct, Classes, aItem, aGalaxy, aPlanet, aMyFunction, aPath, EC_Buf, SE_Space, aEFilm;
+
 const
   UnlimitedPathNodes = 999999; // MaximumNodes for full-length movement paths.
   AsteroidTargetRangeSquared = 1000000; // Asteroid targeting range 1000, squared.
@@ -13,6 +14,7 @@ const
   BlackHoleForwardTransitState = 2;
   BlackHoleReverseTransitState = $10002;
   BlackHoleExitFlightState = -65536; // Transit finished; flying away from the exit.
+
 type
   TShipOrder = (soNone = 0, soMove = 1, soLanding = 2, soJump = 3, soEnterBlackHole = 4, soTakeoff = 5,
     soFollowShip = 6); // @size $01
@@ -25,7 +27,7 @@ type
     Count: Integer; // @offset $00
     TotalCost: Integer; // @offset $04 Purchase cost basis.
   end;
-  TShip = class(TObjectEx) // @size $1B0 @methodorder source
+  TShip = class(TObjectEx) // @size $1B0
   public
     Id: Cardinal; // @offset $04
     Name: WideString; // @offset $08
@@ -100,7 +102,9 @@ type
     DestroyKind: Byte; // @offset $188
     EncodedMoney: Cardinal; // @offset $18C Money xor MoneyEncodingKey ($C0A57EB5).
     DatabaseLogText: WideString; // @offset $190 Pending ship log, appended by $5B3A50 and flushed to #ship.dbf by $5E767C.
+    Gap194: array[0..3] of Byte; { @offset 404 }
     FollowPosition: TPointF; // @offset $198 Temporary follow offset, then collision-adjusted position, in TStar.NextDay.
+    Gap1A0: array[0..3] of Byte; { @offset 416 }
     FilmAlpha: Single; // @offset $1A4 Landing and jump opacity, permitted outside 0..255.
     FilmAlphaStep: Single; // @offset $1A8 Per movement-node opacity change.
     FilmObject: TEFilmObj; // @offset $1AC Borrowed entry in PrimaryFilm, assigned by PrepareTurnMovement.
@@ -179,7 +183,7 @@ type
     function HasActiveArtefact(Kind: TItemType): Boolean; // @addr $5BBDEC
     function GetSpaceInfoText: WideString; // @addr $5AC2D4
     function GetLegacyShipTypeLabel: WideString; // @addr $5ACC68
-    procedure GetOrderDebugText(out OrderText, TargetText, ParameterText: WideString); // @addr $5B6C00
+    procedure GetOrderDebugText(out OrderText: WideString; out TargetText: WideString; out ParameterText: WideString); // @addr $5B6C00
     procedure TransferToStar(Star: TStar); // @addr $5AD4F4 Moves Self and docked ships; leaves InHyperspace unchanged.
     procedure RefreshAssignedItemSlots; // @addr $5BB9D0
     function GetSlotCountForItemType(ItemType: TItemType): Integer; // @addr $5BB8A8 Five weapon slots and one per other equipment type.
@@ -221,7 +225,7 @@ type
     function TryMirrorPartnerTravelOrders: Boolean; // @addr $5ADAF0
     function ScanForCollectableItems: Boolean; // @addr $5B6228
     procedure OrderRandomFreeFlightMove; // @addr $5ADEC0
-    procedure SetJointAttackTarget(Ally, Target: TShip); // @addr $5AFB68
+    procedure SetJointAttackTarget(Ally: TShip; Target: TShip); // @addr $5AFB68
     procedure LeaveLiberationGroup; // @addr $5B0AF0
     procedure InitializeScriptStateOrders; // @addr $5BDFA8
     procedure SetStoredRangerRelationLevel(Ranger: TShip; Level: TRelationLevel); // @addr $5AFCC4
@@ -312,8 +316,8 @@ type
     procedure ProcessLiberationGroupRoute; // @addr $5B0854
     function HasWeaponTarget(Target: TObject): Boolean; // @addr $5AF81C
     procedure ClearWeaponTargets(Target: TObject); // @addr $5AF7C8
-    procedure OrderEnterBlackHole(Hole: THole; Forward, Absolute: Boolean); // @addr $5B7128
-    function RandomInt(BoundA, BoundB: Integer): Integer; // @addr $5AC2C4
+    procedure OrderEnterBlackHole(Hole: THole; Forward: Boolean; Absolute: Boolean); // @addr $5B7128
+    function RandomInt(BoundA: Integer; BoundB: Integer): Integer; // @addr $5AC2C4
     function GetHeaviestWeaponIndex: Integer; // @addr $5AF6F4 One-based; zero when none has positive weight.
     function CountEquippedWeapons: TWeaponCount; // @addr $5AF6A4
     function CountHullDamageWeapons: TWeaponCount; // @addr $5AF72C
@@ -342,7 +346,7 @@ type
     procedure ShowMessageToPlayer(Text: WideString); // @addr $5BDACC
     function GetGreetingText: WideString; // @addr $5BDC8C
     destructor Destroy; override; // @addr $5AACEC
-    function CalculateJumpTravelDays(Origin, Destination: TStar): Integer; // @addr $5B7078
+    function CalculateJumpTravelDays(Origin: TStar; Destination: TStar): Integer; // @addr $5B7078
     function CalculateFollowRadius: Integer; // @addr $5B1E64
     function HasPositiveSpeed: Boolean; // @addr $5AD898
     procedure OrderNone; // @addr $5B6EAC
@@ -376,18 +380,18 @@ type
     function RequestPlayerDialogue: Boolean; // @addr $5BC450
     function IsTravelCompletionPathReady: Boolean; // @addr $5B98F8
   end;
-function CompareShipGroupsStrength(Ships, Opponents: TList): Single; // @addr $5B0B40
-function CreateShipByType(Kind: TShipType): TShip; // @addr $5B0BF0
 
 var
   PlayerHomeRanger: TShip = nil; // @addr $6188D4 First other ranger generated at the player home planet ($59800C); cleared by ship destruction.
+function CompareShipGroupsStrength(Ships: TList; Opponents: TList): Single; // @addr $5B0B40
+function CreateShipByType(Kind: TShipType): TShip; // @addr $5B0BF0
 
 implementation
 
 // @unit-initialization $5BEAF8
 // @unit-finalization $5BEAC8
 
-uses Windows, aCalc, aRuinsRC, aRuinsWB, aRuinsSB, aRuinsPB, aKling, aTransport, aWarrior, aPirate, SE_Ruins, Globals, GR_Main, Math, aGroup, SysUtils, Dialogs, SE_Process, SE_Ship2, aRuins, aScript, aTranclucator, aNormalShip, aRanger, aPlayer, GlobalsV, aConst, EC_Mem, SE_Weapon, aEFilmEnd;
+uses EC_Str, Windows, aCalc, aRuinsRC, aRuinsWB, aRuinsSB, aRuinsPB, aKling, aTransport, aWarrior, aPirate, SE_Ruins, Globals, GR_Main, Math, aGroup, SysUtils, Dialogs, SE_Process, SE_Ship2, aRuins, aScript, aTranclucator, aNormalShip, aRanger, aPlayer, GlobalsV, EC_Mem, SE_Weapon, aEFilmEnd;
 
 const MoneyEncodingKey = $C0A57EB5;
 

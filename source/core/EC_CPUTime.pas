@@ -2,8 +2,10 @@ unit EC_CPUTime;
 // Unit bracket (inferred): CODE 0x004AD248..0x004ADB27; inclusive evidence, not full bounds.
 interface
 uses SyncObjs;
+
 type
   TCPUTimeUnitEC = class(TObject) // @size $34
+    Gap4: array[0..3] of Byte; { @offset 4 }
   public
     ActiveNext: TCPUTimeUnitEC; // @offset $08
     FreePrev: TCPUTimeUnitEC; // @offset $0C
@@ -14,11 +16,13 @@ type
     StartCounter: Int64; // @offset $20
     EndCounter: Int64; // @offset $28
     Processed: Boolean; // @offset $30
+    Gap31: array[0..2] of Byte; { @offset 49 }
   end;
   TCPUTimeEC = class(TObject) // @size $1C
   public
     constructor Create; // @addr $4AD334
 
+  public
     ActiveFirst: TCPUTimeUnitEC; // @offset $04
     ActiveLast: TCPUTimeUnitEC; // @offset $08
     FreeFirst: TCPUTimeUnitEC; // @offset $0C
@@ -30,6 +34,7 @@ type
     procedure AllocateEntries(Count: Integer); // @addr $4AD414
     procedure Save(AppendToFile: Boolean); // @addr $4AD454
   end;
+
 implementation
 
 // @unit-initialization $4ADB20

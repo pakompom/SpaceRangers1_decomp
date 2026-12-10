@@ -3,6 +3,7 @@ unit fLoad;
 // Intro stages: publisher animation, game animation, configured logo.
 interface
 uses Classes, GI_MessageLoop, EC_Thread;
+
 type
   TCacheLoader = class(TThreadEC) // @size $38
   public
@@ -30,6 +31,7 @@ type
     LogoPath: WideString; // @offset $DC
     LogoVideoFrameCount: Integer; // @offset $E0
     LogoIsVideo: Boolean; // @offset $E4
+    GapE5: array[0..6] of Byte; { @offset 229 }
     constructor Create; // @addr $556210
     destructor Destroy; override; // @addr $556248
     procedure InitializeLayout; override; // @addr $556270
@@ -49,6 +51,9 @@ type
     procedure UpdateCustomLogo(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $5576C8
     procedure FinishCustomLogo; // @addr $55781C
   end;
+
+var
+  IntroFinished: Boolean = False; // @addr $61877C
 procedure QueueCommonLoadingAssets(PendingLoads: TList; Owner: TObjectGI); // @addr $555CEC
 procedure QueueSpaceLoadingAssets(PendingLoads: TList; Owner: TObjectGI); // @addr $555D1C
 procedure QueueHyperspaceLoadingAssets(PendingLoads: TList; Owner: TObjectGI); // @addr $555EF4
@@ -56,16 +61,13 @@ procedure QueueArcadeLoadingAssets(PendingLoads: TList; Owner: TObjectGI); // @a
 procedure RemoveDuplicateCacheLoads(PendingLoads: TList); // @addr $555F3C
 procedure QueueConfiguredLoadingAssets(PendingLoads: TList; Path: WideString); // @addr $555FE0
 procedure LoadPendingAssets(PendingLoads: TList); // @addr $5560F4
-var
-  IntroFinished: Boolean = False; // @addr $61877C
+
 implementation
 
 // @unit-initialization $5578C4
 // @unit-finalization $557894
 
-uses fCommand, Windows, SysUtils, Math, MMSystem, EC_Cache, EC_CacheGAI, EC_Str, EC_BlockPar,
-  GR_Main, Globals, GlobalsV, GI_Main, GI_Image, GI_GAI, GI_XviD,
-  ab_Object, aGalaxy, aPlanet, aShip, aPlayer, SE_Gate, aMyFunction, aItem, aConst, ThreadCalc, aScript, EC_Expression, aRanger, aAsteroid;
+uses fCommand, Windows, SysUtils, Math, MMSystem, EC_Cache, EC_CacheGAI, EC_Str, EC_BlockPar, GR_Main, Globals, GlobalsV, GI_Main, GI_Image, GI_GAI, GI_XviD, ab_Object, aGalaxy, aPlanet, aShip, aPlayer, SE_Gate, aMyFunction, aItem, aConst, ThreadCalc, aScript, EC_Expression, aRanger, aAsteroid;
 
 var
   IntroPlaying: Boolean; // @addr $61CFE4

@@ -17,12 +17,13 @@ type
     SourceLightBuffer: Pointer; // @offset $118
     RotatedLightBuffer: Pointer; // @offset $11C
     LightAngle: Byte; // @offset $120
+    Gap121: array[0..2] of Byte; { @offset 289 }
     constructor Create(Owner: TObjectGI); // @addr $48A804
     destructor Destroy; override; // @addr $48A8CC
     procedure Clear; override; // @addr $48A940 @note "Preserves the cache keys."
-    procedure SetImage(const MaskPath, ImagePath, LightMapPath: WideString); // @addr $48A988 @note "Image width must be a power of two from 16 through 2048; height must not exceed half the width. The light map must cover that height on both axes."
-    procedure SetImageWithRadius(const MaskPath, ImagePath, LightMapPath: WideString; Radius: Integer); // @addr $48AF78 @note "Uses a diameter of 2*Radius+1. Applies the surface-map dimension checks but omits the light-map size check."
-    procedure SetImageFromTemplate(const TemplateKey, ImagePath: WideString; Radius: Integer); // @addr $48B508 @note "Uses a diameter of 2*Radius. Reuses an existing surface image and light buffers; ImagePath is used only when the surface cache key is empty."
+    procedure SetImage(const MaskPath: WideString; const ImagePath: WideString; const LightMapPath: WideString); // @addr $48A988 @note "Image width must be a power of two from 16 through 2048; height must not exceed half the width. The light map must cover that height on both axes."
+    procedure SetImageWithRadius(const MaskPath: WideString; const ImagePath: WideString; const LightMapPath: WideString; Radius: Integer); // @addr $48AF78 @note "Uses a diameter of 2*Radius+1. Applies the surface-map dimension checks but omits the light-map size check."
+    procedure SetImageFromTemplate(const TemplateKey: WideString; const ImagePath: WideString; Radius: Integer); // @addr $48B508 @note "Uses a diameter of 2*Radius. Reuses an existing surface image and light buffers; ImagePath is used only when the surface cache key is empty."
     procedure SetLightAngle(Value: Byte); // @addr $48B894 @note "A full turn has 256 steps; requires initialized light buffers when the angle changes."
     procedure LoadFromConfigPath(const Path: WideString); override; // @addr $48B940
     procedure LoadFromBlock(Block: TBlockParEC); override; // @addr $48BB10

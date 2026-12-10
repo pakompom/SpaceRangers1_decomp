@@ -6,39 +6,41 @@ interface
 uses EC_Buf, EC_Struct, GR_GraphBuf, Types;
 
 type
-
+  PgiClipRectDiskGR = ^TgiClipRectDiskGR;
+  PgiPlaneGR = ^TgiPlaneGR;
+  PGaiHeader = ^TGaiHeader;
+  PgiHeaderGR = ^TgiHeaderGR;
+  PGaiSequenceTableHeader = ^TGaiSequenceTableHeader;
   // Shared GI/GAI disk structures; ownership inferred from both readers and unit order.
   TGaiHeader = packed record // @size $30
     // +0x00..+0x07 and +0x24..+0x2F metadata remain unresolved.
+    Gap0: array[0..7] of Byte; { @offset 0 }
     Bounds: TRect; // @offset $08
     FrameCount: Integer; // @offset $18
     Flags: Cardinal; // @offset $1C
     SequenceTableOffset: Integer; // @offset $20
+    Gap24: array[0..11] of Byte; { @offset 36 }
   end;
-  PGaiHeader = ^TGaiHeader;
   TGaiFrameEntry = packed record // @size $08
     DataOffset: Integer; // @offset $00
     DataSize: Integer; // @offset $04
   end;
-  PGaiFrameEntry = ^TGaiFrameEntry;
   TGaiSequenceTableHeader = packed record // @size $08
     SequenceCount: Integer; // @offset $00
+    Gap4: array[0..3] of Byte; { @offset 4 }
   end;
-  PGaiSequenceTableHeader = ^TGaiSequenceTableHeader;
   TGaiSequenceDirectoryEntry = packed record // @size $08
     SequenceDataOffset: Integer; // @offset $00
+    Gap4: array[0..3] of Byte; { @offset 4 }
   end;
-  PGaiSequenceDirectoryEntry = ^TGaiSequenceDirectoryEntry;
   TGaiSequenceFrameEntry = packed record // @size $08
     SourceFrameIndex: Integer; // @offset $00
     FrameDelay: Integer; // @offset $04
   end;
-  PGaiSequenceFrameEntry = ^TGaiSequenceFrameEntry;
   TGaiSequenceDataBlock = packed record // @size $04
     FrameCount: Integer; // @offset $00
     // Followed by FrameCount TGaiSequenceFrameEntry records.
   end;
-  PGaiSequenceDataBlock = ^TGaiSequenceDataBlock;
 
   TgiHeaderGR = packed record // @size $40
     Magic: array[0..3] of AnsiChar; // @offset $00
@@ -53,22 +55,21 @@ type
     ClipRectCount: Integer; // @offset $30
     ClipRectTableOffset: Integer; // @offset $34
     // +0x38..+0x3F are not interpreted by the recovered reader/writer.
+    Gap38: array[0..7] of Byte; { @offset 56 }
   end;
-  PgiHeaderGR = ^TgiHeaderGR;
   TgiPlaneGR = packed record // @size $20
     DataOffset: Integer; // @offset $00
     DataSize: Integer; // @offset $04
     Bounds: TRect; // @offset $08
     // The last two dwords remain unresolved.
+    Gap18: array[0..7] of Byte; { @offset 24 }
   end;
-  PgiPlaneGR = ^TgiPlaneGR;
   TgiClipRectDiskGR = packed record // @size $08
     Left: Word; // @offset $00
     Top: Word; // @offset $02
     Bottom: Word; // @offset $04
     Right: Word; // @offset $06
   end;
-  PgiClipRectDiskGR = ^TgiClipRectDiskGR;
 
   TgiGR = class(TObjectEx) // @size $14
   public
@@ -91,12 +92,20 @@ type
     function GetClipRectCount: Integer; // @addr $46CA60
     function GetClipRect(RectIndex: Integer): TRect; // @addr $46CA68 @note "Does not validate RectIndex."
     procedure Convert565To555; // @addr $46CA98
-    procedure DrawToGraphBuf(GraphBuf: TGraphBufGR; X, Y: Integer; DrawRect: TRect; BlendMode: Byte); // @addr $46CCE4
+    procedure DrawToGraphBuf(GraphBuf: TGraphBufGR; X: Integer; Y: Integer; DrawRect: TRect; BlendMode: Byte); // @addr $46CCE4
     procedure DecodeToGraphBuf(GraphBuf: TGraphBufGR); // @addr $46D0F4
     procedure BuildPalettedFormat4ColorCache; // @addr $46CC28 @note "Modifies Data even when borrowed."
   end;
 
 procedure PrepareRawGiColorCache(Data: Pointer); // @addr $46D638
+
+{$IFDEF DECOMP_METADATA}
+type
+  PGaiFrameEntry = ^TGaiFrameEntry;
+  PGaiSequenceDirectoryEntry = ^TGaiSequenceDirectoryEntry;
+  PGaiSequenceFrameEntry = ^TGaiSequenceFrameEntry;
+  PGaiSequenceDataBlock = ^TGaiSequenceDataBlock;
+{$ENDIF}
 
 implementation
 

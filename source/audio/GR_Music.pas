@@ -46,10 +46,8 @@ type
     function HasSelectedMusic: Boolean; // @addr $4BB2EC
     function IsPlaying: Boolean; // @addr $4BB3AC
   end;
-
-function GetMusicFile(const path, curplayfile: WideString): WideString; // @addr $4BB43C
-
 function ReadMusicData(Destination: Pointer; ByteCount: Integer; Context: Pointer): Integer; cdecl; // @addr $4BAB84
+function GetMusicFile(const path: WideString; const curplayfile: WideString): WideString; // @addr $4BB43C
 
 implementation
 

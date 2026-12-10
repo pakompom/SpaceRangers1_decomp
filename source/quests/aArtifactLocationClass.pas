@@ -3,6 +3,7 @@ unit aArtifactLocationClass;
 // Field layouts follow the native protection traversals at $5E98EC and $5EB564.
 interface
 uses EC_Buf, aArtifactTextFieldClass, aQuestParameterDeltaClass, aQuestCalcParseClass;
+
 type
   TLocation = class(TObject) // @size $11C
   public
@@ -17,6 +18,7 @@ type
     constructor Create(Index: Integer); // @addr $4D69D8
     procedure SelectEvent(var Parameters: TQuestParameterValues); // @addr $4D67D8
     procedure Reset; // @addr $4D6730
+  public
     EditorX: Integer; // @offset $04
     EditorY: Integer; // @offset $08
     Days: Integer; // @offset $C
@@ -36,7 +38,9 @@ type
     IsStart: Boolean; // @offset $116
     IsSuccess: Boolean; // @offset $117
     IsFailure: Boolean; // @offset $118
+    Gap119: array[0..2] of Byte; { @offset 281 }
   end;
+
 implementation
 // @unit-initialization $4D717C
 // @unit-finalization $4D714C

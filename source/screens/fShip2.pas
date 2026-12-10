@@ -2,7 +2,8 @@ unit fShip2;
 // Unit bracket (inferred): CODE 0x005857AC..0x0058F2E3; inclusive evidence, not full bounds.
 // Ship screen: equipment slots, ordered cargo entries, rewards and action panels.
 interface
-uses aItem, GI_MessageLoop, Types, Classes, GI_Panel, GI_Label, GI_Image, GI_Zone, GI_GraphButton, GI_GraphBuf, GI_Window, aNormalShip, aShip;
+uses aConst, aItem, GI_MessageLoop, Types, Classes, GI_Panel, GI_Label, GI_Image, GI_Zone, GI_GraphButton, GI_GraphBuf, GI_Window, aNormalShip, aShip;
+
 type
   TPlayerHoldKind = Integer; // @size $04 Native integer discriminator; 0 empty, 1 goods, 2 equipment, 3 artefact.
   TPlayerHoldUnit = class(TObject) // @size $18
@@ -12,6 +13,7 @@ type
     ItemId: Integer; // @offset $0C
     Item: TItem; // @offset $10 Borrowed.
     Retained: Boolean; // @offset $14
+    Gap15: array[0..2] of Byte; { @offset 21 }
   end;
   TfShip2 = class(TMessageLoopGI) // @size $268
   public
@@ -33,7 +35,7 @@ type
     procedure ArtefactSlotMouseDown(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $58B010
     procedure EquipmentSlotMouseDown(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $58ADBC
     procedure InitializeLayout; override; // @addr $585EF8
-    function IsCompatibleSlot(ItemType, SlotType: TItemType): Boolean; // @addr $588D80
+    function IsCompatibleSlot(ItemType: TItemType; SlotType: TItemType): Boolean; // @addr $588D80
     procedure OnClose; override; // @addr $587394
     procedure MainRightButtonDown(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $58BB4C
     procedure MainLeftButtonUp(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $58BAAC
@@ -57,9 +59,10 @@ type
     procedure RewardMouseLeave(Sender: TObjectGI); // @addr $587928
     procedure HideRewardInfo; // @addr $587C60
     procedure ShowRewardInfo(Ship: TNormalShip; AwardId: Integer); // @addr $587930
-    procedure UpdateSelectedItemActions(Kind: TPlayerHoldKind; Goods: TItemType; Quantity, Cost: Integer; Item: TItem); // @addr $589C70
+    procedure UpdateSelectedItemActions(Kind: TPlayerHoldKind; Goods: TItemType; Quantity: Integer; Cost: Integer; Item: TItem); // @addr $589C70
     procedure ShowPropertyInfo(Sender: TObjectGI); // @addr $587DA8
     procedure RefreshShipView; // @addr $588E88
+  public
     ParentLoop: TMessageLoopGI; // @offset $B0
     SkipOpeningSlide: Boolean; // @offset $B4
     ItemInfoPanel: TPanelGI; // @offset $B8
@@ -77,7 +80,7 @@ type
     SkillButtons: array[0..5] of TGraphButtonGI; // @offset $FC
     ArtefactSlotZones: array[t_ArtefactHull..t_ArtefactAntigrav] of TZoneGI; // @offset $114
     HoldSlotZones: array[0..5] of TZoneGI; // @offset $148
-    EquipmentSlotZones: array[0..7,0..4] of TZoneGI; // @offset $160
+    EquipmentSlotZones: array[0..7] of array[0..4] of TZoneGI; // @offset $160
     BackgroundBuffer: TGraphBufGI; // @offset $200
     ExitButton: TGraphButtonGI; // @offset $204
     RewardsBuffer: TGraphBufGI; // @offset $208
@@ -105,11 +108,13 @@ type
     OpenedFromArcade: Boolean; // @offset $261
     HoveredRewardId: Integer; // @offset $264
   end;
+
 const
   phkEmpty = 0;
   phkGoods = 1;
   phkEquipment = 2;
   phkArtefact = 3;
+
 var
   PlayerHoldEntries: TList = nil; // @addr $618804
 
@@ -127,7 +132,7 @@ function RunShipEquipment(ParentLoop: TMessageLoopGI): Boolean; // @addr $58F0D8
 implementation
 // @unit-initialization $58F2D0
 // @unit-finalization $58F19C
-uses aPlanet, GR_Music, SysUtils, Math, EC_Str, EC_Struct, GR_GraphBuf, GR_Main, GR_Sound, aPlayer, aGalaxy, aConst, Globals, GlobalsV, fRewards, Windows, aMyFunction, aRuinsRC, GI_gai, GI_CountBox, GI_MessageBox, aTranclucator, SE_Weapon, aEFilmEnd, ab_Global, ab_Item, ab_Ship, aRuinsSB, aRuins, fEquipmentShop;
+uses GI_GI, GI_Main, aPlanet, GR_Music, SysUtils, Math, EC_Str, EC_Struct, GR_GraphBuf, GR_Main, GR_Sound, aPlayer, aGalaxy, Globals, GlobalsV, fRewards, Windows, aMyFunction, aRuinsRC, GI_GAI, GI_CountBox, GI_MessageBox, aTranclucator, SE_Weapon, aEFilmEnd, ab_Global, ab_Item, ab_Ship, aRuinsSB, aRuins, fEquipmentShop;
 { @routine $58588C GetRankImagePath }
 function GetRankImagePath(Rank: TCoalitionRank): WideString;
 begin

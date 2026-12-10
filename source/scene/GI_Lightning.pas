@@ -14,6 +14,7 @@ type
     Color: Word; // @offset $1C
     DarkColor: Word; // @offset $1E
     Alpha: Byte; // @offset $20
+    Gap21: array[0..2] of Byte; { @offset 33 }
     InitialDistance: Integer; // @offset $24
     RemainingDistance: Integer; // @offset $28
     BranchChance: Integer; // @offset $2C
@@ -39,7 +40,7 @@ type
     OriginalLength: Double; // @offset $150
 
     procedure Draw(ClipRect: TRect); override; // @addr $49E6B0
-    procedure FindDarkestDirection(X, Y: Integer; var DX, DY: Double); // @addr $49E1D4
+    procedure FindDarkestDirection(X: Integer; Y: Integer; var DX: Double; var DY: Double); // @addr $49E1D4
     procedure AdvanceImpactSparks; // @addr $49E404
     procedure Advance(Timer: TCallbackTimerIdGI; UserData: Cardinal); override; // @addr $49DD90
     constructor Create(Owner: TObjectGI); // @addr $49D524

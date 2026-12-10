@@ -5,6 +5,7 @@ uses GI_MessageLoop, GI_PSWeapon, EC_Struct, EC_BlockPar, Types;
 
 type
   PEyesLine = ^TEyesLine;
+  PEyesParticle = ^TEyesParticle;
   TEyesLine = packed record // @size $9C
     Next: PEyesLine; // @offset $0
     Prev: PEyesLine; // @offset $4
@@ -15,7 +16,6 @@ type
     SavedPixels: array[0..63] of Word; // @offset $1B
     Alpha: Byte; // @offset $9B
   end;
-  PEyesParticle = ^TEyesParticle;
   TEyesParticle = record // @size $38
     Prev: PEyesParticle; // @offset $0
     Next: PEyesParticle; // @offset $4
@@ -26,8 +26,10 @@ type
     ByteOffset1: Integer; // @offset $1C
     PreviousByteOffset1: Integer; // @offset $20
     Alpha: Byte; // @offset $24
+    Gap25: array[0..2] of Byte; { @offset 37 }
     Velocity: TPointF; // @offset $28
     State: Byte; // @offset $30
+    Gap31: array[0..2] of Byte; { @offset 49 }
     Countdown: Integer; // @offset $34
   end;
   TPSEyesGI = class(TPSWeaponGI) // @size $13C
@@ -39,6 +41,7 @@ type
     procedure DrawUpdateRects(ClipRect: TRect); override; // @addr $4A0118
     procedure Draw(ClipRect: TRect); override; // @addr $4A0154
     procedure CommitFrameDraw; override; // @addr $4A0208
+  public
     HalfWidth: Integer; // @offset $110 Used by native projection geometry.
     FirstParticle: PEyesParticle; // @offset $114
     LastParticle: PEyesParticle; // @offset $118
@@ -79,7 +82,7 @@ implementation
 // @unit-initialization $4A0340
 // @unit-finalization $4A0310
 
-uses GR_GraphBuf, EC_OKGF, aMyFunction, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, GR_GraphBuf, EC_OKGF, aMyFunction, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $49EDF8 TPSEyesGI_Create }
 constructor TPSEyesGI.Create(Owner: TObjectGI);

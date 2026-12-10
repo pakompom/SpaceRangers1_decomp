@@ -12,7 +12,7 @@ type
     ImageKindX: TImageKindXGI; // @offset $104
     ImageKindY: TImageKindYGI; // @offset $105
     HalfAlpha: Boolean; // @offset $106
-
+    Gap107: array[0..0] of Byte; { @offset 263 }
     constructor Create(Owner: TObjectGI); // @addr $46ADA4
     destructor Destroy; override; // @addr $46AE14
     procedure Clear; override; // @addr $46AE4C @note "Preserves HalfAlpha and the cache key."

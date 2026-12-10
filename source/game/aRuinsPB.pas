@@ -3,6 +3,7 @@ unit aRuinsPB;
 // Station service class; native parent TRuins, no added fields.
 interface
 uses aRuins, aShip, aGalaxy;
+
 type
   TPB = class(TRuins) // @size $238
   public
@@ -19,12 +20,13 @@ type
     function GetNodeSaleBatchSize: Integer; // @addr $5227B4
     function FindPirateBaseWithNodes: TPB; // @addr $5227C8
   end;
+
 implementation
 
 // @unit-initialization $5237B8
 // @unit-finalization $523788
 
-uses aItem, aConst, aMyFunction, aPlanet, aGalaxy, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
+uses GR_Main, SE_Process, aItem, aConst, aMyFunction, aPlanet, aPlayer, GlobalsV, Globals, Math, Classes, SysUtils, EC_Struct, SE_Space;
 
 { @routine $521FC8 TPB_Init }
 procedure TPB.Init(Star: TStar);

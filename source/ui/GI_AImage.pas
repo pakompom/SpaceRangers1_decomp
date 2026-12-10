@@ -36,7 +36,7 @@ implementation
 // @unit-initialization $4732D8
 // @unit-finalization $4732A8
 
-uses GI_Image, EC_Str, SysUtils;
+uses GR_Main, GI_Image, EC_Str, SysUtils;
 
 { @routine $472D2C TAImageGI_Create }
 constructor TAImageGI.Create(Owner: TObjectGI);

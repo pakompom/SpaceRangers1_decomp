@@ -6,15 +6,21 @@ interface
 uses Classes, EC_Buf, EC_Cache, EC_Str, Types;
 
 type
+  TCFontControlEC = class;
+  TCFontEC = class;
+  PAftGlyphEC = ^TAftGlyphEC;
+  PFontGlyphLookupEC = ^TFontGlyphLookupEC;
+  PAftHeaderEC = ^TAftHeaderEC;
   TAftHeaderEC = packed record // @size $20
     Magic: array[0..3] of AnsiChar; // @offset $00
     Version: Integer; // @offset $04
     GlyphCount: Integer; // @offset $08
     CenteringHeight: Integer; // @offset $0C
+    Gap10: array[0..3] of Byte; { @offset 16 }
     LineHeight: Integer; // @offset $14
     // Remaining header metrics have not been identified.
+    Gap18: array[0..7] of Byte; { @offset 24 }
   end;
-  PAftHeaderEC = ^TAftHeaderEC;
   TAftGlyphPlaneEC = packed record // @size $18
     Left: Integer; // @offset $00
     Top: Integer; // @offset $04
@@ -31,13 +37,7 @@ type
     OpaqueMaskPlane: TAftGlyphPlaneEC; // @offset $10
     AlphaMaskPlane: TAftGlyphPlaneEC; // @offset $28
   end;
-  PAftGlyphEC = ^TAftGlyphEC;
   TFontGlyphLookupEC = array[0..65535] of Word;
-  PFontGlyphLookupEC = ^TFontGlyphLookupEC;
-
-  TCFontControlEC = class;
-  TCFontEC = class;
-
   TCFontControlEC = class(TCacheControlEC) // @size $18
   public
     procedure QueueLoadIfMissing(PendingLoads: TList); override; // @addr $4733B4
@@ -65,15 +65,15 @@ type
     procedure ClearLoadedFontData; // @addr $4734D0
     function GetCenteringHeight: Integer; // @addr $473508
     function GetLineHeight: Integer; // @addr $473510 @note "Includes two extra pixels beyond the stored line height."
-    function MeasureTaggedTextBounds(const Text: WideString; X, Y: Integer): TRect; // @addr $47351C
+    function MeasureTaggedTextBounds(const Text: WideString; X: Integer; Y: Integer): TRect; // @addr $47351C
     // The native implementation is handwritten assembly.
     function GetGlyphAdvance(CharCode: WideChar): Integer; cdecl; // @addr $47368C @ida "int __cdecl $name(TCFontEC *Self, unsigned __int16 CharCode);" @note "Returns zero for an absent character."
     function HasGlyph(CharCode: WideChar): Boolean; // @addr $4736C0
     procedure WrapTaggedTextIntoLines(Lines: TStringsEC; const Text: WideString; MaxWidth: Integer); // @addr $4736E8 @note "Replaces Lines and preserves tags in its output."
-    procedure DrawTaggedText16(Destination: Pointer; PitchBytes, X, Y: Integer; const Text: WideString; ClipRect: TRect); // @addr $473938
-    procedure DrawTaggedText32(Destination: Pointer; PitchBytes, X, Y: Integer; const Text: WideString; ClipRect: TRect); // @addr $473B68
-    procedure DrawJustifiedTaggedText16(Destination: Pointer; PitchBytes, X, Y: Integer; const Text: WideString; Width: Integer; ClipRect: TRect); // @addr $473D48
-    procedure DrawJustifiedTaggedText32(Destination: Pointer; PitchBytes, X, Y: Integer; const Text: WideString; Width: Integer; ClipRect: TRect); // @addr $474090
+    procedure DrawTaggedText16(Destination: Pointer; PitchBytes: Integer; X: Integer; Y: Integer; const Text: WideString; ClipRect: TRect); // @addr $473938
+    procedure DrawTaggedText32(Destination: Pointer; PitchBytes: Integer; X: Integer; Y: Integer; const Text: WideString; ClipRect: TRect); // @addr $473B68
+    procedure DrawJustifiedTaggedText16(Destination: Pointer; PitchBytes: Integer; X: Integer; Y: Integer; const Text: WideString; Width: Integer; ClipRect: TRect); // @addr $473D48
+    procedure DrawJustifiedTaggedText32(Destination: Pointer; PitchBytes: Integer; X: Integer; Y: Integer; const Text: WideString; Width: Integer; ClipRect: TRect); // @addr $474090
     function GetTaggedTextTokenLength(Text: PWideChar; CharCount: Integer): Integer; // @addr $47437C @note "Returns zero for incomplete tokens or a doubled opening bracket."
     function ParseTabTagAndAdjustX(Text: PWideChar; CharCount: Integer; var X: Integer): Integer; // @addr $4743B8 @note "For td=n, raises X to at least n and returns the token length."
     function ParseAlignTagAndAdjustX(Text: PWideChar; CharCount: Integer; var X: Integer): Integer; // @addr $474460 @note "Uppercase alignment checks retain the native incorrect source positions."

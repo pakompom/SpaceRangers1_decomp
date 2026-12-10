@@ -192,8 +192,13 @@ type
     procedure UnrecoveredSlot38; stdcall; // slot $38
     function CreateDevice(Adapter, DeviceType, FocusWindow, BehaviorFlags: Cardinal; var Parameters: TD3DPresentParameters8; out Device: IDirect3DDevice8): Integer; stdcall; // slot $3C
   end;
+function D3DColorXRGB(Red: Byte; Green: Byte; Blue: Byte): Cardinal; // @addr $455CDC
+
+{$IFDEF DECOMP_METADATA}
+type
   TDirect3DCreate8 = function(SDKVersion: Cardinal): Pointer; stdcall;
-function D3DColorXRGB(Red, Green, Blue: Byte): Cardinal; // @addr $455CDC
+{$ENDIF}
+
 implementation
 
 // @unit-initialization $455D3C

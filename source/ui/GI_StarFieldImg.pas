@@ -6,6 +6,7 @@ interface
 uses GI_MessageLoop, EC_BlockPar, EC_Struct, Types;
 
 type
+  PStarFieldImageGI = ^TStarFieldImageGI;
   TStarFieldImageGI = record // @size $4C
     TemplateIndex: Integer; // @offset $00
     FrameIndex: Integer; // @offset $04
@@ -20,7 +21,6 @@ type
     ImageOffset: TPoint; // @offset $3C Native positive half-size, added to the pixel position.
     PixelPosition: TPoint; // @offset $44
   end;
-  PStarFieldImageGI = ^TStarFieldImageGI;
 
   TStarFieldImgGI = class(TObjectGI) // @size $138 Native VMT $465994.
   public
@@ -64,8 +64,7 @@ implementation
 // @unit-initialization $49419C
 // @unit-finalization $49416C
 
-uses GlobalsV, EC_OKGF, EC_Mem, EC_CacheGAI, GR_Main, GR_Gi, Windows,
-  aMyFunction, Math;
+uses GlobalsV, EC_OKGF, EC_Mem, EC_CacheGAI, GR_Main, GR_gi, Windows, aMyFunction, Math;
 
 { @routine $4932B8 TStarFieldImgGI_Create }
 constructor TStarFieldImgGI.Create(Owner: TObjectGI);

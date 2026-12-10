@@ -3,8 +3,10 @@ unit ab_Obj3D;
 // Auxiliary Direct3D objects. Arena cleanup releases this shared list.
 interface
 uses EC_Struct, GR_DirectX3D8, ab_Tex;
+
 type
   PabVertex3D = ^TabVertex3D;
+  PabIndexBatch3D = ^TabIndexBatch3D;
   TabVertex3D = packed record // @size $1C
     X: Single; // @offset $00
     Y: Single; // @offset $04
@@ -14,7 +16,6 @@ type
     U: Single; // @offset $14
     V: Single; // @offset $18
   end;
-  PabIndexBatch3D = ^TabIndexBatch3D;
   TabIndexBatch3D = record // @size $20
     Prev: PabIndexBatch3D; // @offset $00
     Next: PabIndexBatch3D; // @offset $04
@@ -38,13 +39,14 @@ type
     IndexBuffer: IDirect3DIndexBuffer8; // @offset $24
     IndicesDirty: Boolean; // @offset $28
     Visible: Boolean; // @offset $29
+    Gap2A: array[0..1] of Byte; { @offset 42 }
     constructor Create; // @addr $4E0490
     destructor Destroy; override; // @addr $4E04CC
     procedure ClearVertexBuffer; // @addr $4E0508
     procedure AllocateVertices(Count: Integer); // @addr $4E0524
     procedure LockVertices; // @addr $4E05A4
     procedure UnlockVertices; // @addr $4E05F8 @note "An unmatched unlock at zero decrements LockCount to -1."
-    function AddIndexBatch(PrimitiveType, IndexCount: Integer; Image: WideString): PabIndexBatch3D; // @addr $4E06C0
+    function AddIndexBatch(PrimitiveType: Integer; IndexCount: Integer; Image: WideString): PabIndexBatch3D; // @addr $4E06C0
     procedure UploadIndices; // @addr $4E0764
     function GetVertex(Index: Integer): PabVertex3D; // @addr $4E0614
     procedure ClearBatches; // @addr $4E0620
@@ -53,20 +55,22 @@ type
     procedure ClearIndexBuffer; // @addr $4E0754
     procedure Draw; // @addr $4E08A8
   end;
-function MakeArcadeVertex3D(Color: Cardinal; X, Y, Z, U, V: Single): TabVertex3D; // @addr $4E09E8
+
+var
+  FirstArcadeObject3D: TabObj3D = nil; // @addr $6185E0
+  LastArcadeObject3D: TabObj3D = nil; // @addr $6185E4
+function MakeArcadeVertex3D(Color: Cardinal; X: Single; Y: Single; Z: Single; U: Single; V: Single): TabVertex3D; // @addr $4E09E8
 procedure ab_Obj3D_Clear; // @addr $4E0A18
 function ab_Obj3D_Add: TabObj3D; // @addr $4E0A30
 procedure ab_Obj3D_Delete(Obj: TabObj3D); // @addr $4E0A70
 procedure ab_Obj3D_Draw; // @addr $4E0AB4
-var
-  FirstArcadeObject3D: TabObj3D = nil; // @addr $6185E0
-  LastArcadeObject3D: TabObj3D = nil; // @addr $6185E4
+
 implementation
 
 // @unit-initialization $4E0B08
 // @unit-finalization $4E0AD8
 
-uses EC_Mem, GR_Main, Windows;
+uses EC_CacheLightPal, EC_Mem, GR_Main, Windows;
 
 { @routine $4E0490 TabObj3D_Create }
 constructor TabObj3D.Create;

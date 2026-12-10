@@ -13,6 +13,7 @@ type
     Phase: Integer; // @offset $98  0 parent, 1 parent explosion, 2 child coasting, 3 child tracking, 4 child explosion.
     ExpireTick: Integer; // @offset $9C
     AimTick: Integer; // @offset $A0
+    GapA4: array[0..3] of Byte; { @offset 164 }
     constructor Create; // @addr $4F0E80
     destructor Destroy; override; // @addr $4F0EEC
     procedure Launch(Owner: TabObject; Amount: Integer; Offset: Single); // @addr $4F0F28
@@ -26,7 +27,7 @@ implementation
 // @unit-initialization $4F14F0
 // @unit-finalization $4F14C0
 
-uses ab_Ship, GlobalsV;
+uses aMyFunction, ab_Ship, GlobalsV;
 
 { @routine $4F0E80 TabW04_Create }
 constructor TabW04.Create;

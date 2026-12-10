@@ -8,14 +8,15 @@ interface
 uses EC_BlockPar, EC_CacheGAI, EC_Struct, GI_MessageLoop, Types;
 
 type
+  PTailSegmentGI = ^TTailSegmentGI;
   TTailSegmentGI = record // @size $20
     Active: Boolean; // @offset $00
+    Gap1: array[0..2] of Byte; { @offset 1 }
     FrameIndex: Integer; // @offset $04
     Position: TPointF; // @offset $08
     Velocity: TPointF; // @offset $10
     PixelPosition: TPoint; // @offset $18
   end;
-  PTailSegmentGI = ^TTailSegmentGI;
 
   TTailGI = class(TObjectGI) // @size $140
   public
@@ -32,6 +33,7 @@ type
     EmitTimer: TCallbackTimerIdGI; // @offset $134
     EmitIntervalMs: Integer; // @offset $138
     Emitting: Boolean; // @offset $13C
+    Gap13D: array[0..2] of Byte; { @offset 317 }
     // Segments is a Delphi dynamic array, with inactive slots included in SegmentCapacity.
     // SegmentVelocity is displacement per 20 ms movement callback.
 
@@ -60,7 +62,7 @@ implementation
 // @unit-initialization $4CD010
 // @unit-finalization $4CCFE0
 
-uses Math, aMyFunction, GR_Main, EC_Cache, GR_Gi, GR_Rect;
+uses Math, aMyFunction, GR_Main, EC_Cache, GR_gi, GR_Rect;
 
 { @routine $4CC56C TTailGI_Create }
 constructor TTailGI.Create(Owner: TObjectGI);

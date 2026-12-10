@@ -22,8 +22,7 @@ type
     TransAlphaBuf16: Pointer; // @offset $24
     AlphaBuf: Pointer; // @offset $28
     PixelSize: TPoint; // @offset $2C
-
-    procedure Draw16(Dest: Pointer; Pitch, X, Y: Integer; Clip: TRect); // @addr $46BAE4
+    procedure Draw16(Dest: Pointer; Pitch: Integer; X: Integer; Y: Integer; Clip: TRect); // @addr $46BAE4
     constructor Create; // @addr $46B7F4
     destructor Destroy; override; // @addr $46B82C
     procedure LoadFromConfigBuffer(SourceBuffer: TBufEC; const LoadOption: WideString); override; // @addr $46B884

@@ -19,11 +19,11 @@ type
     constructor Create; // @addr $4C0898
     destructor Destroy; override; // @addr $4C08D0
     procedure Clear; // @addr $4C08FC
-    procedure AllocateBuffer(AWidth, AHeight, APaletteCount, APitchBytes: Integer); // @addr $4C0938 @note "Discards existing pixels and palette; rounds pitch up to a multiple of four."
+    procedure AllocateBuffer(AWidth: Integer; AHeight: Integer; APaletteCount: Integer; APitchBytes: Integer); // @addr $4C0938 @note "Discards existing pixels and palette; rounds pitch up to a multiple of four."
     procedure LoadImage(Buffer: TBufEC); // @addr $4C0A48 @note "Decodes the entire payload, ignoring Position; retains the codec's one- or two-byte indexed pixel width. Failures raise."
     procedure SetPalette(Source: PColorRGBA; Count: Integer); // @addr $4C0A00
     function GetPaletteColor(Index: Integer): TColorRGBA; // @addr $4C09D8
-    function GetPixelIndex(X, Y: Integer): Byte; // @addr $4C0A38
+    function GetPixelIndex(X: Integer; Y: Integer): Byte; // @addr $4C0A38
     procedure FillPixels(Value: Byte); // @addr $4C0B18 @note "Includes row padding."
   end;
 

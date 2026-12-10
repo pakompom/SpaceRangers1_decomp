@@ -1,12 +1,10 @@
 unit CrcUnit;
 // Unit bracket (inferred): CODE 0x004C0B64..0x004C0C03; inclusive evidence, not full bounds.
 interface
+
 type
   TCrc32Table = array[0..255] of Cardinal; // @size $400
-function ComputeCrc32(BufferPtr: Pointer; ByteCount: Integer): Cardinal; // @addr $4C0B64
-function InitCrc32: Cardinal; // @addr $4C0B98
-function UpdateCrc32(State: Cardinal; BufferPtr: Pointer; ByteCount: Integer): Cardinal; // @addr $4C0B9C
-function FinishCrc32(State: Cardinal): Cardinal; // @addr $4C0BC8
+
 const
   Crc32Table: TCrc32Table = (
     $00000000, $77073096, $EE0E612C, $990951BA, $076DC419, $706AF48F, $E963A535, $9E6495A3,
@@ -42,6 +40,11 @@ const
     $BDBDF21C, $CABAC28A, $53B39330, $24B4A3A6, $BAD03605, $CDD70693, $54DE5729, $23D967BF,
     $B3667A2E, $C4614AB8, $5D681B02, $2A6F2B94, $B40BBE37, $C30C8EA1, $5A05DF1B, $2D02EF8D
   ); // @addr $617FEC
+function ComputeCrc32(BufferPtr: Pointer; ByteCount: Integer): Cardinal; // @addr $4C0B64
+function InitCrc32: Cardinal; // @addr $4C0B98
+function UpdateCrc32(State: Cardinal; BufferPtr: Pointer; ByteCount: Integer): Cardinal; // @addr $4C0B9C
+function FinishCrc32(State: Cardinal): Cardinal; // @addr $4C0BC8
+
 implementation
 
 // @unit-initialization $4C0BFC

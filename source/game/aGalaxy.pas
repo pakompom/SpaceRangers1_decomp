@@ -3,7 +3,19 @@ unit aGalaxy;
 // Galaxy lifecycle and save-format layouts.
 interface
 uses aConst, EC_Struct, Classes, Types, EC_Buf, aMyFunction, aVector, SE_Space, SE_Hole, SE_Gate, GI_Panel, GI_MessageLoop;
+
 type
+  TConstellation = class;
+  TGalaxy = class;
+  THole = class;
+  TStar = class;
+  PJumpGateEntry = ^TJumpGateEntry;
+  PConstellationBoundaryRaySample = ^TConstellationBoundaryRaySample;
+  PConstellationStarLink = ^TConstellationStarLink;
+  PMapLineSegment = ^TMapLineSegment;
+  PMovingDropItemEntry = ^TMovingDropItemEntry;
+  PPlanetNewsEntry = ^TPlanetNews;
+  PStarCombatEvent = ^TStarCombatEvent;
   TStarControlFaction = (sfCoalition = 0, sfKlissan = 1); // @size $01
   TStarCombatEvent = packed record // @size $20 Native NextDay allocates 32 bytes; effects and deferred target release are written by the same routine.
     StepIndex: Integer; // @offset $00
@@ -15,21 +27,22 @@ type
     EffectFilm: TObject; // @offset $18 Borrowed TEFilmObj; avoids aEObjInfo interface cycle.
     DestroyedTargetFilm: TObject; // @offset $1C TEFilmObj released after the turn.
   end;
-  PStarCombatEvent = ^TStarCombatEvent;
   TSpaceBackgroundEntry = record // @size $60
     ImageIndex: Integer; // @offset $00
+    Gap4: array[0..3] of Byte; { @offset 4 }
     OrbitCenter: TVector3D; // @offset $08
     Position: TVector3D; // @offset $20
     Unknown38: TVector3D; // @offset $38 Preserved by the serializer; meaning unresolved.
     OrbitStepDegrees: Double; // @offset $50
     FrameIndex: Integer; // @offset $58
+    Gap5C: array[0..3] of Byte; { @offset 92 }
   end;
   TJumpGateEntry = record // @size $0C Allocation at $5E84D8.
     Gate: TGateSE; // @offset $00 Owned, detached before freeing.
     UnresolvedFlag: Boolean; // @offset $04 Explicitly cleared by CreateJumpGate.
+    Gap5: array[0..2] of Byte; { @offset 5 }
     FilmObject: TObject; // @offset $08 Borrowed TEFilmObj released after the turn.
   end;
-  PJumpGateEntry = ^TJumpGateEntry;
   // Only used to limit duplicate news; gnGeneral entries are never counted.
   TGalaxyNewsKind = (gnGeneral = 0, gnRevolutionAnarchy = 1, gnRevolutionDictatorship = 2,
     gnRevolutionMonarchy = 3, gnRevolutionRepublic = 4, gnRevolutionDemocracy = 5,
@@ -41,30 +54,30 @@ type
   TPlanetNews = record // @size $0C
     Turn: Integer; // @offset $00
     NewsType: TGalaxyNewsKind; // @offset $04
+    Gap5: array[0..2] of Byte; { @offset 5 }
     Text: WideString; // @offset $08 Managed; New/Dispose in $5F9C9C / $5F9DB0.
   end;
-  PPlanetNewsEntry = ^TPlanetNews;
   TMovingDropItemEntry = packed record // @size $14
     Payload: TObject; // @offset $00 Owned TItem until inserted into the star.
     Destination: TPointF; // @offset $04
     SourceShipId: Cardinal; // @offset $0C Zero for mineral drops.
     InsertedIntoStar: Boolean; // @offset $10
     UseFlag: Boolean; // @offset $11 Serialized by TStar.SaveToBuffer.
+    Gap12: array[0..1] of Byte; { @offset 18 }
   end;
-  PMovingDropItemEntry = ^TMovingDropItemEntry;
   TConstellationBoundaryRaySample = packed record // @size $18
     Position: TPointF; // @offset $00
     Direction: TPointF; // @offset $08
     Angle: Single; // @offset $10  Radians.
     GrowthStopped: Boolean; // @offset $14
+    Gap15: array[0..2] of Byte; { @offset 21 }
   end;
-  PConstellationBoundaryRaySample = ^TConstellationBoundaryRaySample;
 
   TMapLineSegment = packed record // @size $1C
     StartPoint: TPointF; // @offset $00
     EndPoint: TPointF; // @offset $08
+    Gap10: array[0..11] of Byte; { @offset 16 }
   end;
-  PMapLineSegment = ^TMapLineSegment;
 
   TConstellationStarLink = packed record // @size $1C
     StartPoint: TPointF; // @offset $00
@@ -72,14 +85,10 @@ type
     StartStarIndex: Integer; // @offset $10  One-based ConstellationGraphIndex.
     EndStarIndex: Integer; // @offset $14
     TraversalMark: Boolean; // @offset $18
+    Gap19: array[0..2] of Byte; { @offset 25 }
   end;
-  PConstellationStarLink = ^TConstellationStarLink;
+  {$Z4}
   TBlackHoleKind = (bhkNone = 0, bhkOrdinary = 1, bhkMachpella = 2, bhkUsed = 3); // @size $04
-
-  TGalaxy = class;
-  TConstellation = class;
-  THole = class;
-  TStar = class;
   TStarDistance = record // @size $08
     Distance: Integer; // @offset $00
     Star: TObject; // @offset $04 Readers use as TStar, a native AsClass call that a TStar declaration would drop.
@@ -124,6 +133,7 @@ type
     procedure ReleaseItemGraphics; // @addr $5E8534
     procedure RefreshAllShipDerivedState; // @addr $5E7D4C
     function IdToAsteroid(Id: Cardinal): TObject; // @addr $5E83FC Searches Asteroids.
+  public
     NextConstellationId: Cardinal; // @offset $04
     NextStarId: Cardinal; // @offset $08
     NextHoleId: Cardinal; // @offset $0C
@@ -154,9 +164,10 @@ type
     PlanetNews: TList; // @offset $9C Owns PPlanetNewsEntry records.
     CommunicatorResearchProgress: Single; // @offset $A0
     CommunicatorResearchPerDay: Single; // @offset $A4
-    function SelectRandomWeaponTypes(Level, Count: Byte; Heavy: Boolean; Seed: Cardinal): TItemTypeMask; // @addr $5FA37C @ida "void __userpurge $name(TGalaxy *Self@<eax>, unsigned __int8 Level@<dl>, unsigned __int8 Count@<cl>, TItemTypeMask *Result@<^0>, unsigned int Seed@<^4>, bool Heavy@<^8>);"
+    function SelectRandomWeaponTypes(Level: Byte; Count: Byte; Heavy: Boolean; Seed: Cardinal): TItemTypeMask; // @addr $5FA37C @ida "void __userpurge $name(TGalaxy *Self@<eax>, unsigned __int8 Level@<dl>, unsigned __int8 Count@<cl>, TItemTypeMask *Result@<^0>, unsigned int Seed@<^4>, bool Heavy@<^8>);"
     function ScaleGoodsPriceByGalaxyAge(Value: Integer): Integer; // @addr $5FA278
-    function ScaleByTechLevel(LowValue, HighValue: Integer): Integer; // @addr $5FA2CC
+    function ScaleByTechLevel(LowValue: Integer; HighValue: Integer): Integer; // @addr $5FA2CC
+  public
     TechLevel: Byte; // @offset $A8
     WarDeltaWin: Integer; // @offset $AC Signed campaign momentum; $5FBD2C updates on captures/liberations.
     Scripts: TList; // @offset $B0
@@ -174,6 +185,7 @@ type
     LastCheatTurn: Integer; // @offset $E0 Cooldown origin in CheatCode.TryUseCheat $5E2B90.
     TotalCheatPoints: Integer; // @offset $E4 Cumulative successful-cheat cost, $5E2B90.
     procedure AppendScoreIntegritySnapshot; // @addr $5ECCA4
+  public
     SaveCount: Integer; // @offset $E8 Incremented on each save.
     LoadCount: Integer; // @offset $EC
     PendingEquipmentPurchasePrice: Integer; // @offset $F0
@@ -221,7 +233,7 @@ type
     procedure GenerateSpaceBackground; // @addr $5E86C4
     procedure CancelEnemyJumpsToStar(Star: TStar); // @addr $5F9FBC
     function RefreshTechLevel: Byte; // @addr $5F9F0C
-    function CountVisibleConstellationsWithBoundaryPoints(FirstPoint, SecondPoint: TPointF): Integer; // @addr $5F7D80
+    function CountVisibleConstellationsWithBoundaryPoints(FirstPoint: TPointF; SecondPoint: TPointF): Integer; // @addr $5F7D80
     function FindConstellationIndexForStar(Star: TStar): Integer; // @addr $5F611C
     procedure BuildConstellationOutlineJunctions; // @addr $5F62A4
     function ShouldKeepConstellationOutlineVertex(Point: TPointF): Boolean; // @addr $5F6650
@@ -246,7 +258,7 @@ type
     ShipTypeCounts: array[TShipType] of Integer; // @offset $44 Sum of member-star counts, $5F9E38.
     OutlinePolygons: TPolygon2D; // @offset $6C Owned polygon chain.
     SerializedValue70: Word; // @offset $70 Saved at $5F7F54; meaning unresolved.
-
+    Gap72: array[0..1] of Byte; { @offset 114 }
     constructor Create; // @addr $5F7DEC
     destructor Destroy; override; // @addr $5F7EE8
     procedure ClearStarLinks; // @addr $5F84C8
@@ -265,7 +277,7 @@ type
     procedure AddAdjacentConstellation(Constellation: TConstellation); // @addr $5F8700
     function SharesOutlineSegment(Constellation: TConstellation): Boolean; // @addr $5F8720
     function GetOutlineArea: Single; // @addr $5F87D0
-    function FindNextClosestStarPair(var FirstStar, SecondStar: TStar; MinimumDistance: Integer): Integer; // @addr $5F87E4
+    function FindNextClosestStarPair(var FirstStar: TStar; var SecondStar: TStar; MinimumDistance: Integer): Integer; // @addr $5F87E4
     function HasStarGraphCycle: Boolean; // @addr $5F89AC
     function IsStarGraphConnected: Boolean; // @addr $5F8AFC
     function BuildStarGraph: Boolean; // @addr $5F8C04
@@ -273,8 +285,8 @@ type
     procedure RefreshOutlineBounds; // @addr $5F8DD0
     function ContainsPoint(Point: TPointF): Boolean; // @addr $5F8EA4
     function HasAdjacentConstellation(Constellation: TConstellation): Boolean; // @addr $5F8F08
-    function HasOutlineSegment(FirstPoint, SecondPoint: TPointF): Boolean; // @addr $5F8F44
-    function AreBothPointsOnOutline(FirstPoint, SecondPoint: TPointF): Boolean; // @addr $5F8FA0
+    function HasOutlineSegment(FirstPoint: TPointF; SecondPoint: TPointF): Boolean; // @addr $5F8F44
+    function AreBothPointsOnOutline(FirstPoint: TPointF; SecondPoint: TPointF): Boolean; // @addr $5F8FA0
     function CalculateLabelPosition: TPointF; // @addr $5F9028
     function HasOutlineVertex(Point: TPointF): Boolean; // @addr $5F91AC
     function IsPointNearOutline(Point: TPointF): Boolean; // @addr $5F91F4
@@ -331,6 +343,7 @@ type
     function GetBoundaryPointTowardStar(Star: TStar): TPointF; // @addr $5FCBF0
     function HasLiberationGroupOrder: Boolean; // @addr $5FCC8C
     procedure TryGenerateSystemNews; // @addr $5FCD28
+  public
     Id: Cardinal; // @offset $04
     GenerationSeed: Cardinal; // @offset $08
     RandomState: Cardinal; // @offset $0C
@@ -382,8 +395,6 @@ type
     constructor Create; // @addr $5ED3B8
     destructor Destroy; override; // @addr $5ED478
   end;
-function GameTurnToDateTime(Turn: Integer): Double; // @addr $5F5CCC
-function FormatGameTurnDate(Turn: Integer): WideString; // @addr $5F5CEC
 
 var
   Galaxy: TGalaxy; // @addr $61D090
@@ -394,17 +405,17 @@ var
   PlayerDialogueRequestCount: Byte; // @addr $61D0A4 Incremented by TShip.TryExtortShip; caps manual player dialogue requests.
   ReservedMessageCounter: Cardinal; // @addr $61D0A8
   TurnsSinceLastShipMessage: Cardinal; // @addr $61D0AC
-
-function EstimatePlayerTravelTurns: Single; // @addr $5F5F5C
-
+function GameTurnToDateTime(Turn: Integer): Double; // @addr $5F5CCC
+function FormatGameTurnDate(Turn: Integer): WideString; // @addr $5F5CEC
 function ShouldContinuePlayerTravel: Boolean; // @addr $5F5E70
+function EstimatePlayerTravelTurns: Single; // @addr $5F5F5C
 
 implementation
 
 // @unit-initialization $5FDB5C
 // @unit-finalization $5FDB2C
 
-uses Globals, aKling, EC_Mem, SE_Process, aShip, aPlanet, aPlayer, aItem, aAsteroid, Math, SysUtils, GR_Main, aConst, EC_BlockPar, SE_Star, aTranclucator, aRanger, aScript, aGroup, GlobalsV, fEquipmentShop, EC_Str, aRuins, SE_Ship2, EC_Expression, aRuinsRC, aNormalShip, aArtifact, aQuestParameterClass, aQuestParameterDeltaClass, aArtifactLocationClass, aArtifactPathClass, fPlanetQuest, fShip2, fGov, ab_Ship, EC_File, CrcUnit, aRuinsWB, aRuinsPB, aRuinsSB, aPath, aEFilm, aEObjInfo, SE_Weapon;
+uses EC_CacheLightPal, Globals, aKling, EC_Mem, SE_Process, aShip, aPlanet, aPlayer, aItem, aAsteroid, Math, SysUtils, GR_Main, EC_BlockPar, SE_Star, aTranclucator, aRanger, aScript, aGroup, GlobalsV, fEquipmentShop, EC_Str, aRuins, SE_Ship2, EC_Expression, aRuinsRC, aNormalShip, aArtifact, aQuestParameterClass, aQuestParameterDeltaClass, aArtifactLocationClass, aArtifactPathClass, fPlanetQuest, fShip2, fGov, ab_Ship, EC_File, CrcUnit, aRuinsWB, aRuinsPB, aRuinsSB, aPath, aEFilm, aEObjInfo, SE_Weapon;
 
 const GalaxySizeX = 145; GalaxySizeY = 100;
 var

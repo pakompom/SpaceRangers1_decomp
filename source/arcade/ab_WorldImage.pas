@@ -24,27 +24,28 @@ type
     FrontDepth: Single; // @offset $2C
     BackDepth: Single; // @offset $30
     Dirty: Boolean; // @offset $34
+    Gap35: array[0..2] of Byte; { @offset 53 }
     FrameMode: Integer; // @offset $38  afm* behavior when refreshed; stored as an Integer.
     LoopAnimation: Boolean; // @offset $3C
     Finished: Boolean; // @offset $3D
     StopAnimation: Boolean; // @offset $3E
+    Gap3F: array[0..0] of Byte; { @offset 63 }
   end;
-
-procedure ab_WorldImage_Clear; // @addr $512168
-function ab_WorldImage_Add: PabWorldImage; // @addr $51219C @note "Allocates and links a node owned by the world list."
-procedure ab_WorldImage_Delete(Entry: PabWorldImage); // @addr $512244
-function ab_WorldImage_Create(Position: TVector3D; const FrontPath, BackPath: WideString; StopAnimation: Boolean): PabWorldImage; // @addr $5122B8
-procedure ab_WorldImage_Set(Entry: PabWorldImage; Position: TVector3D; const FrontPath, BackPath: WideString); // @addr $512338
-procedure ab_WorldImage_SetPosition(Entry: PabWorldImage; Position: TVector3D); // @addr $5123A8
-procedure ab_WorldImage_SetDepth(Entry: PabWorldImage; FrontDepth, BackDepth: Single); // @addr $5123CC
-procedure ab_WorldImage_SetFrameMode(Entry: PabWorldImage; Value: Integer); // @addr $5123E4
-procedure ab_WorldImage_SetLooping(Entry: PabWorldImage; Value: Boolean); // @addr $5123E8
-procedure ab_WorldImage_Update; // @addr $5123F4
 
 var
   WorldImageHeap: Cardinal = 0; // @addr $618760
   FirstWorldImage: PabWorldImage = nil; // @addr $618764
   LastWorldImage: PabWorldImage = nil; // @addr $618768
+procedure ab_WorldImage_Clear; // @addr $512168
+function ab_WorldImage_Add: PabWorldImage; // @addr $51219C @note "Allocates and links a node owned by the world list."
+procedure ab_WorldImage_Delete(Entry: PabWorldImage); // @addr $512244
+function ab_WorldImage_Create(Position: TVector3D; const FrontPath: WideString; const BackPath: WideString; StopAnimation: Boolean): PabWorldImage; // @addr $5122B8
+procedure ab_WorldImage_Set(Entry: PabWorldImage; Position: TVector3D; const FrontPath: WideString; const BackPath: WideString); // @addr $512338
+procedure ab_WorldImage_SetPosition(Entry: PabWorldImage; Position: TVector3D); // @addr $5123A8
+procedure ab_WorldImage_SetDepth(Entry: PabWorldImage; FrontDepth: Single; BackDepth: Single); // @addr $5123CC
+procedure ab_WorldImage_SetFrameMode(Entry: PabWorldImage; Value: Integer); // @addr $5123E4
+procedure ab_WorldImage_SetLooping(Entry: PabWorldImage; Value: Boolean); // @addr $5123E8
+procedure ab_WorldImage_Update; // @addr $5123F4
 
 implementation
 

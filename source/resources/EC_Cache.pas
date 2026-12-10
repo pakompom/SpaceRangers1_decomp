@@ -74,7 +74,7 @@ type
     procedure TouchData(Data: TCacheDataEC); // @addr $4B91D8
     function OpenDataBuffer(const Path: WideString): TBufEC; // @addr $4B9218 @note "Caller owns the returned buffer."
     procedure TrimToBudget(BudgetBytes: Integer); // @addr $4B9240 @note "Retained entries can prevent reaching the budget."
-    procedure QueueNamedLoadIfMissing(PendingLoads: TList; const CacheKind, Key: WideString); // @addr $4B92AC @note "PendingLoads owns added controls; duplicate pending entries are possible."
+    procedure QueueNamedLoadIfMissing(PendingLoads: TList; const CacheKind: WideString; const Key: WideString); // @addr $4B92AC @note "PendingLoads owns added controls; duplicate pending entries are possible."
   end;
 
 implementation

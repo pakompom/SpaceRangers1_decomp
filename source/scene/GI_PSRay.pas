@@ -11,8 +11,10 @@ type
     Position: TPointF; // @offset $08
     Color: Word; // @offset $10
     Alpha: Byte; // @offset $12
+    Gap13: array[0..0] of Byte; { @offset 19 }
     Velocity: TPointF; // @offset $14
     State: Byte; // @offset $1C
+    Gap1D: array[0..2] of Byte; { @offset 29 }
   end;
   TPSRayGI = class(TPSWeaponGI) // @size $150
   public

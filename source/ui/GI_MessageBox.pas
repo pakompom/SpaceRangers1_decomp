@@ -35,8 +35,7 @@ implementation
 // @unit-initialization $4C6694
 // @unit-finalization $4C6664
 
-uses GlobalsV, Classes, EC_Struct, EC_Str, GI_GraphButton, GI_Image, GI_Label, GI_Main, GI_Window,
-  Globals, GR_Main, Types, Windows;
+uses GlobalsV, Classes, EC_Struct, EC_Str, GI_GraphButton, GI_Image, GI_Label, GI_Main, GI_Window, Globals, GR_Main, Types, Windows;
 
 { @routine $4C5DC4 TMessageBoxGI_OnOpen }
 procedure TMessageBoxGI.OnOpen;

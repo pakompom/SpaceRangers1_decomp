@@ -2,11 +2,13 @@ unit fGoodsShop;
 // Unit bracket (inferred): CODE 0x005C9D24..0x005CD8DF; inclusive evidence, not full bounds.
 // Goods market: quantity-panel trading, prices and saved market messages.
 interface
-uses aItem, aShip, fPanelMain, fPanelPlanet, fPanelRuins, GI_MessageLoop;
+uses aConst, aItem, aShip, fPanelMain, fPanelPlanet, fPanelRuins, GI_MessageLoop;
+
 type
   TfGoodsShop = class(TMessageLoopGI) // @size $D0
   public
     constructor Create; // @addr $5C9DAC
+  public
     MainPanel: TfPanelMain; // @offset $B0
     PlanetPanel: TfPanelPlanet; // @offset $B4
     RuinsPanel: TfPanelRuins; // @offset $B8
@@ -40,15 +42,13 @@ type
     procedure SelectMusic; override; // @addr $5CD7AC
 
   end;
+
 implementation
 
 // @unit-initialization $5CD8D8
 // @unit-finalization $5CD8A8
 
-uses Classes, Math, SysUtils, Windows, aConst, aPlanet, aPlayer, aGalaxy,
-  aMyFunction, EC_Str, GI_Panel, GI_Image, GI_Label, GI_GraphButton, GI_CountBar,
-  GI_MessageBox, GR_Main, GR_GraphBuf, GR_Sound, GR_Music, Globals, GlobalsV,
-  fEquipmentShop, fShip2;
+uses GI_Main, Classes, Math, SysUtils, Windows, aPlanet, aPlayer, aGalaxy, aMyFunction, EC_Str, GI_Panel, GI_Image, GI_Label, GI_GraphButton, GI_CountBar, GI_MessageBox, GR_Main, GR_GraphBuf, GR_Sound, GR_Music, Globals, GlobalsV, fEquipmentShop, fShip2;
 
 { @routine $5C9DAC TfGoodsShop_Create }
 constructor TfGoodsShop.Create;

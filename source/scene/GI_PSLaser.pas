@@ -11,14 +11,17 @@ type
     Position: TPointF; // @offset $8
     Color: Word; // @offset $10
     Alpha: Byte; // @offset $12
+    Gap13: array[0..0] of Byte; { @offset 19 }
     Velocity: TPointF; // @offset $14
     State: Byte; // @offset $1C
+    Gap1D: array[0..2] of Byte; { @offset 29 }
     MaximumAlpha: Integer; // @offset $20
   end;
   TPSLaserGI = class(TPSWeaponGI) // @size $158
   public
     procedure Draw(ClipRect: TRect); override; // @addr $49AAAC
     procedure Advance(Timer: TCallbackTimerIdGI; UserData: Cardinal); override; // @addr $49A848
+  public
     HalfWidth: Integer; // @offset $110 Used by native projection geometry.
     Period: Integer; // @offset $114
     PeriodMask: Integer; // @offset $118

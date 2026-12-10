@@ -29,8 +29,6 @@ type
     procedure AdvanceEffects; // @addr $5619B4
   end;
 
-var
-
 implementation
 
 // @unit-initialization $561A68

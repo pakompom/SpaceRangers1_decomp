@@ -6,7 +6,8 @@ publisher and grants no rights to the original game or its assets.
 
 The MIT license covers original project-authored tooling, tests, documentation
 and the root files listed in `LICENSE`. It excludes `source/`, `reference/`,
-`toolchain/delphi/*.tsv`, and recovered or third-party material elsewhere.
+`setup/delphi/*.tsv`, and recovered or third-party material elsewhere.
+The shared `pasmatch/` submodule has its own licensing terms.
 Existing third-party notices and terms continue to apply.
 
 Delphi, its libraries and downloaded tools remain subject to their owners' terms.

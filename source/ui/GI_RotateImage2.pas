@@ -20,7 +20,7 @@ type
     destructor Destroy; override; // @addr $47DE90
     procedure Clear; override; // @addr $47DEF0 @note "Preserves cache keys and the allocated image buffer."
     procedure QueueImagePath(PendingLoads: TList; Path: WideString); // @addr $47E650
-    procedure SetImage(Path: WideString; ImageSize, Pivot: TPoint); // @addr $47DF54 @note "Appends ?RGBA to Path; replaces size and origin with a centered square enclosing all rotations."
+    procedure SetImage(Path: WideString; ImageSize: TPoint; Pivot: TPoint); // @addr $47DF54 @note "Appends ?RGBA to Path; replaces size and origin with a centered square enclosing all rotations."
     procedure LoadFromConfigPath(const Path: WideString); override; // @addr $47E278
     procedure LoadFromBlock(Block: TBlockParEC); override; // @addr $47E2A4
     procedure LoadImageProperties(Block: TBlockParEC); // @addr $47E2DC
@@ -34,7 +34,7 @@ implementation
 // @unit-initialization $47E728
 // @unit-finalization $47E6F8
 
-uses EC_OKGF, Classes, SysUtils, Math, EC_Cache, EC_Mem, GR_Main, GI_Main;
+uses EC_OKGF, SysUtils, Math, EC_Cache, EC_Mem, GR_Main, GI_Main;
 { @routine $47DDD8 TRotateImage2GI_Create }
 constructor TRotateImage2GI.Create(Owner: TObjectGI);
 begin

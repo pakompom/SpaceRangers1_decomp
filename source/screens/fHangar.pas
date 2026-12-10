@@ -2,6 +2,7 @@ unit fHangar;
 // Unit bracket (inferred): CODE 0x005578CC..0x00559C47; inclusive evidence, not full bounds.
 interface
 uses fPanelMain, fPanelPlanet, GI_MessageLoop;
+
 type
   TfHangar = class(TMessageLoopGI) // @size $C0
   public
@@ -26,6 +27,7 @@ type
     procedure ServiceMouseEnter(Sender: TObjectGI); // @addr $5590D8
     procedure ServiceMouseLeave(Sender: TObjectGI); // @addr $55941C
     function RefreshTakeOffStatus: Boolean; // @addr $55945C
+  public
     MainPanel: TfPanelMain; // @offset $B0
     PlanetPanel: TfPanelPlanet; // @offset $B4
     LeavingHangar: Boolean; // @offset $B8 Suppresses music once takeoff is requested.
@@ -41,9 +43,7 @@ implementation
 // @unit-initialization $559C40
 // @unit-finalization $559C10
 
-uses Windows, SysUtils, GR_Main, Globals, GlobalsV, GI_GraphButton, GI_GAI,
-  GI_Image, GI_Label, GI_MessageBox, aConst, aMyFunction, aPlayer, aItem,
-  aRanger, aSaveLoad, aCalc, fEquipmentShop, fSaveManager, aGalaxy, aScript, EC_Buf, EC_Str, fStarMap;
+uses GI_Main, Windows, SysUtils, GR_Main, Globals, GlobalsV, GI_GraphButton, GI_GAI, GI_Image, GI_Label, GI_MessageBox, aConst, aMyFunction, aPlayer, aItem, aRanger, aSaveLoad, aCalc, fEquipmentShop, fSaveManager, aGalaxy, aScript, EC_Buf, EC_Str, fStarMap;
 
 { @routine $557964 TfHangar_Create }
 constructor TfHangar.Create;

@@ -12,7 +12,7 @@ type
     procedure SetSize(Size: TPoint); override; // @addr $4785D0
     procedure SetConfigPath(const Path: WideString); override; // @addr $4785AC
     procedure SetActive(Enabled: Boolean); override; // @addr $4785FC
-
+  public
     Minimum: Integer; // @offset $118
     Maximum: Integer; // @offset $11C
     Position: Integer; // @offset $120
@@ -59,9 +59,9 @@ type
     procedure SetThumbCenterSize(Size: TPoint); // @addr $477F3C
     procedure SetAfterThumbBarSize(Size: TPoint); // @addr $477F78
     function GetHitRegion(Point: TPoint): Integer; // @addr $477FB4 @note "Returns 0 outside, 1/2 arrows, 3/4 page regions, or 5 thumb; only tests the scrolling axis."
-    procedure SetRange(MinValue, MaxValue: Integer); // @addr $4780C8
+    procedure SetRange(MinValue: Integer; MaxValue: Integer); // @addr $4780C8
     procedure SetPositionInternal(NewPosition: Integer); // @addr $478208 @note "Does not invoke PositionChangedCallback."
-    procedure SetPosition(NewPosition: Integer); reintroduce; // @addr $478354 @note "Notifies only while Active and only when the clamped position changes."
+    procedure SetPosition(NewPosition: Integer); // @addr $478354 @note "Notifies only while Active and only when the clamped position changes."
     procedure SetSmallChange(Value: Integer); // @addr $4784B8
     procedure SetLargeChange(Value: Integer); // @addr $4784E4 @note "A value equal to SmallChange is ignored even if LargeChange differs."
     procedure SetPageSize(Value: Integer); // @addr $478510 @note "Caps at Maximum-Minimum+1; no lower bound check."
@@ -69,7 +69,7 @@ type
     procedure SetKindCalcMode(Value: Integer); // @addr $478580
     procedure UpdateLayout; // @addr $47861C
     procedure UpdateSizeForOrientation; // @addr $479540 @note "Uses the up-arrow image for scrollbar thickness."
-    procedure StartAutoRepeat(DelayMs, RepeatMs: Integer); // @addr $479BCC
+    procedure StartAutoRepeat(DelayMs: Integer; RepeatMs: Integer); // @addr $479BCC
     procedure StopAutoRepeat; // @addr $479BFC
     procedure AutoRepeat(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $479C20
     procedure LoadScrollBarProperties(Block: TBlockParEC); // @addr $479CCC

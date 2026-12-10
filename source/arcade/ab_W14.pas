@@ -24,7 +24,7 @@ implementation
 // @unit-initialization $4F5024
 // @unit-finalization $4F4FF4
 
-uses GlobalsV, ab_Ship;
+uses aMyFunction, GlobalsV, ab_Ship;
 
 { @routine $4F4C3C TabW14_Create }
 constructor TabW14.Create;

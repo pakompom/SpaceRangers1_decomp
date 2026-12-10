@@ -30,14 +30,13 @@ type
     function SelectSound(GroupIndex: Integer): WideString; // @addr $4CBEB0
   end;
 
+var
+  FirstRandomSound: TSoundRndSE = nil; // @addr $618410
+  LastRandomSound: TSoundRndSE = nil; // @addr $618414
 function CreateRandomSound: TSoundRndSE; // @addr $4CB978
 procedure FreeRandomSound(Sound: TSoundRndSE); // @addr $4CB9B8 @note "Unlinks and frees a nonnil registered sound."
 procedure FreeAllRandomSounds; // @addr $4CB9FC
 function FindRandomSound(Name: WideString; var GroupIndex: Integer): TSoundRndSE; // @addr $4CBA14 @note "Creates and loads an uncached name, then selects a weighted group; -1 for zero total weight."
-
-var
-  FirstRandomSound: TSoundRndSE = nil; // @addr $618410
-  LastRandomSound: TSoundRndSE = nil; // @addr $618414
 
 implementation
 

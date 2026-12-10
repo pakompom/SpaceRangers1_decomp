@@ -4,6 +4,7 @@ unit ab_Tex;
 // startup window $4DFC14..$4E03D8 establish the PACKAGEINFO unit ab_Tex.
 interface
 uses EC_Struct, GR_DirectX3D8;
+
 type
   TabTex = class(TObjectEx) // @size $20
   public
@@ -19,22 +20,24 @@ type
     procedure Clear; // @addr $4DFCE8
     procedure Lock; // @addr $4DFCFC
     procedure Unlock; // @addr $4DFD50
-    procedure AllocateRgba(Width, Height: Integer); // @addr $4DFD5C
+    procedure AllocateRgba(Width: Integer; Height: Integer); // @addr $4DFD5C
     procedure Load(Image: WideString); // @addr $4DFDB8
   end;
+
+var
+  FirstArcadeTexture: TabTex = nil; // @addr $6185D8
+  LastArcadeTexture: TabTex = nil; // @addr $6185DC
 function ab_Tex_Add: TabTex; // @addr $4E0294
 procedure ab_Tex_Delete(Texture: TabTex); // @addr $4E02D4
 function AcquireArcadeTexture(Image: WideString): TabTex; // @addr $4E0318
 procedure ReleaseArcadeTexture(Texture: TabTex); // @addr $4E0390
-var
-  FirstArcadeTexture: TabTex = nil; // @addr $6185D8
-  LastArcadeTexture: TabTex = nil; // @addr $6185DC
+
 implementation
 
 // @unit-initialization $4E03D0
 // @unit-finalization $4E03A0
 
-uses GR_Main, EC_Cache, EC_CacheGI, GR_gi, Windows;
+uses EC_CacheLightPal, GR_Main, EC_Cache, EC_CacheGI, GR_gi, Windows;
 
 { @routine $4DFC84 TabTex_Create }
 constructor TabTex.Create;

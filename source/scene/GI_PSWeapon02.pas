@@ -13,9 +13,11 @@ type
     Color: Word; // @offset $14
     SavedPixel: Word; // @offset $16
     Alpha: Byte; // @offset $18
+    Gap19: array[0..2] of Byte; { @offset 25 }
     Velocity: TPointF; // @offset $1C
     DelayTicks: Byte; // @offset $24
     InitialDelayTicks: Byte; // @offset $25
+    Gap26: array[0..1] of Byte; { @offset 38 }
     UpperNeighborOffset: Integer; // @offset $28
     LowerNeighborOffset: Integer; // @offset $2C
     ForwardNeighborOffset: Integer; // @offset $30
@@ -27,7 +29,7 @@ type
     ParticleCapacity: Integer; // @offset $118
     OriginalLength: Single; // @offset $11C
     SourceAlphaLimit: Word; // @offset $120
-
+    Gap122: array[0..1] of Byte; { @offset 290 }
     constructor Create(Owner: TObjectGI); // @addr $4CA29C
     destructor Destroy; override; // @addr $4CA2E8
     procedure Invalidate; override; // @addr $4CA31C
@@ -56,7 +58,7 @@ implementation
 // @unit-initialization $4CAC60
 // @unit-finalization $4CAC30
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $4CA29C TPSWeapon02GI_Create }
 constructor TPSWeapon02GI.Create(Owner: TObjectGI);

@@ -1,6 +1,6 @@
 """Prepare Delphi 7 with SR1 link metadata and one constrained IR initialization.
 
-Run from the repository root: .local/python/bin/python3 toolchain/delphi/prepare.py
+Run from the repository root: .local/python/bin/python3 setup/delphi/prepare.py
 """
 
 from pathlib import Path

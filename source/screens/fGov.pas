@@ -3,6 +3,7 @@ unit fGov;
 // Planetary government, quests, bribes, charts and item storage.
 interface
 uses GI_MessageLoop, Types, fPanelMain, fPanelPlanet, EC_Str, aRanger;
+
 type
   TfGov = class(TMessageLoopGI) // @size $100
   public
@@ -11,6 +12,7 @@ type
     procedure RunScriptGoodsAnswer(Answer: Integer); // @addr $576BC4
     procedure RunScriptPlanetAnswer(Answer: Integer); // @addr $576B9C
     procedure RunScriptTakeoff(Answer: Integer); // @addr $576B70
+  public
     MainPanel: TfPanelMain; // @offset $B0
     PlanetPanel: TfPanelPlanet; // @offset $B4
     DialogText: WideString; // @offset $B8
@@ -18,6 +20,7 @@ type
     TextPresentationTimer: TCallbackTimerIdGI; // @offset $C0
     ChoiceHeight: Integer; // @offset $C4
     NextPortraitCycleAlternate: Boolean; // @offset $C8
+    GapC9: array[0..2] of Byte; { @offset 201 }
     QuestOffer: TQuest; // @offset $CC
     QuestNegotiationLevel: Integer; // @offset $EC
     QuestRewardStep: Integer; // @offset $F0
@@ -73,14 +76,13 @@ type
     procedure BuyMap(Action: Integer); // @addr $578188
     procedure OnOpen; override; // @addr $574E3C
   end;
+
 implementation
 
 // @unit-initialization $5786B4
 // @unit-finalization $578684
 
-uses aScript, GR_Main, aConst, Classes, SysUtils, Windows, aPlanet, aPlayer, aGalaxy,
-  Globals, GlobalsV, EC_Expression, GI_GAI, GI_Label, GI_PanelScrollBar, GI_GraphButton,
-  fTalk, fEquipmentShop, fShip2, fPlanetQuest, aItem, aMyFunction, Math, aShip, aTranclucator, aSaveLoad, fHangar, fSaveManager;
+uses GI_Main, aScript, GR_Main, aConst, Classes, SysUtils, Windows, aPlanet, aPlayer, aGalaxy, Globals, GlobalsV, EC_Expression, GI_GAI, GI_Label, GI_PanelScrollBar, GI_GraphButton, fTalk, fEquipmentShop, fShip2, fPlanetQuest, aItem, aMyFunction, Math, aShip, aTranclucator, aSaveLoad, fHangar, fSaveManager;
 { @routine $574CB8 TfGov_Create }
 constructor TfGov.Create;
 begin

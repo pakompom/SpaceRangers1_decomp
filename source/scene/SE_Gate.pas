@@ -6,7 +6,7 @@ interface
 uses SE_Space, Types, Classes, EC_BlockPar, GI_MessageLoop, GI_RotateImage2, GI_Label, EC_Str;
 
 type
-  TGateSE = class(TObjectSE) // @size $88 @methodorder source
+  TGateSE = class(TObjectSE) // @size $88
   public
     Angle: Byte; // @offset $48
     State: Integer; // @offset $4C

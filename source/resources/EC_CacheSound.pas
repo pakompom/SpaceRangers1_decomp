@@ -6,6 +6,8 @@ interface
 uses Classes, EC_Buf, EC_Cache;
 
 type
+  TCSoundControlEC = class;
+  TCSoundEC = class;
   TWaveFormatEx = packed record // @size $12
     FormatTag: Word; // @offset $00
     Channels: Word; // @offset $02
@@ -15,20 +17,18 @@ type
     BitsPerSample: Word; // @offset $0E
     ExtraSize: Word; // @offset $10
   end;
-  PWaveFormatEx = ^TWaveFormatEx;
 
   TWaveFileHeader = packed record // @size $2C
     // Uninterpreted RIFF/fmt identifiers and lengths precede these fields.
+    Gap0: array[0..21] of Byte; { @offset 0 }
     Channels: Word; // @offset $16
     SamplesPerSecond: Cardinal; // @offset $18
+    Gap1C: array[0..3] of Byte; { @offset 28 }
     BlockAlign: Word; // @offset $20
     BitsPerSample: Word; // @offset $22
     DataId: Cardinal; // @offset $24
     DataSize: Cardinal; // @offset $28
   end;
-
-  TCSoundControlEC = class;
-  TCSoundEC = class;
 
   TCSoundControlEC = class(TCacheControlEC) // @size $18
   public
@@ -49,6 +49,11 @@ type
   end;
 
 function AcquireCachedSound(Control: TCacheControlEC): TCSoundEC; // @addr $4B863C
+
+{$IFDEF DECOMP_METADATA}
+type
+  PWaveFormatEx = ^TWaveFormatEx;
+{$ENDIF}
 
 implementation
 

@@ -3,29 +3,29 @@ unit fCommand;
 // Native startup entry 253 ($5529E8..$555BF4) owns the debug dispatcher.
 interface
 uses DebugMsg;
+
+const
+  RuntimeDebugCommandNames = 'help hitpoints money ships holes PlayerNextDayInAutoPilot GiveRank PortionInDiapasonInvert Give Cool Weapon Artefact Script GBpShip Map NextDay Reward Point Relation CoolFly TestRnd BrokenItems RelationAllPlanetToMax';
+procedure HandleRuntimeDebugCommand; // @addr $5529E8
 procedure DebugGiveEquipment(Command: TDebugCommand); // @addr $5541EC
 procedure DebugImproveTravelEquipment(Command: TDebugCommand); // @addr $554570
 procedure DebugGiveWeapons(Command: TDebugCommand); // @addr $55477C
 procedure DebugGiveArtefacts(Command: TDebugCommand); // @addr $554908
+procedure DebugDumpScriptState(Command: TDebugCommand); // @addr $554D38
+procedure DebugRunTurns(Command: TDebugCommand); // @addr $555480
 procedure DebugGiveRandomAward(Command: TDebugCommand); // @addr $5555FC
 procedure DebugGiveExperience(Command: TDebugCommand); // @addr $555680
-procedure DebugDamageEquipment(Command: TDebugCommand); // @addr $555B50
-procedure DebugSetAllPlanetRelations(Command: TDebugCommand); // @addr $5558D0
 procedure DebugPlanetRelation(Command: TDebugCommand); // @addr $5556E8
+procedure DebugSetAllPlanetRelations(Command: TDebugCommand); // @addr $5558D0
 procedure DebugDumpStarSeeds(Command: TDebugCommand); // @addr $5559DC
-procedure DebugRunTurns(Command: TDebugCommand); // @addr $555480
-procedure DebugDumpScriptState(Command: TDebugCommand); // @addr $554D38
-procedure HandleRuntimeDebugCommand; // @addr $5529E8
-const
-  RuntimeDebugCommandNames = 'help hitpoints money ships holes PlayerNextDayInAutoPilot GiveRank PortionInDiapasonInvert Give Cool Weapon Artefact Script GBpShip Map NextDay Reward Point Relation CoolFly TestRnd BrokenItems RelationAllPlanetToMax';
+procedure DebugDamageEquipment(Command: TDebugCommand); // @addr $555B50
+
 implementation
 
 // @unit-initialization $555BEC
 // @unit-finalization $555BBC
 
-uses Classes, GI_MessageLoop, Windows, SysUtils, Math, MMSystem, EC_Cache, EC_CacheGAI, EC_Str, EC_BlockPar,
-  GR_Main, Globals, GlobalsV, GI_Main, GI_Image, GI_GAI, GI_XviD,
-  ab_Object, aGalaxy, aPlanet, aShip, aPlayer, SE_Gate, aMyFunction, aItem, aConst, ThreadCalc, aScript, EC_Expression, aRanger, aAsteroid;
+uses fEquipmentShop, Classes, GI_MessageLoop, Windows, SysUtils, Math, MMSystem, EC_Cache, EC_CacheGAI, EC_Str, EC_BlockPar, GR_Main, Globals, GlobalsV, GI_Main, GI_Image, GI_GAI, GI_XviD, ab_Object, aGalaxy, aPlanet, aShip, aPlayer, SE_Gate, aMyFunction, aItem, aConst, ThreadCalc, aScript, EC_Expression, aRanger, aAsteroid;
 
 { @routine $5529E8 HandleRuntimeDebugCommand }
 procedure HandleRuntimeDebugCommand;

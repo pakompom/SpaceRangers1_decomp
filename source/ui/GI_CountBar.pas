@@ -23,9 +23,9 @@ type
 
     constructor Create(Owner: TObjectGI); // @addr $488838
     destructor Destroy; override; // @addr $48896C
-    procedure SetRange(MinValue, MaxValue: Integer); // @addr $488A20
+    procedure SetRange(MinValue: Integer; MaxValue: Integer); // @addr $488A20
     procedure SetPositionInternal(Value: Integer); // @addr $488A8C @note "Clamps without invoking PositionChangedCallback."
-    procedure SetPosition(Value: Integer); reintroduce; // @addr $488ADC @note "Notifies only while Active and when the requested value differs from the previous position."
+    procedure SetPosition(Value: Integer); // @addr $488ADC @note "Notifies only while Active and when the requested value differs from the previous position."
     procedure UpdateLayout; // @addr $488B44
     procedure AutoRepeat(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $488D50
     procedure DecreasePressed(Sender: TObjectGI); // @addr $488DBC
@@ -45,7 +45,7 @@ implementation
 // @unit-initialization $4895A4
 // @unit-finalization $489574
 
-uses Classes, EC_Struct, GI_Main;
+uses GR_Main, Classes, EC_Struct, GI_Main;
 
 { @routine $488838 TCountBarGI_Create }
 constructor TCountBarGI.Create(Owner: TObjectGI);

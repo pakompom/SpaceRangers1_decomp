@@ -15,9 +15,11 @@ type
     PreviousByteOffset1: Integer; // @offset $18
     Alpha: Byte; // @offset $1C
     MaximumAlpha: Byte; // @offset $1D
+    Gap1E: array[0..1] of Byte; { @offset 30 }
     Velocity: TPointF; // @offset $20
     Countdown: Byte; // @offset $28
     State: Byte; // @offset $29
+    Gap2A: array[0..1] of Byte; { @offset 42 }
   end;
   TPSPhaserGI = class(TPSWeaponGI) // @size $148
   public
@@ -65,7 +67,7 @@ implementation
 // @unit-initialization $4A4BF4
 // @unit-finalization $4A4BC4
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $4A3BF4 TPSPhaserGI_Create }
 constructor TPSPhaserGI.Create(Owner: TObjectGI);

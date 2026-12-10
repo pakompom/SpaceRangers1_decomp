@@ -3,6 +3,7 @@ unit fEquipmentShop;
 // Native stock-slot boundary used by the galaxy save stream and destruction.
 interface
 uses GI_GAI, GI_Image, fPanelMain, fPanelPlanet, fPanelRuins, GI_MessageLoop, Classes, EC_Buf, EC_Struct, aItem, Types;
+
 type
   TShopSlot = class;
   TShopSlot = class(TObjectEx) // @size $1C
@@ -20,6 +21,7 @@ type
   TfEquipmentShop = class(TMessageLoopGI) // @size $D8
   public
     constructor Create; // @addr $5CDFE8
+  public
     MainPanel: TfPanelMain; // @offset $B0
     PlanetPanel: TfPanelPlanet; // @offset $B4
     RuinsPanel: TfPanelRuins; // @offset $B8
@@ -56,20 +58,22 @@ type
     procedure ItemMouseUp(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $5CF2C4
 
   end;
+
 var
   ShopVisibleColumnCount: Integer = 6; // @addr $6188F0
   ShopGridRowCount: Integer = 4; // @addr $6188F4
   TemporaryShopSlots: TList = nil; // @addr $6188F8
   ShopSortMode: Byte = 0; // @addr $6188FC 0 sorts by type then cost, 1 by cost; other values preserve stock order.
-function FindShopSlotByItem(Item: TItem): TShopSlot; // @addr $5CDE44
-procedure ClearTemporaryShopSlots; // @addr $5CDDB8
-procedure RestoreTemporaryShopStock; // @addr $5CDCEC
 procedure BuildTemporaryShopSlotGrid; // @addr $5CD9C4
+procedure RestoreTemporaryShopStock; // @addr $5CDCEC
+procedure ClearTemporaryShopSlots; // @addr $5CDDB8
 function FindShopSlotByGridPoint(Point: TPoint): TShopSlot; // @addr $5CDDFC
+function FindShopSlotByItem(Item: TItem): TShopSlot; // @addr $5CDE44
+
 implementation
 // @unit-initialization $5D045C
 // @unit-finalization $5D042C
-uses aGalaxy, GR_Sound, GI_MessageBox, SE_Ship2, EC_Str, Math, Windows, SysUtils, GI_Panel, GI_PanelScrollBar, GI_GraphButton, GI_Label, GR_Main, GR_Music, Globals, fShip2, aConst, aMyFunction, aPlayer, aRuins, aPlanet, GlobalsV;
+uses GI_Main, aGalaxy, GR_Sound, GI_MessageBox, SE_Ship2, EC_Str, Math, Windows, SysUtils, GI_Panel, GI_PanelScrollBar, GI_GraphButton, GI_Label, GR_Main, GR_Music, Globals, fShip2, aConst, aMyFunction, aPlayer, aRuins, aPlanet, GlobalsV;
 
 { @routine $5CD9C4 BuildTemporaryShopSlotGrid }
 procedure BuildTemporaryShopSlotGrid;

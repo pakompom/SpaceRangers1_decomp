@@ -19,6 +19,7 @@ type
     AtTarget: Boolean; // @offset $24
     AutoAnimation: Boolean; // @offset $25
     LoopAnimation: Boolean; // @offset $26
+    Gap27: array[0..0] of Byte; { @offset 39 }
     SkipTime: Integer; // @offset $28
   end;
 
@@ -37,7 +38,7 @@ type
     AnimationInterval: Integer; // @offset $34
     AnimationCountdown: Integer; // @offset $38
     BeforeEnd: Boolean; // @offset $3C
-
+    Gap3D: array[0..2] of Byte; { @offset 61 }
     constructor Create(AEffectIndex: Integer; AOwner: TObjectGI); // @addr $56347C
     destructor Destroy; override; // @addr $5635FC
     procedure Clear; // @addr $56361C
@@ -72,6 +73,7 @@ type
     TargetAnimationInterval: Integer; // @offset $80
     HitEffect: TWeaponEffect; // @offset $84
     HitVariant: Integer; // @offset $88
+    Gap8C: array[0..7] of Byte; { @offset 140 }
     Projectile: TPSWeaponGI; // @offset $94
     DestructionAnimation: TgaiGI; // @offset $98
     DamageLabel: TLabelGI; // @offset $9C
@@ -79,13 +81,14 @@ type
     DestructionAlpha: Single; // @offset $A4
     DestructionAlphaStep: Single; // @offset $A8
     DamageLabelPoint: TPointF; // @offset $AC
+    GapB4: array[0..0] of Byte; { @offset 180 }
     ProjectileFinished: Boolean; // @offset $B5
     StepIndex: Integer; // @offset $B8
     destructor Destroy; override; // @addr $561BA8
     procedure AttachToSpace(ASpace: TSpaceSE); override; // @addr $561BD0
     procedure DetachFromSpace; override; // @addr $562C90
-    procedure SetHit(Color, Damage: Integer; Destroyed, PlaySound: Boolean); // @addr $562D38
-    procedure SetEndpoints(Source, Target: TObjectSE); // @addr $562D54
+    procedure SetHit(Color: Integer; Damage: Integer; Destroyed: Boolean; PlaySound: Boolean); // @addr $562D38
+    procedure SetEndpoints(Source: TObjectSE; Target: TObjectSE); // @addr $562D54
     function GetTargetPoint: TPointF; // @addr $562D5C
     function GetSourcePoint: TPointF; // @addr $562DD4
     procedure Advance; override; // @addr $562DF8

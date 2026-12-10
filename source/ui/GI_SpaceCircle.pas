@@ -6,6 +6,8 @@ interface
 uses GI_MessageLoop, EC_Struct, EC_BlockPar, Types;
 
 type
+  PSpaceCircleSegmentGI = ^TSpaceCircleSegmentGI;
+  PSpaceCircleSavedLineGI = ^TSpaceCircleSavedLineGI;
   TSpaceCircleSegmentGI = record // @size $24
     First: TPointF; // @offset $00
     Last: TPointF; // @offset $08
@@ -13,12 +15,10 @@ type
     PixelFirst: TPoint; // @offset $14
     PixelLast: TPoint; // @offset $1C
   end;
-  PSpaceCircleSegmentGI = ^TSpaceCircleSegmentGI;
   TSpaceCircleSavedLineGI = record // @size $10
     First: TPoint; // @offset $00
     Last: TPoint; // @offset $08
   end;
-  PSpaceCircleSavedLineGI = ^TSpaceCircleSavedLineGI;
 
   TSpaceCircleGI = class(TObjectGI) // @size $134
   public
@@ -63,7 +63,7 @@ implementation
 // @unit-initialization $494DF4
 // @unit-finalization $494DC4
 
-uses EC_OKGF, EC_Mem, GR_Main, GR_GraphBuf, Classes;
+uses GlobalsV, EC_OKGF, EC_Mem, GR_Main, GR_GraphBuf, Classes;
 
 { @routine $4942B8 TSpaceCircleGI_Create }
 constructor TSpaceCircleGI.Create(Owner: TObjectGI);

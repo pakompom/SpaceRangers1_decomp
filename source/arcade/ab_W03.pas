@@ -11,6 +11,7 @@ type
     Damage: Integer; // @offset $90
     Image: PabWorldImage; // @offset $94
     Exploding: Boolean; // @offset $98
+    Gap99: array[0..2] of Byte; { @offset 153 }
     constructor Create; // @addr $4F0A28
     destructor Destroy; override; // @addr $4F0AE4
     procedure Launch(Owner: TabObject; Amount: Integer; Offset: Single); // @addr $4F0B28

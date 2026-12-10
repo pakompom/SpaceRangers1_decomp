@@ -3,6 +3,7 @@ unit fGameMenu;
 // Hovered button help appears in a shared label.
 interface
 uses GI_MessageLoop, Types;
+
 type
   TfGameMenu = class(TMessageLoopGI) // @size $B0
   public
@@ -18,11 +19,11 @@ type
     procedure MainPanelKeyDown(Sender: TObjectGI; Key: Cardinal); // @addr $54E2B8
     procedure SelectMusic; override; // @addr $54E344
   end;
+
 implementation
 // @unit-initialization $54E50C
 // @unit-finalization $54E4DC
-uses Windows, GR_Main, GR_Music, GI_Main, GI_GraphBuf, GI_GraphButton, GI_Label,
-  GI_MessageBox, Globals, GlobalsV, aConst, aPlayer, aShip, aPlanet, aGalaxy, fSaveManager;
+uses Windows, GR_Main, GR_Music, GI_Main, GI_GraphBuf, GI_GraphButton, GI_Label, GI_MessageBox, Globals, GlobalsV, aConst, aPlayer, aShip, aPlanet, aGalaxy, fSaveManager;
 
 { @routine $54DD8C TfGameMenu_InitializeLayout }
 procedure TfGameMenu.InitializeLayout;

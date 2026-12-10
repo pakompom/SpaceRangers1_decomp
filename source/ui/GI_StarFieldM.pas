@@ -6,14 +6,15 @@ interface
 uses EC_Struct, GI_MessageLoop, GI_Panel, Types;
 
 type
+  PMovingStarPixel = ^TMovingStarPixel;
+  PMovingStarColorTable = ^TMovingStarColorTable;
   TMovingStarPalette = array[0..31] of Word;
   TMovingStarColorTable = array[0..15] of TMovingStarPalette;
-  PMovingStarColorTable = ^TMovingStarColorTable;
-
   TMovingStarPixel = record // @size $44
     ByteOffset: Integer; // @offset $00
     PreviousByteOffset: Integer; // @offset $04
     SavedPixel: Word; // @offset $08
+    GapA: array[0..1] of Byte; { @offset 10 }
     Position: TPointF; // @offset $0C
     Velocity: TPointF; // @offset $14
     Acceleration: TPointF; // @offset $1C
@@ -21,10 +22,10 @@ type
     PixelPosition: TPoint; // @offset $2C
     PaletteIndex: Integer; // @offset $34
     Color: Word; // @offset $38
+    Gap3A: array[0..1] of Byte; { @offset 58 }
     ColorPosition: Single; // @offset $3C
     ColorStep: Single; // @offset $40
   end;
-  PMovingStarPixel = ^TMovingStarPixel;
 
   TStarFieldMGI = class(TPanelGI) // @size $150
   public
@@ -67,7 +68,7 @@ implementation
 // @unit-initialization $49319C
 // @unit-finalization $49316C
 
-uses Classes, EC_Mem, aMyFunction, Math, GR_Main;
+uses GlobalsV, Windows, Classes, EC_Mem, aMyFunction, Math, GR_Main;
 
 { @routine $49256C TStarFieldMGI_Create }
 constructor TStarFieldMGI.Create(Owner: TObjectGI);

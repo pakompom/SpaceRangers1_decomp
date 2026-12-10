@@ -6,21 +6,22 @@ interface
 uses EC_Struct, GI_Panel, GI_MessageLoop, EC_CacheGAI, EC_BlockPar, Types;
 
 type
+  PStarFieldPoint = ^TStarFieldPoint;
+  PStarFieldPixel = ^TStarFieldPixel;
   TStarFieldPoint = record // @size $14
     X: Single; // @offset $00
     Y: Single; // @offset $04
     Depth: Single; // @offset $08
     InverseDepth: Single; // @offset $0C
     Color: Word; // @offset $10
+    Gap12: array[0..1] of Byte; { @offset 18 }
   end;
-  PStarFieldPoint = ^TStarFieldPoint;
 
   TStarFieldPixel = record // @size $08
     ByteOffset: Integer; // @offset $00
     Color: Word; // @offset $04
     SavedPixel: Word; // @offset $06
   end;
-  PStarFieldPixel = ^TStarFieldPixel;
 
   TStarFieldList = class(TObject) // @size $10
   public
@@ -31,7 +32,7 @@ type
     destructor Destroy; override; // @addr $4917FC
     procedure Clear; // @addr $491828
     function AllocatePoint: PStarFieldPoint; // @addr $491848 @note "Grows by 100 when incremented Count reaches Capacity."
-    procedure AddPoint(AX, AY, ADepth: Single; AColor: Integer); // @addr $491888 @note "Depth must be nonzero; retains the low 16 bits of Color."
+    procedure AddPoint(AX: Single; AY: Single; ADepth: Single; AColor: Integer); // @addr $491888 @note "Depth must be nonzero; retains the low 16 bits of Color."
   end;
 
   TStarFieldGI = class(TPanelGI) // @size $168
@@ -77,7 +78,7 @@ implementation
 // @unit-initialization $49244C
 // @unit-finalization $49241C
 
-uses EC_OKGF, EC_Mem, EC_Cache, GR_Main, GR_Gi, GR_GraphBuf, Classes, SysUtils, Windows;
+uses GlobalsV, EC_OKGF, EC_Mem, EC_Cache, GR_Main, GR_gi, GR_GraphBuf, Classes, SysUtils, Windows;
 
 { @routine $4917C4 TStarFieldList_Create }
 constructor TStarFieldList.Create;

@@ -5,6 +5,8 @@ uses Types;
 
 type
   POkgfRect = ^TRect;
+  POkgfReadContext = ^TOkgfReadContext;
+  {$Z4}
   TOkgfImageKind = (oikUnknown = 0, oikBmp = 1, oikIndexedBmp = 2,
     oikJpeg = 3, oikPng = 4, oikIndexedPsd = 5, oikGrayscalePsd = 6,
     oikRgbPsd = 7, oikCmykPsd = 8); // @size $04
@@ -19,8 +21,6 @@ type
     SourceSize: Integer; // @offset $18
     OwnsSource: Integer; // @offset $1C
   end;
-  POkgfReadContext = ^TOkgfReadContext;
-
 // Package block decompression uses the cdecl okgf.dll export.
 function OKGF_ZLib_UnCompress2(Dest: Pointer; DestCapacity: Integer; Source: Pointer; SourceSize: Integer): Integer; cdecl;
   external 'okgf.dll' name 'OKGF_ZLib_UnCompress2'; // @addr $4ADB28

@@ -9,18 +9,22 @@ type
     Next: PWeapon06Particle; // @offset $0
     Prev: PWeapon06Particle; // @offset $4
     Kind: Byte; // @offset $8
+    Gap9: array[0..2] of Byte; { @offset 9 }
     Position: TPointF; // @offset $C
     Incoming: Single; // @offset $14
     Displacement: Single; // @offset $18
     Reflected: Single; // @offset $1C
     Color: Word; // @offset $20
     Alpha: Byte; // @offset $22
+    Gap23: array[0..0] of Byte; { @offset 35 }
     Phase: Single; // @offset $24
     PhaseStep: Single; // @offset $28
     PhaseCountdown: Byte; // @offset $2C
+    Gap2D: array[0..2] of Byte; { @offset 45 }
     ByteOffset: Integer; // @offset $30
     PreviousByteOffset: Integer; // @offset $34
     SavedPixel: Word; // @offset $38
+    Gap3A: array[0..1] of Byte; { @offset 58 }
   end;
   TPSWeapon06GI = class(TPSWeaponGI) // @size $120
   public
@@ -58,7 +62,7 @@ implementation
 // @unit-initialization $4C73A4
 // @unit-finalization $4C7374
 
-uses aMyFunction, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, aMyFunction, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $4C6868 TPSWeapon06GI_Create }
 constructor TPSWeapon06GI.Create(Owner: TObjectGI);

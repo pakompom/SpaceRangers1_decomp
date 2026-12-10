@@ -9,6 +9,7 @@ type
   TRotateImage5GI = class(TObjectGI) // @size $11C
   public
     function HitTestPixel(Point: TPoint): Boolean; // @addr $47F010
+  public
     ImageCache: TCHSAIControlEC; // @offset $100
     RotationCache: TCRotateBufControlEC; // @offset $104
     RotatedImage: TGraphBufPalGR; // @offset $108
@@ -18,10 +19,11 @@ type
     Angle: Byte; // @offset $118
     Alpha: Byte; // @offset $119
     ImageDirty: Boolean; // @offset $11A
+    Gap11B: array[0..0] of Byte; { @offset 283 }
     constructor Create(Owner: TObjectGI); // @addr $47EB60
     destructor Destroy; override; // @addr $47EC28
     procedure Clear; override; // @addr $47EC88 @note "Preserves cache keys and image storage."
-    procedure SetImage(Path: WideString; ImageSize, Pivot: TPoint); // @addr $47ED1C @note "Replaces size and origin with a centered square enclosing all rotations."
+    procedure SetImage(Path: WideString; ImageSize: TPoint; Pivot: TPoint); // @addr $47ED1C @note "Replaces size and origin with a centered square enclosing all rotations."
     procedure LoadFromConfigPath(const Path: WideString); override; // @addr $47F068
     procedure LoadFromBlock(Block: TBlockParEC); override; // @addr $47F094
     procedure Draw(ClipRect: TRect); override; // @addr $47F288

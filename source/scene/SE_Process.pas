@@ -6,7 +6,7 @@ interface
 uses Classes, EC_BlockPar, EC_Struct, GI_MessageLoop, GI_Panel, SE_Space, Types;
 
 type
-  TProcessSE = class(TObject) // @size $50 @methodorder source
+  TProcessSE = class(TObject) // @size $50
   public
     Space: TSpaceSE; // @offset $04
     FirstObject: TObjectSE; // @offset $08
@@ -37,8 +37,7 @@ type
     procedure CloseSpace; virtual; // @addr $60E970 @slot $08
     procedure LoadFromBlock(Block: TBlockParEC); virtual; // @addr $60F130 @slot $0C
   end;
-
-function CreateSpaceObjectByName(const ClassName, GraphKey: WideString; UnusedPosition: TPoint): TObjectSE; // @addr $60F25C @note "Film-tag factory; copies the eight-byte point and forwards it to the selected constructor. Returns nil for an unknown case-sensitive tag."
+function CreateSpaceObjectByName(const ClassName: WideString; const GraphKey: WideString; UnusedPosition: TPoint): TObjectSE; // @addr $60F25C @note "Film-tag factory; copies the eight-byte point and forwards it to the selected constructor. Returns nil for an unknown case-sensitive tag."
 function ClassSEtoName(Obj: TObjectSE): WideString; // @addr $60F54C @note "Returns the film type tag; raises for an unsupported scene class."
 
 implementation

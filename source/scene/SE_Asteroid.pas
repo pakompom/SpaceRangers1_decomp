@@ -31,7 +31,7 @@ implementation
 // @unit-initialization $5C9D1C
 // @unit-finalization $5C9CEC
 
-uses Globals, GR_Main, GI_Main, SE_Process;
+uses aMyFunction, Globals, GR_Main, GI_Main, SE_Process;
 { @routine $5C98BC TAsteroidSE_AttachToSpace }
 procedure TAsteroidSE.AttachToSpace(ASpace: TSpaceSE);
 begin

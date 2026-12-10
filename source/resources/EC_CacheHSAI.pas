@@ -6,19 +6,20 @@ interface
 uses Classes, EC_Buf, EC_Cache, GR_GraphBuf;
 
 type
+  TCHSAIControlEC = class;
+  TCHSAIEC = class;
+  PHSAIHeaderEC = ^THSAIHeaderEC;
   THSAIHeaderEC = packed record // @size $34
     // The leading dword and format metadata at +0x18..+0x2C remain unresolved.
+    Gap0: array[0..3] of Byte; { @offset 0 }
     Width: Integer; // @offset $04
     Height: Integer; // @offset $08
     PitchBytes: Integer; // @offset $0C
     FrameCount: Cardinal; // @offset $10
     FrameStride: Cardinal; // @offset $14
+    Gap18: array[0..23] of Byte; { @offset 24 }
     PalettePresent: Cardinal; // @offset $30
   end;
-  PHSAIHeaderEC = ^THSAIHeaderEC;
-
-  TCHSAIControlEC = class;
-  TCHSAIEC = class;
 
   TCHSAIControlEC = class(TCacheControlEC) // @size $18
   public

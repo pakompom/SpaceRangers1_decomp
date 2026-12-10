@@ -2,7 +2,8 @@ unit aWarrior;
 // Unit bracket (inferred): CODE 0x004E1844..0x004E3E7B; inclusive evidence, not full bounds.
 // Military ship; native VMT $4E1890.
 interface
-uses aNormalShip, aShip, aPlanet, aGalaxy, EC_Buf;
+uses aConst, aNormalShip, aShip, aPlanet, aGalaxy, EC_Buf;
+
 type
   TWarrior = class(TNormalShip) // @size $1D0
   public
@@ -49,12 +50,13 @@ type
     function EvaluateAllyRelationAndStrength(Ship: TShip): Boolean; override; // @addr $4E2AC0
     procedure TrainSkillsAutomatically; override; // @addr $4E3D84
   end;
+
 implementation
 
 // @unit-initialization $4E3E74
 // @unit-finalization $4E3E44
 
-uses Classes, SysUtils, Math, aConst, aMyFunction, aItem, aRanger, Globals, GR_Main, SE_Ship2, aTranclucator, aGroup, aAsteroid;
+uses EC_Struct, aPlayer, Classes, SysUtils, Math, aMyFunction, aItem, aRanger, Globals, GR_Main, SE_Ship2, aTranclucator, aGroup, aAsteroid;
 
 { @routine $4E1934 TWarrior_Destroy }
 destructor TWarrior.Destroy;

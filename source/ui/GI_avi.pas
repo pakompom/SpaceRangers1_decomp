@@ -28,7 +28,7 @@ type
     procedure LoadFromBlock(Block: TBlockParEC); override; // @addr $4813A0
     procedure LoadVideoProperties(Block: TBlockParEC); // @addr $4813BC
     procedure Draw(ClipRect: TRect); override; // @addr $481430 @note "CenterFill is unsupported on both axes in the native control."
-    procedure DrawFrameClipped(Pixels: Pointer; Pitch, X, Y: Integer; Clip: TRect); // @addr $4815D4
+    procedure DrawFrameClipped(Pixels: Pointer; Pitch: Integer; X: Integer; Y: Integer; Clip: TRect); // @addr $4815D4
   end;
 
 implementation

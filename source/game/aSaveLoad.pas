@@ -4,13 +4,13 @@ unit aSaveLoad;
 interface
 function SaveGameToFile(FileName: AnsiString; Mode: WideString): Boolean; // @addr $4E3E7C
 function LoadGameFromFile(FileName: AnsiString): Boolean; // @addr $4E4394
+
 implementation
 
 // @unit-initialization $4E494C
 // @unit-finalization $4E491C
 
-uses SysUtils, Windows, Types, EC_Buf, EC_File, EC_Str, EC_Struct, GR_Main, Globals, GlobalsV,
-  aGalaxy, aPlayer, aShip, aConst, aMyFunction, fShip2, fStarMap, fFilmFile;
+uses SysUtils, Windows, Types, EC_Buf, EC_File, EC_Str, EC_Struct, GR_Main, Globals, GlobalsV, aGalaxy, aPlayer, aShip, aConst, aMyFunction, fShip2, fStarMap, fFilmFile;
 
 { @routine $4E3E7C SaveGameToFile }
 function SaveGameToFile(FileName: AnsiString; Mode: WideString): Boolean;

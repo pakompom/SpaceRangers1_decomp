@@ -2,12 +2,14 @@ unit fRuinsTalk;
 // Unit bracket (inferred): CODE 0x005237C0..0x0052B837; inclusive evidence, not full bounds.
 // Station services and dialogue choices; native VMT $5237C0.
 interface
-uses GI_MessageLoop, Types, fPanelMain, fPanelRuins;
+uses aConst, GI_MessageLoop, Types, fPanelMain, fPanelRuins;
+
 type
   TfRuinsTalk = class(TMessageLoopGI) // @size $D4
   public
     procedure RunScriptTakeoff(Answer: Integer); // @addr $5262D4
     procedure RunScriptNewsExit(Answer: Integer); // @addr $5262F4
+  public
     MainPanel: TfPanelMain; // @offset $B0
     StationPanel: TfPanelRuins; // @offset $B4
     DialogText: WideString; // @offset $B8
@@ -17,6 +19,7 @@ type
     NextPortraitCycleAlternate: Boolean; // @offset $C8
     PortraitOffsetY: Integer; // @offset $CC Gaal science-base portrait is shifted by 100 pixels.
     PortraitOwner: TOwnerId; // @offset $D0 Saved for restoring the portrait position on close.
+    GapD1: array[0..2] of Byte; { @offset 209 }
     procedure AddScriptTakeoffChoice(Text: WideString); // @addr $525FAC
     procedure ContinueScriptDialog; // @addr $525EF8
     procedure AddScriptNewsExitChoice(Text: WideString); // @addr $5260A0
@@ -87,13 +90,13 @@ type
     procedure AcceptScienceBaseImprovementAverage(Action: Integer); // @addr $52A684
     procedure AcceptScienceBaseImprovementMin(Action: Integer); // @addr $52A8B0
   end;
+
 implementation
 
 // @unit-initialization $52B830
 // @unit-finalization $52B800
 
-uses aScript, Classes, SysUtils, GR_Main, aConst, aGalaxy, aPlayer, aMyFunction, GlobalsV,
-  GI_Label, GI_PanelScrollBar, fTalk, Globals, aRuins, aRuinsWB, aRuinsSB, aRuinsPB, aItem, Math, EC_Str, GI_GAI, GI_Image, GI_GraphButton, fEquipmentShop, fShip2, aScriptFun, Windows;
+uses GI_Main, aScript, Classes, SysUtils, GR_Main, aGalaxy, aPlayer, aMyFunction, GlobalsV, GI_Label, GI_PanelScrollBar, fTalk, Globals, aRuins, aRuinsWB, aRuinsSB, aRuinsPB, aItem, Math, EC_Str, GI_GAI, GI_Image, GI_GraphButton, fEquipmentShop, fShip2, aScriptFun, Windows;
 { @routine $52385C TfRuinsTalk_Create }
 constructor TfRuinsTalk.Create;
 begin

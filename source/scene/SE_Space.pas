@@ -8,9 +8,9 @@ uses Classes, EC_BlockPar, EC_Buf, EC_Struct, GI_Circle, GI_GI, GI_MessageLoop, 
 
 type
   TSpaceSE = class;
+  PSpaceTimerSE = ^TSpaceTimerSE;
   TSpaceScrollEventSE = procedure of object;
-
-  TObjectSE = class(TObjectEx) // @size $48 @methodorder source
+  TObjectSE = class(TObjectEx) // @size $48
   public
     Prev: TObjectSE; // @offset $04
     Next: TObjectSE; // @offset $08
@@ -73,8 +73,6 @@ type
     procedure ApplyConfig(Block: TBlockParEC); virtual; // @addr $6145C8 @slot $54
     procedure QueueImageLoad(PendingLoads: TList; Owner: TObjectGI); virtual; // @addr $6146A4 @slot $58
   end;
-
-  PSpaceTimerSE = ^TSpaceTimerSE;
   TSpaceTimerEventSE = procedure(Timer: PSpaceTimerSE; UserData: Integer) of object;
   TSpaceTimerSE = packed record // @size $20
     Prev: PSpaceTimerSE; // @offset $00
@@ -83,6 +81,7 @@ type
     RepeatTicks: Integer; // @offset $0C
     Callback: TSpaceTimerEventSE; // @offset $10
     UserData: Integer; // @offset $18
+    Gap1C: array[0..3] of Byte; { @offset 28 }
   end;
 
   TSpaceSE = class(TObject) // @size $68
@@ -115,7 +114,7 @@ type
     procedure LinkObject(Obj: TObjectSE); // @addr $614A88 @note "Only changes list links; does not retain Obj or set Obj.Space."
     procedure UnlinkObject(Obj: TObjectSE); // @addr $614AAC @note "Does not release Obj or clear its links."
     procedure DeleteTimer(Timer: PSpaceTimerSE); // @addr $614B64 @note "Raises if Timer is NextTimerToProcess."
-    function CreateTimer(DelayMs, RepeatMs: Integer; Callback: TSpaceTimerEventSE; UserData: Integer): PSpaceTimerSE; // @addr $614AE0 @note "Converts milliseconds to ticks by rounding division by 18. Callback receives Context, Timer, UserData in Delphi registers. Zero delay still waits for AdvanceTimers."
+    function CreateTimer(DelayMs: Integer; RepeatMs: Integer; Callback: TSpaceTimerEventSE; UserData: Integer): PSpaceTimerSE; // @addr $614AE0 @note "Converts milliseconds to ticks by rounding division by 18. Callback receives Context, Timer, UserData in Delphi registers. Zero delay still waits for AdvanceTimers."
     procedure AdvanceTimers; // @addr $614BC8
     procedure AdvanceObjects; // @addr $614C08
     procedure ClearPath; // @addr $614C20
@@ -135,7 +134,7 @@ implementation
 // @unit-initialization $615584
 // @unit-finalization $615554
 
-uses SE_Weapon, fStarMap, fFilm, GI_GraphButton, Windows, Windows, SysUtils, MMSystem, EC_Str, GR_Main, Globals, GlobalsV, aMyFunction, SE_Process, SE_Anim, SE_BGObj, SE_StarsField, SE_Container, SE_Asteroid, SE_Star, SE_Hole, SE_Ruins, SE_Meteorite, SE_Laser, EC_Mem, GI_Main, GR_GraphBuf, SE_Planet;
+uses SE_Weapon, fStarMap, fFilm, GI_GraphButton, Windows, SysUtils, MMSystem, EC_Str, GR_Main, Globals, GlobalsV, aMyFunction, SE_Process, SE_Anim, SE_BGObj, SE_StarsField, SE_Container, SE_Asteroid, SE_Star, SE_Hole, SE_Ruins, SE_Meteorite, SE_Laser, EC_Mem, GI_Main, GR_GraphBuf, SE_Planet;
 
 { @routine $613EC8 TObjectSE_CreateEmpty }
 constructor TObjectSE.CreateEmpty;

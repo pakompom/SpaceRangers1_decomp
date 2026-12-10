@@ -65,23 +65,20 @@ type
     procedure FireSecondaryAt(Target: TabObject); // @addr $4FA7F4
   end;
 
-procedure ab_Ship_RepelOverlaps; // @addr $4FB86C
-
 var
   PlayerArcadeShip: TabShip = nil; // @addr $6186DC
   BossArcadeShip: TabShip = nil; // @addr $6186E0
   AlliedArcadeFlagship: TabShip = nil; // @addr $6186E4
-
-var
   ArcadeRoutePlaying: Boolean; // @addr $61CF10
   ArcadeTransitionShiftHeld: Boolean; // @addr $61CF11
+procedure ab_Ship_RepelOverlaps; // @addr $4FB86C
 
 implementation
 
 // @unit-initialization $4FBA7C
 // @unit-finalization $4FBA4C
 
-uses abWall, ab_ShipAI, Math, EC_Struct, aMyFunction, GR_Main, GlobalsV, SE_Process, Globals, ab_StopLine, ab_Zone, Types, ab_MainForm;
+uses aConst, ab_Space, abWall, ab_ShipAI, Math, EC_Struct, aMyFunction, GR_Main, GlobalsV, SE_Process, Globals, ab_StopLine, ab_Zone, Types, ab_MainForm;
 
 { @routine $4F9D44 TabShip_Create }
 constructor TabShip.Create;

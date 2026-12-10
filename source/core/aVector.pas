@@ -5,7 +5,9 @@ unit aVector;
 
 interface
 uses Classes, EC_Struct, Types;
+
 type
+  PPolygonEdge = ^TPolygonEdge;
   TRectF = record // @size $10
     Left: Single; // @offset $00
     Top: Single; // @offset $04
@@ -17,8 +19,8 @@ type
     First: TPointF; // @offset $00
     Last: TPointF; // @offset $08
     // The remaining twelve bytes are not initialized by edge extraction.
+    Gap10: array[0..11] of Byte; { @offset 16 }
   end;
-  PPolygonEdge = ^TPolygonEdge;
 
   TPolygon2D = class(TObject) // @size $3C
   public
@@ -31,25 +33,27 @@ type
     CachedArea: Single; // @offset $20
     AreaValid: Boolean; // @offset $24
     Bounds: TRectF; // @offset $28
+    Gap38: array[0..0] of Byte; { @offset 56 }
     Flag39: Boolean; // @offset $39  Cleared on geometry changes; other meaning unresolved.
+    Gap3A: array[0..1] of Byte; { @offset 58 }
     constructor Create; // @addr $4CED2C
-    constructor CreateTriangle(A, B, C: TPointF); // @addr $4CEDCC
+    constructor CreateTriangle(A: TPointF; B: TPointF; C: TPointF); // @addr $4CEDCC
     destructor Destroy; override; // @addr $4CEE98
     procedure Clear; // @addr $4CEECC
     procedure SetRectangle(Rect: TRect); // @addr $4CEF58
     procedure TakePoints(NewPoints: TList); // @addr $4CF080 @note "Takes ownership of the list and its PPointF entries."
-    procedure SetTriangle(A, B, C: TPointF); // @addr $4CF0AC
+    procedure SetTriangle(A: TPointF; B: TPointF; C: TPointF); // @addr $4CF0AC
     procedure RecalculateBounds; // @addr $4CF14C
     procedure InsertAfter(Polygon: TPolygon2D); // @addr $4CF23C
-    procedure SplitChainByLine(A, B, C: Single); // @addr $4CF254
-    procedure SplitChainByPoints(First, Last: TPointF); // @addr $4CF554
+    procedure SplitChainByLine(A: Single; B: Single; C: Single); // @addr $4CF254
+    procedure SplitChainByPoints(First: TPointF; Last: TPointF); // @addr $4CF554
     function ExtractFollowingGroup(Id: Integer): TPolygon2D; // @addr $4CF5A0
     function ContainsPoint(Point: TPointF): Boolean; // @addr $4CF604
     function ChainContainsPoint(Point: TPointF): Boolean; // @addr $4CF6C4
     function FindContainingPolygon(Point: TPointF): TPolygon2D; // @addr $4CF6F8
     function AssignGroupAtPoint(Point: TPointF; Id: Integer): Boolean; // @addr $4CF728
     function ExtractBoundaryEdges: TList; // @addr $4CF760
-    function MergeUnsharedEdges(First, Second: TList): TList; // @addr $4CF79C @note "Consumes both lists and frees their edge records."
+    function MergeUnsharedEdges(First: TList; Second: TList): TList; // @addr $4CF79C @note "Consumes both lists and frees their edge records."
     function ExtractEdges: TList; // @addr $4CF9AC @note "Caller owns the list and its PPolygonEdge entries."
     procedure ResetChainGroups; // @addr $4CFA44
     function GetChainItem(Index: Integer): TPolygon2D; // @addr $4CFA74
@@ -57,7 +61,7 @@ type
     function GetChainArea: Single; // @addr $4CFBF8
     function IntersectsPolygon(Polygon: TPolygon2D): Boolean; // @addr $4CFC20
     function IntersectsEdge(Edge: PPolygonEdge): Boolean; // @addr $4CFC90
-    function IntersectsSegment(First, Last: TPointF): Boolean; // @addr $4CFD2C
+    function IntersectsSegment(First: TPointF; Last: TPointF): Boolean; // @addr $4CFD2C
     function ChainSelfIntersects: Boolean; // @addr $4CFD70
     function IntersectsChain(Polygon: TPolygon2D): Boolean; // @addr $4CFDA8
     procedure Append(Polygon: TPolygon2D); // @addr $4CF220 @note "Appends at the tail and sets Polygon.Previous; requires nonnil Polygon."
@@ -65,25 +69,25 @@ type
   end;
 
 function PerpendicularVector(Point: TPointF): TPointF; // @addr $4CE408
-function DotProductF(Left, Right: TPointF): Single; // @addr $4CE428
+function DotProductF(Left: TPointF; Right: TPointF): Single; // @addr $4CE428
 function VectorLengthF(Point: TPointF): Single; // @addr $4CE45C
-function IsRightOfDirectedLine(Point, Origin, Direction: TPointF): Boolean; // @addr $4CE484
-function IsLeftOfDirectedLine(Point, Origin, Direction: TPointF): Boolean; // @addr $4CE4FC
-function MakeVectorF(X, Y: Single): TPointF; // @addr $4CE574
-function VectorBetweenPoints(First, Last: TPointF): TPointF; // @addr $4CE588
-procedure GetLineEquation(First, Last: TPointF; var A, B, C: Single); // @addr $4CE5B8
-function IntersectLinesF(First1, Last1, First2, Last2: TPointF): TPointF; // @addr $4CE654
-function IntersectSegmentWithLine(First, Last: TPointF; A, B, C: Single; var Intersection: TPointF): Boolean; // @addr $4CE73C
-function IntersectSegmentWithDirectedLine(First, Last, LineFirst, LineLast: TPointF; var Intersection: TPointF): Boolean; // @addr $4CE85C
-function IntersectSegmentsF(First1, Last1, First2, Last2: TPointF; var Intersection: TPointF): Boolean; // @addr $4CE8E8
-function MakeRectF(Left, Top, Right, Bottom: Single): TRectF; // @addr $4CE950
-function RectFromPointsF(First, Last: TPointF): TRectF; // @addr $4CE970
-function PointsNearlyEqualF(First, Last: TPointF): Boolean; // @addr $4CE9A4
-function SegmentsNearlyEqualF(First1, Last1, First2, Last2: TPointF): Boolean; // @addr $4CEA00
-function ScalarsNearlyEqualF(First, Last: Single): Boolean; // @addr $4CEA70
-function PointDistanceF(First, Last: TPointF): Single; // @addr $4CEAA0
-function PointSegmentDistanceF(First, Last, Point: TPointF): Single; // @addr $4CEADC
-function ClassifyPointToSegment(First, Last, Point: TPointF): Integer; // @addr $4CEBBC
+function IsRightOfDirectedLine(Point: TPointF; Origin: TPointF; Direction: TPointF): Boolean; // @addr $4CE484
+function IsLeftOfDirectedLine(Point: TPointF; Origin: TPointF; Direction: TPointF): Boolean; // @addr $4CE4FC
+function MakeVectorF(X: Single; Y: Single): TPointF; // @addr $4CE574
+function VectorBetweenPoints(First: TPointF; Last: TPointF): TPointF; // @addr $4CE588
+procedure GetLineEquation(First: TPointF; Last: TPointF; var A: Single; var B: Single; var C: Single); // @addr $4CE5B8
+function IntersectLinesF(First1: TPointF; Last1: TPointF; First2: TPointF; Last2: TPointF): TPointF; // @addr $4CE654
+function IntersectSegmentWithLine(First: TPointF; Last: TPointF; A: Single; B: Single; C: Single; var Intersection: TPointF): Boolean; // @addr $4CE73C
+function IntersectSegmentWithDirectedLine(First: TPointF; Last: TPointF; LineFirst: TPointF; LineLast: TPointF; var Intersection: TPointF): Boolean; // @addr $4CE85C
+function IntersectSegmentsF(First1: TPointF; Last1: TPointF; First2: TPointF; Last2: TPointF; var Intersection: TPointF): Boolean; // @addr $4CE8E8
+function MakeRectF(Left: Single; Top: Single; Right: Single; Bottom: Single): TRectF; // @addr $4CE950
+function RectFromPointsF(First: TPointF; Last: TPointF): TRectF; // @addr $4CE970
+function PointsNearlyEqualF(First: TPointF; Last: TPointF): Boolean; // @addr $4CE9A4
+function SegmentsNearlyEqualF(First1: TPointF; Last1: TPointF; First2: TPointF; Last2: TPointF): Boolean; // @addr $4CEA00
+function ScalarsNearlyEqualF(First: Single; Last: Single): Boolean; // @addr $4CEA70
+function PointDistanceF(First: TPointF; Last: TPointF): Single; // @addr $4CEAA0
+function PointSegmentDistanceF(First: TPointF; Last: TPointF; Point: TPointF): Single; // @addr $4CEADC
+function ClassifyPointToSegment(First: TPointF; Last: TPointF; Point: TPointF): Integer; // @addr $4CEBBC
 
 implementation
 

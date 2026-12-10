@@ -6,7 +6,7 @@ interface
 uses Types, GR_GraphBuf, GI_Main, EC_CacheGI, EC_CacheGAI, EC_BlockPar, Classes, GI_MessageLoop;
 
 type
-  TgaiGI = class(TObjectGI) // @size $150 @fieldpadding explicit @methodorder source
+  TgaiGI = class(TObjectGI) // @size $150
   public
     procedure Clear; override; // @addr $470890 @note "Preserves animation state."
     procedure SetSize(Size: TPoint); override; // @addr $470D08
@@ -17,27 +17,31 @@ type
     procedure Draw(ClipRect: TRect); override; // @addr $472204
     procedure LoadFromBlock(Block: TBlockParEC); override; // @addr $471670
     procedure UpdateAutoGeometry; override; // @addr $471A58 @note "Also rebuilds frame tables when SequenceIndex is nonnegative."
-
+  public
     MainImageCache: TCGaiControlEC; // @offset $100
     FirstFrameImageCache: TCGiControlEC; // @offset $104
     AutoFrameTimer: TCallbackTimerIdGI; // @offset $108
     ImageKindX: TImageKindXGI; // @offset $10C
     ImageKindY: TImageKindYGI; // @offset $10D
+    Gap10E: array[0..1] of Byte; { @offset 270 }
     // Playback position is within the selected sequence, not the source image.
     SequenceFrame: Integer; // @offset $110
     SequenceFrameCount: Integer; // @offset $114
-    SequenceFrameIndexTable: ^Integer; // @offset $118
-    SequenceFrameDelayTable: ^Integer; // @offset $11C
+    SequenceFrameIndexTable: PInteger; // @offset $118
+    SequenceFrameDelayTable: PInteger; // @offset $11C
     SequenceIndex: Integer; // @offset $120
     UsesPlaybackBuffer: Boolean; // @offset $124
+    Gap125: array[0..2] of Byte; { @offset 293 }
     CachedPlaybackGraphBuf: TGraphBufGR; // @offset $128
     LastCachedFrameIndex: Integer; // @offset $12C
     TransparentColor: Cardinal; // @offset $130
+    Gap134: array[0..3] of Byte; { @offset 308 }
     CycleCompleteCallback: TObjectNotifyEventGI; // @offset $138
     FrameAdvancedCallback: TObjectNotifyEventGI; // @offset $140
     SkipImageUpdateRect: Boolean; // @offset $148
     StopPlaybackRequested: Boolean; // @offset $149
     FirstFrameOnly: Boolean; // @offset $14A
+    Gap14B: array[0..0] of Byte; { @offset 331 }
     AutoUpdateFlags: Cardinal; // @offset $14C
 
     constructor Create(Owner: TObjectGI); // @addr $4706E8
@@ -58,7 +62,7 @@ type
     procedure LoadFrameSequenceFromText(const FrameSpec: WideString); // @addr $470D74 @note "Accepts ascending and descending ranges; changes the playback timer unless stopped."
     function GetSequenceCount: Integer; // @addr $470F90
     function GetSequenceFrameSourceIndex(FrameInSequence: Integer): Integer; // @addr $470FFC @note "Does not validate the index."
-    procedure SetFrameDelay(FrameInSequence, DelayMs: Integer); // @addr $471024 @note "Does not validate the index."
+    procedure SetFrameDelay(FrameInSequence: Integer; DelayMs: Integer); // @addr $471024 @note "Does not validate the index."
     function GetFrameDelay(FrameInSequence: Integer): Integer; // @addr $471050 @note "Does not validate the index."
     function HitTestPixel(Point: TPoint): Boolean; // @addr $471078 @note "Black pixels do not count as hits; composed playback may require an existing composition buffer."
     procedure LoadAnimationProperties(Block: TBlockParEC); // @addr $47168C

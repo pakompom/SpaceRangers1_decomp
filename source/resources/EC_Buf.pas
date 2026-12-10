@@ -20,10 +20,9 @@ type
     procedure SetSize(NewSize: Integer); // @addr $4C0CE4 @note "Nonpositive sizes clear the buffer; shrinking clamps Position."
     procedure SetPosition(NewPosition: Integer); // @addr $4C0D30
     procedure EnsureWriteCapacity(AddedBytes: Integer); // @addr $4C0DCC @note "AddedBytes must be positive. Extends DataSize without advancing Position."
-    procedure EnsureWriteCapacityAtOffset(Offset, AddedBytes: Integer); // @addr $4C0E98 @note "AddedBytes must be positive; Offset must be in 0..DataSize. Position is unchanged."
+    procedure EnsureWriteCapacityAtOffset(Offset: Integer; AddedBytes: Integer); // @addr $4C0E98 @note "AddedBytes must be positive; Offset must be in 0..DataSize. Position is unchanged."
     procedure EnsureReadable(Bytes: Integer); // @addr $4C0F98
-    procedure EnsureReadableAtOffset(Offset, Bytes: Integer); // @addr $4C1034 @note "Rejects nonpositive counts and ranges ending past DataSize; does not reject negative Offset."
-
+    procedure EnsureReadableAtOffset(Offset: Integer; Bytes: Integer); // @addr $4C1034 @note "Rejects nonpositive counts and ranges ending past DataSize; does not reject negative Offset."
     procedure SetByteAt(Offset: Integer; Value: Byte); // @addr $4C10FC
     procedure SetInt32At(Offset: Integer; Value: Integer); // @addr $4C1128
     function GetByteAt(Offset: Integer): Byte; // @addr $4C14BC
@@ -82,10 +81,9 @@ type
     function CompressZlibPayloadInPlace(FastMode: Boolean): Boolean; // @addr $4C1AB0 @note "FastMode is ignored in this binary."
     function ExpandZlibPayloadInPlace: Boolean; // @addr $4C1B10
     procedure ApplyDatXorCipher(Seed: Integer); // @addr $4C1BD8 @note "Leaves Position unchanged."
-    procedure ApplyDatXorCipherRange(Seed, StartOffset, EndOffset: Integer); // @addr $4C1C54 @note "EndOffset is exclusive; leaves Position unchanged and does not validate offsets."
+    procedure ApplyDatXorCipherRange(Seed: Integer; StartOffset: Integer; EndOffset: Integer); // @addr $4C1C54 @note "EndOffset is exclusive; leaves Position unchanged and does not validate offsets."
     function ComputeCrc32: Cardinal; // @addr $4C1C84
-    function ComputeCrc32Range(StartOffset, EndOffset: Integer): Cardinal; // @addr $4C1C90 @note "EndOffset is exclusive; offsets are not validated."
-
+    function ComputeCrc32Range(StartOffset: Integer; EndOffset: Integer): Cardinal; // @addr $4C1C90 @note "EndOffset is exclusive; offsets are not validated."
     // Loaders release their acquisition in finally; I/O exceptions propagate.
     // File paths are ANSI.
     procedure LoadFromFileChunk(SourceFile: TFileEC; ByteCount: Integer); // @addr $4C1CA0 @note "Consumes from the current file position; balances its own handle acquisition."

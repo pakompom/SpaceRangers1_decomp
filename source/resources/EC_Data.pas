@@ -6,9 +6,11 @@ interface
 uses EC_BlockPar, EC_Buf, EC_File, EC_Struct, SyncObjs;
 
 type
-  TDataEntryKind = (dekFile = 1, dekSubtree = 2); // @size $04
   TDataEC = class;
-
+  TDataFileEC = class;
+  PDataFileEC = ^TDataFileEC;
+  {$Z4}
+  TDataEntryKind = (dekFile = 1, dekSubtree = 2); // @size $04
   TDataFileEC = class(TObjectEx) // @size $10
   public
     Prev: TDataFileEC; // @offset $04
@@ -19,7 +21,6 @@ type
     destructor Destroy; override; // @addr $4B9764
     procedure Clear; // @addr $4B9798 @note "Empty in this binary."
   end;
-  PDataFileEC = ^TDataFileEC;
 
   TDataElEC = class(TObjectEx) // @size $24
   public
@@ -36,7 +37,6 @@ type
     destructor Destroy; override; // @addr $4B97D4
     procedure ClearChildData; // @addr $4B9800
   end;
-  PDataElEC = ^TDataElEC;
 
   TDataEC = class(TObjectEx) // @size $2C
   public
@@ -62,7 +62,7 @@ type
     function InternFileName(const FileName: WideString): TDataFileEC; // @addr $4B9AB4
     function FindEntry(const Name: WideString): TDataElEC; // @addr $4B9B70
     function FindEntryByPath(const Path: WideString): TDataElEC; // @addr $4B9BE8 @note "Accepts dot, slash and backslash separators; returns nil when absent or an intermediate entry is not a subtree."
-    procedure AddFileEntry(const Name, FileName: WideString); // @addr $4B9DB0 @note "Adds an indexed file entry spanning the whole file."
+    procedure AddFileEntry(const Name: WideString; const FileName: WideString); // @addr $4B9DB0 @note "Adds an indexed file entry spanning the whole file."
     function FindNameByFileName(FileName: WideString): WideString; // @addr $4B9C80 @note "Compares trimmed ANSI lowercase basenames; returns the first matching entry name or empty."
     procedure ReadEntryBuffer(Entry: TDataElEC; Dest: TBufEC); // @addr $4B9DF8 @note "Requires a file entry. Negative ByteCount uses file size minus FileOffset; zero FileOffset skips seeking."
     procedure ReadBufferByPath(const Path: WideString; Dest: TBufEC); // @addr $4B9EB0 @note "Raises when Path is absent or is not a file entry."
@@ -74,6 +74,11 @@ type
     procedure LoadEncodedFile(const FileName: WideString); // @addr $4BA3F0
     procedure LoadFromDecodedBuffer(Buf: TBufEC); // @addr $4BA230 @note "Replaces existing contents; trusts index order from the stream."
   end;
+
+{$IFDEF DECOMP_METADATA}
+type
+  PDataElEC = ^TDataElEC;
+{$ENDIF}
 
 implementation
 

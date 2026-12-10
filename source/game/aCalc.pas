@@ -2,14 +2,17 @@ unit aCalc;
 // Unit bracket (inferred): CODE 0x004D7890..0x004D7907; inclusive evidence, not full bounds.
 // Turn-calculation UI interface.
 interface
-function IsTurnCalculationRunningUI: Boolean; // @addr $4D7898
-var TurnCalculationPhase: Integer; // @addr $61C9C0
-procedure QueueGalaxyTurnCalculation; // @addr $4D78AC
-procedure QueuePlayerStarTurnCalculation; // @addr $4D78C0
-procedure CalculateGalaxyTurnAndWait; // @addr $4D78A0
-procedure CalculatePlayerStarTurnAndWait; // @addr $4D78B4
+
+var
+  TurnCalculationPhase: Integer; // @addr $61C9C0
 procedure WaitForTurnCalculationUI; // @addr $4D7890
+function IsTurnCalculationRunningUI: Boolean; // @addr $4D7898
+procedure CalculateGalaxyTurnAndWait; // @addr $4D78A0
+procedure QueueGalaxyTurnCalculation; // @addr $4D78AC
+procedure CalculatePlayerStarTurnAndWait; // @addr $4D78B4
+procedure QueuePlayerStarTurnCalculation; // @addr $4D78C0
 procedure QueuePlayerStarPreparation; // @addr $4D78C8
+
 implementation
 
 // @unit-initialization $4D7900

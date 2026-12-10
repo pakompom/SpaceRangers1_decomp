@@ -33,7 +33,7 @@ implementation
 // @unit-initialization $60E6DC
 // @unit-finalization $60E6AC
 
-uses Math, GlobalsV, GR_Main, GI_Main, EC_Str, aMyFunction, SE_Process;
+uses Globals, Math, GlobalsV, GR_Main, GI_Main, EC_Str, aMyFunction, SE_Process;
 
 { @routine $60E00C TMeteoriteSE_Create }
 constructor TMeteoriteSE.Create(GraphKey: WideString; UnusedPosition: TPoint);

@@ -3,7 +3,9 @@ unit DebugMsg;
 // DebugMsg.dll adapter. PACKAGEINFO names DebugMsg; the native startup
 // window $453470..$4536E0 contains these imports and string wrappers.
 interface
-type TDebugCommand = Pointer;
+
+type
+  TDebugCommand = Pointer;
 function DCGet(Names: PWideChar): TDebugCommand; cdecl; external 'DebugMsg.dll' name 'DCGet'; // @addr $453470
 procedure DCFree(Command: TDebugCommand); cdecl; external 'DebugMsg.dll' name 'DCFree'; // @addr $453478
 function DCNameI(Command: TDebugCommand): Integer; cdecl; external 'DebugMsg.dll' name 'DCNameI'; // @addr $453480
@@ -15,7 +17,8 @@ procedure DCAnswerW(Command: TDebugCommand; Text: PWideChar); cdecl; external 'D
 procedure DCAnswerA(Command: TDebugCommand; Text: PAnsiChar); cdecl; external 'DebugMsg.dll' name 'DCAnswerA'; // @addr $4534B0
 procedure AnswerDebugText(Command: TDebugCommand; const Text: AnsiString); // @addr $4534B8
 procedure AnswerDebugWideText(Command: TDebugCommand; const Text: WideString); // @addr $4534D4
-function AlignDebugColumn(const Text: WideString; Width, Alignment: Integer; Padding: WideChar): WideString; // @addr $4534F0
+function AlignDebugColumn(const Text: WideString; Width: Integer; Alignment: Integer; Padding: WideChar): WideString; // @addr $4534F0
+
 implementation
 
 // @unit-initialization $4536D8

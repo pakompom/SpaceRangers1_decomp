@@ -10,98 +10,85 @@ type
     AngleDegrees: Double; // @offset $00  Clockwise from the negative Y axis.
     Radius: Double; // @offset $08
   end;
-
-  TPolarRadiansPoint = packed record // @size $10
-    AngleRadians: Double; // @offset $00
-    Radius: Double; // @offset $08
-  end;
-
-type
   TObjectList = class(TList) // @size $14
+    Gap10: array[0..3] of Byte; { @offset 16 }
   public
     destructor Destroy; override; // @addr $4C3EF4
     procedure FreeItems; // @addr $4C3F20 @note "Inherited Clear/Delete do not free objects."
   end;
 
-// Integer ranges include both endpoints and accept either endpoint order.
-// Seeded helpers read the supplied seed; Next helpers advance it.
-function RandomIntRange(BoundA, BoundB: Integer): Integer; // @addr $4C3F5C @note "Accepts either endpoint order."
-function SeededRandomIntRange(BoundA, BoundB: Integer; Seed: Cardinal): Integer; // @addr $4C3F84
-function SeededRandomUnitFloat(Seed: Cardinal): Single; // @addr $4C3FB0
-function RandomFloatRange(BoundA, BoundB: Double): Double; // @addr $4C3FE4 @note "Endpoints are quantized as Trunc(bound*1000+1)/1000; results have 0.001 resolution."
-function SeededRandomFloatRange(Seed: Cardinal; BoundA, BoundB: Double): Double; // @addr $4C403C
-function StepRandomSeed(Seed: Cardinal): Cardinal; // @addr $4C4098
-function AdvanceRandomSeed(var Seed: Cardinal): Cardinal; // @addr $4C40A4
-function NextRandomIntRange(BoundA, BoundB: Integer; var Seed: Cardinal): Integer; // @addr $4C40C8
-function NextRandomFloatRange(BoundA, BoundB: Double; var Seed: Cardinal): Double; // @addr $4C4110
-function NextRandomUnitFloat(var Seed: Cardinal): Double; // @addr $4C4188
-function RemapClamped(Value, InMin, InMax, OutMin, OutMax: Double): Double; // @addr $4C4F38
-
-function RoundAndTruncateToTens(Value: Double): Integer; // @addr $4C41F8 @note "Round(Value), then signed integer division by ten and multiplication by ten."
-
-function FactorialProduct(Bound: Double): Extended; // @addr $4C4DD4 Multiplies Double factors 2, 3, ... up to Bound into an Extended accumulator.
-
-function PointDistanceSquared(PointA, PointB: TPointF): Single; // @addr $4C4E40
-function PolarToPoint(Polar: TPolarPoint): TPointF; // @addr $4C42C4 @note "Copies the 16-byte input; X = sin(angle)*radius, Y = -cos(angle)*radius."
-function PointDistance(PointA, PointB: TPointF): Double; // @addr $4C4E90
-function RadiansToHeadingDegrees(Angle: Double): Double; // @addr $4C4348 @note "Adds 360 only once for negative angles; does not fully normalize arbitrary inputs."
-function HeadingDegreesToRadians(Angle: Double): Double; // @addr $4C4394 @note "Subtracts 360 only once for angles above 180; does not fully normalize arbitrary inputs."
-function PointBearingDegrees(PointA, PointB: TPointF): Double; // @addr $4C43E0 @note "Bearing from A to B: zero points upward and angles increase clockwise in screen coordinates."
-function HeadingDifferenceDegrees(FromHeading, ToHeading: Double): Double; // @addr $4C4434 @note "Signed shortest turn from FromHeading to ToHeading; requires headings normalized to [0,360)."
-function WrapHeadingDegrees(Angle: Single): Single; // @addr $4C44A0 @note "Repeatedly adds or subtracts 360 to reach [0,360); requires a finite value small enough for Single-precision steps to change it."
-
-// Markup color tags used with the formatting family below.
 const
+// Markup color tags used with the formatting family below.
   HighlightColorTag = '<color=255,245,80>';
   ColorEndTag = '</color>';
   GreenColorTag = '<color=0,255,0>';
   YellowColorTag = '<color=254,217,7>';
   RedColorTag = '<color=255,0,0>';
-
+  PolarDegreesToRadians: Single = 0.01745329238474369049; // @addr $61840C
+// Integer ranges include both endpoints and accept either endpoint order.
+// Seeded helpers read the supplied seed; Next helpers advance it.
+function RandomIntRange(BoundA: Integer; BoundB: Integer): Integer; // @addr $4C3F5C @note "Accepts either endpoint order."
+function SeededRandomIntRange(BoundA: Integer; BoundB: Integer; Seed: Cardinal): Integer; // @addr $4C3F84
+function SeededRandomUnitFloat(Seed: Cardinal): Single; // @addr $4C3FB0
+function RandomFloatRange(BoundA: Double; BoundB: Double): Double; // @addr $4C3FE4 @note "Endpoints are quantized as Trunc(bound*1000+1)/1000; results have 0.001 resolution."
+function SeededRandomFloatRange(Seed: Cardinal; BoundA: Double; BoundB: Double): Double; // @addr $4C403C
+function StepRandomSeed(Seed: Cardinal): Cardinal; // @addr $4C4098
+function AdvanceRandomSeed(var Seed: Cardinal): Cardinal; // @addr $4C40A4
+function NextRandomIntRange(BoundA: Integer; BoundB: Integer; var Seed: Cardinal): Integer; // @addr $4C40C8
+function NextRandomFloatRange(BoundA: Double; BoundB: Double; var Seed: Cardinal): Double; // @addr $4C4110
+function NextRandomUnitFloat(var Seed: Cardinal): Double; // @addr $4C4188
+function FractionalQuotient(Numerator: Integer; Denominator: Integer): Double; // @addr $4C41C8
+function RoundAndTruncateToTens(Value: Double): Integer; // @addr $4C41F8 @note "Round(Value), then signed integer division by ten and multiplication by ten."
+function PointFromRadiusAngle(Radius: Single; Angle: Single): TPointF; // @addr $4C4218 @note "Angle is in radians, measured from the positive X axis."
+function OffsetPointByRadiusAngle(Origin: TPointF; Radius: Single; Angle: Single): TPointF; // @addr $4C4238
+function RotateAndTranslatePoint(Point: TPointF; Translation: TPointF; Angle: Single): TPointF; // @addr $4C4270
+function PolarToPoint(Polar: TPolarPoint): TPointF; // @addr $4C42C4 @note "Copies the 16-byte input; X = sin(angle)*radius, Y = -cos(angle)*radius."
+function HeadingDegreesToByte(Angle: Double): Byte; // @addr $4C42FC
+function ByteToHeadingDegrees(Angle: Byte): Double; // @addr $4C4320
+function RadiansToHeadingDegrees(Angle: Double): Double; // @addr $4C4348 @note "Adds 360 only once for negative angles; does not fully normalize arbitrary inputs."
+function HeadingDegreesToRadians(Angle: Double): Double; // @addr $4C4394 @note "Subtracts 360 only once for angles above 180; does not fully normalize arbitrary inputs."
+function PointBearingDegrees(PointA: TPointF; PointB: TPointF): Double; // @addr $4C43E0 @note "Bearing from A to B: zero points upward and angles increase clockwise in screen coordinates."
+function HeadingDifferenceDegrees(FromHeading: Double; ToHeading: Double): Double; // @addr $4C4434 @note "Signed shortest turn from FromHeading to ToHeading; requires headings normalized to [0,360)."
+function WrapHeadingDegrees(Angle: Single): Single; // @addr $4C44A0 @note "Repeatedly adds or subtracts 360 to reach [0,360); requires a finite value small enough for Single-precision steps to change it."
+function HeadingWithinArc(ArcStart: Single; Heading: Single; ArcEnd: Single): Boolean; // @addr $4C44F4
+function PushPointOutsideCircleBand(Point: TPointF; Radius: Single; Margin: Single): TPointF; // @addr $4C45F4 @note "Within Margin of Radius, scales Point to Radius+Margin; otherwise returns Point."
+function RotatePointQuarterTurn(Center: TPointF; Point: TPointF): TPointF; // @addr $4C4664
+function IntersectLines(A1: TPointF; A2: TPointF; B1: TPointF; B2: TPointF; out Intersection: TPointF): Boolean; // @addr $4C469C
+function SegmentIntersectsRectEdges(StartPoint: TPointF; EndPoint: TPointF; TopLeft: TPointF; BottomRight: TPointF; out Intersection: TPointF): Boolean; // @addr $4C477C @note "Tests top, bottom, left, then right; returns the first edge hit, not the nearest. Corners must be ordered."
+function SegmentCrossesOriginCircle(StartPoint: TPointF; EndPoint: TPointF; Radius: Single): Boolean; // @addr $4C4954 @note "Requires both endpoints outside and segment length at least the start's distance from the origin."
+function RayIntersectsOriginCircle(StartPoint: TPointF; ThroughPoint: TPointF; out Intersection: TPointF; Radius: Single): Boolean; // @addr $4C4A30 @note "Normalizes the ray direction, rejects tangencies, and returns whether the selected intersection is ahead of StartPoint. No segment-length bound."
+function CalculateTangentArcOffset(StartPoint: TPointF; EndPoint: TPointF; Heading: Double; Angle: Double): Double; // @addr $4C4B84 @note "Returns sin(Angle) times the radius of the circle through the endpoints tangent to Heading at StartPoint; angles are degrees."
+procedure CircleTangentPoints(Point: TPointF; Radius: Single; out LeftPoint: TPointF; out RightPoint: TPointF); // @addr $4C4CA4
+function PointBehindHeading(Origin: TPointF; Heading: Double; Distance: Double; Seed: Cardinal): TPointF; // @addr $4C4D54 @note "Seed selects a heading offset in [90,269] degrees without advancing."
+function FactorialProduct(Bound: Double): Extended; // @addr $4C4DD4 Multiplies Double factors 2, 3, ... up to Bound into an Extended accumulator.
+function PointDistanceSquared(PointA: TPointF; PointB: TPointF): Single; // @addr $4C4E40
+function PointDistance(PointA: TPointF; PointB: TPointF): Double; // @addr $4C4E90
+function IntegerPointDistancePlusOne(PointA: TPoint; PointB: TPoint): Integer; // @addr $4C4EE0
+function ReadByteValue(var Value): Byte; // @addr $4C4F30 @note "Reads the first byte of an ordinal field."
+procedure WriteByteValue(Value: Byte; var Destination); // @addr $4C4F34 @note "Writes the first byte of an ordinal field."
+function RemapClamped(Value: Double; InMin: Double; InMax: Double; OutMin: Double; OutMax: Double): Double; // @addr $4C4F38
+// A second native copy has identical instructions; its original name is unknown.
+function RemapClampedAlternate(Value: Double; InMin: Double; InMax: Double; OutMin: Double; OutMax: Double): Double; // @addr $4C4F98
 // Original unit ownership of this formatting family (aMyFunction/MessageText) is unresolved.
 // ColorTag is a complete opening tag; empty disables coloring. Replacements are
 // case-sensitive and append </color> even when the replacement text is empty.
-procedure ReplaceTextToken(var Text: WideString; Token, Replacement, ColorTag: WideString); // @addr $4C4FF8
-function ReplaceColoredToken(Text, Token, Replacement, ColorTag: WideString): WideString; // @addr $4C50BC
-function FormatText1(Text, ColorTag, Token, Replacement: WideString): WideString; // @addr $4C5178
+procedure ReplaceTextToken(var Text: WideString; Token: WideString; Replacement: WideString; ColorTag: WideString); // @addr $4C4FF8
+function ReplaceColoredToken(Text: WideString; Token: WideString; Replacement: WideString; ColorTag: WideString): WideString; // @addr $4C50BC
+function FormatText1(Text: WideString; ColorTag: WideString; Token: WideString; Replacement: WideString): WideString; // @addr $4C5178
 // Multiple replacements run in order, including matches in text inserted earlier.
-function FormatText2(Text, ColorTag, Token1, Replacement1, Token2, Replacement2: WideString): WideString; // @addr $4C5234
-function FormatText3(Text, ColorTag, Token1, Replacement1, Token2, Replacement2, Token3, Replacement3: WideString): WideString; // @addr $4C5338
-function WrapTextInColor(Text, ColorTag: WideString): WideString; // @addr $4C5478 @note "An empty color tag leaves Text unchanged."
+function FormatText2(Text: WideString; ColorTag: WideString; Token1: WideString; Replacement1: WideString; Token2: WideString; Replacement2: WideString): WideString; // @addr $4C5234
+function FormatText3(Text: WideString; ColorTag: WideString; Token1: WideString; Replacement1: WideString; Token2: WideString; Replacement2: WideString; Token3: WideString; Replacement3: WideString): WideString; // @addr $4C5338
+function WrapTextInColor(Text: WideString; ColorTag: WideString): WideString; // @addr $4C5478 @note "An empty color tag leaves Text unchanged."
+function IncrementWrapped(var Value: Integer; Minimum: Integer; Maximum: Integer): Integer; // @addr $4C5514 @note "Increments Value, or resets it to Minimum when Value + 1 exceeds Maximum; returns the updated value."
+function DecrementWrappedValue(Value: Integer; Minimum: Integer; Maximum: Integer): Integer; // @addr $4C5528 Returns a decremented value, wrapping below Minimum to Maximum. Value is passed by value.
 
-function DecrementWrappedValue(Value, Minimum, Maximum: Integer): Integer; // @addr $4C5528 Returns a decremented value, wrapping below Minimum to Maximum. Value is passed by value.
-function IncrementWrapped(var Value: Integer; Minimum, Maximum: Integer): Integer; // @addr $4C5514 @note "Increments Value, or resets it to Minimum when Value + 1 exceeds Maximum; returns the updated value."
-
-function FractionalQuotient(Numerator, Denominator: Integer): Double; // @addr $4C41C8
-function PointFromRadiusAngle(Radius, Angle: Single): TPointF; // @addr $4C4218 @note "Angle is in radians, measured from the positive X axis."
-function OffsetPointByRadiusAngle(Origin: TPointF; Radius, Angle: Single): TPointF; // @addr $4C4238
-function RotateAndTranslatePoint(Point, Translation: TPointF; Angle: Single): TPointF; // @addr $4C4270
-function HeadingDegreesToByte(Angle: Double): Byte; // @addr $4C42FC
-function ByteToHeadingDegrees(Angle: Byte): Double; // @addr $4C4320
-function HeadingWithinArc(ArcStart, Heading, ArcEnd: Single): Boolean; // @addr $4C44F4
-function RotatePointQuarterTurn(Center, Point: TPointF): TPointF; // @addr $4C4664
-function IntersectLines(A1, A2, B1, B2: TPointF; out Intersection: TPointF): Boolean; // @addr $4C469C
-function CalculateTangentArcOffset(StartPoint, EndPoint: TPointF; Heading, Angle: Double): Double; // @addr $4C4B84 @note "Returns sin(Angle) times the radius of the circle through the endpoints tangent to Heading at StartPoint; angles are degrees."
-procedure CircleTangentPoints(Point: TPointF; Radius: Single; out LeftPoint, RightPoint: TPointF); // @addr $4C4CA4
-function PointBehindHeading(Origin: TPointF; Heading, Distance: Double; Seed: Cardinal): TPointF; // @addr $4C4D54 @note "Seed selects a heading offset in [90,269] degrees without advancing."
-function IntegerPointDistancePlusOne(PointA, PointB: TPoint): Integer; // @addr $4C4EE0
-
-const
-  PolarDegreesToRadians: Single = 0.01745329238474369049; // @addr $61840C
-
-function SegmentIntersectsRectEdges(StartPoint, EndPoint, TopLeft, BottomRight: TPointF; out Intersection: TPointF): Boolean; // @addr $4C477C @note "Tests top, bottom, left, then right; returns the first edge hit, not the nearest. Corners must be ordered."
-
-// A second native copy has identical instructions; its original name is unknown.
-function RemapClampedAlternate(Value, InMin, InMax, OutMin, OutMax: Double): Double; // @addr $4C4F98
-
-function ReadByteValue(var Value): Byte; // @addr $4C4F30 @note "Reads the first byte of an ordinal field."
-procedure WriteByteValue(Value: Byte; var Destination); // @addr $4C4F34 @note "Writes the first byte of an ordinal field."
-
-function PushPointOutsideCircleBand(Point: TPointF; Radius, Margin: Single): TPointF; // @addr $4C45F4 @note "Within Margin of Radius, scales Point to Radius+Margin; otherwise returns Point."
-
-function SegmentCrossesOriginCircle(StartPoint, EndPoint: TPointF; Radius: Single): Boolean; // @addr $4C4954 @note "Requires both endpoints outside and segment length at least the start's distance from the origin."
-
-function RayIntersectsOriginCircle(StartPoint, ThroughPoint: TPointF; out Intersection: TPointF; Radius: Single): Boolean; // @addr $4C4A30 @note "Normalizes the ray direction, rejects tangencies, and returns whether the selected intersection is ahead of StartPoint. No segment-length bound."
+{$IFDEF DECOMP_METADATA}
+type
+  TPolarRadiansPoint = packed record // @size $10
+    AngleRadians: Double; // @offset $00
+    Radius: Double; // @offset $08
+  end;
+{$ENDIF}
 
 implementation
 

@@ -3,10 +3,12 @@ unit fGameLoad;
 // Save loading and asset preloading run separately; the displayed progress advances gradually.
 interface
 uses GI_MessageLoop, EC_Thread;
+
 type
   TThreadGameLoad = class(TThreadEC) // @size $30
   public
     Succeeded: Boolean; // @offset $2C
+    Gap2D: array[0..2] of Byte; { @offset 45 }
     procedure Execute; override; // @addr $54F400
   end;
   TfGameLoad = class(TMessageLoopGI) // @size $C8
@@ -17,6 +19,7 @@ type
     TargetProgress: Single; // @offset $BC
     DisplayedProgress: Single; // @offset $C0
     LoadingComplete: Boolean; // @offset $C4
+    GapC5: array[0..2] of Byte; { @offset 197 }
     procedure OnOpen; override; // @addr $54F418
     procedure OnClose; override; // @addr $54F578
     function IsLoading: Boolean; // @addr $54F71C
@@ -24,11 +27,11 @@ type
     procedure SetProgress(Progress: Single); // @addr $54F9B4
     procedure SelectMusic; override; // @addr $54FA9C
   end;
+
 implementation
 // @unit-initialization $54FAD0
 // @unit-finalization $54FAA0
-uses Classes, Math, GR_Main, GR_Music, GI_Main, GI_Image, GI_MessageBox,
-  Globals, GlobalsV, aSaveLoad, aConst, aPlayer, aShip, aPlanet, aGalaxy, fLoad, fStarMap;
+uses Classes, Math, GR_Main, GR_Music, GI_Main, GI_Image, GI_MessageBox, Globals, GlobalsV, aSaveLoad, aConst, aPlayer, aShip, aPlanet, aGalaxy, fLoad, fStarMap;
 
 { @routine $54F400 TThreadGameLoad_Execute }
 procedure TThreadGameLoad.Execute;

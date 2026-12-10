@@ -3,7 +3,9 @@ unit ThreadCalc;
 // Turn worker and synchronous entry points. Exceptions are logged and swallowed.
 interface
 uses EC_Thread;
+
 type
+  {$Z4}
   TTurnCalculationJob = (tcjGalaxy = 1, tcjPlayerStar = 2, tcjPreparePlayerStar = 3); // @size $04
   TThreadCalc = class(TThreadEC) // @size $30
   public
@@ -17,12 +19,13 @@ function IsTurnCalculationRunning: Boolean; // @addr $5E242C
 procedure WaitForTurnCalculation; // @addr $5E2448
 procedure ProcessGalaxyTurnSynchronously; // @addr $5E2728
 procedure ProcessPlayerStarTurnSynchronously; // @addr $5E27A4
+
 implementation
 
 // @unit-initialization $5E2918
 // @unit-finalization $5E28E8
 
-uses Globals, Windows, MMSystem, GR_Main, aGalaxy, aPlayer, aRanger, aCalc;
+uses SysUtils, aConst, aShip, Globals, Windows, MMSystem, GR_Main, aGalaxy, aPlayer, aRanger, aCalc;
 
 { @routine $5E23D8 StartGalaxyTurnCalculation }
 procedure StartGalaxyTurnCalculation;

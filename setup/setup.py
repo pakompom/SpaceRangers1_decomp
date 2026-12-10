@@ -14,7 +14,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / ".local"
-INPUTS = json.loads((ROOT / "toolchain/inputs.json").read_text())
+INPUTS = json.loads((ROOT / "setup/inputs.json").read_text())
 
 
 def sha256(path):
@@ -90,10 +90,9 @@ def compiler(directory):
         if source.resolve() != destination.resolve():
             shutil.copy2(source, destination)
     selected = {name.lower() for name in spec["files"]}
-    unused = [path for path in target.rglob("*") if path.is_file()
-              and str(path.relative_to(target)).lower() not in selected]
-    if unused:
-        run("trash", *unused)
+    for path in target.rglob("*"):
+        if path.is_file() and str(path.relative_to(target)).lower() not in selected:
+            path.unlink()
     return target
 
 
@@ -101,6 +100,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler-dir", type=Path, help="Existing Delphi 7 root containing bin/ and lib/; verified and copied locally")
     args = parser.parse_args()
+    shared = Path(os.environ.get("PASMATCH_HOME", ROOT / "pasmatch")).resolve()
+    if not (shared / "Cargo.toml").is_file():
+        parser.error("Initialize toolchain with git submodule update --init, or set PASMATCH_HOME")
     LOCAL.mkdir(exist_ok=True)
     python = LOCAL / "python/bin/python3"
     if Path(sys.prefix).resolve() != python.parent.parent.resolve():
@@ -119,9 +121,9 @@ def main():
         with tarfile.open(wine) as archive:
             archive.extractall(destination, filter="data")
     compiler(args.compiler_dir.resolve() if args.compiler_dir else None)
-    run(python, ROOT / "toolchain/delphi/prepare.py")
-    run("cargo", "build", "--locked", "--release", "--bin", "decomp")
-    print("Toolchain ready. Run ./decomp verify", flush=True)
+    run(python, ROOT / "setup/delphi/prepare.py")
+    run("cargo", "build", "--manifest-path", shared / "Cargo.toml", "--locked", "--release", "--bin", "pasmatch")
+    print("Toolchain ready. Run ./pasmatch/pasmatch verify", flush=True)
 
 
 if __name__ == "__main__":

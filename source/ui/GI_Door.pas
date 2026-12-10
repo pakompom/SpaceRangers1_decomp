@@ -9,6 +9,7 @@ type
   TDoorGI = class(TObjectGI) // @size $118
   public
     procedure Clear; override; // @addr $482648 Native empty override.
+  public
     Image: TgaiGI; // @offset $100
     FrameStep: Integer; // @offset $104
     StepTimer: TCallbackTimerIdGI; // @offset $108
@@ -37,7 +38,7 @@ implementation
 // @unit-initialization $482A3C
 // @unit-finalization $482A0C
 
-uses EC_OKGF, SysUtils, GI_Main;
+uses GR_Main, EC_OKGF, SysUtils, GI_Main;
 
 { @routine $4825BC TDoorGI_Create }
 constructor TDoorGI.Create(Owner: TObjectGI);

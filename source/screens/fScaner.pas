@@ -2,8 +2,8 @@ unit fScaner;
 // Unit bracket (inferred): CODE 0x0057E79C..0x0058330B; inclusive evidence, not full bounds.
 // Scanner: native VMT $57E7E8; portraits, skills, awards, cargo and item hints.
 interface
-uses GI_MessageLoop, GI_GraphBuf, GI_GraphButton, GI_Window, GI_Label, GI_Image,
-  Types, aShip, aNormalShip, aItem;
+uses aConst, GI_MessageLoop, GI_GraphBuf, GI_GraphButton, GI_Window, GI_Label, GI_Image, Types, aShip, aNormalShip, aItem;
+
 type
   TfScaner = class(TMessageLoopGI) // @size $F0
   public
@@ -51,13 +51,13 @@ type
     procedure HideItemInfo(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $582328
     procedure RewardsMouseMove(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $5801E0
   end;
+
 implementation
 
 // @unit-initialization $5832F8
 // @unit-finalization $583218
 
-uses Classes, SysUtils, Math, Windows, EC_Struct, GR_Main, GR_gi, GR_GraphBuf, GI_Zone,
-  Globals, GlobalsV, aConst, aMyFunction, aPlayer, fShip2, aTranclucator, EC_Str, aRanger, aWarrior, aPirate, aTransport, aKling, GI_gai;
+uses GI_GI, GI_Main, Classes, SysUtils, Math, Windows, EC_Struct, GR_Main, GR_gi, GR_GraphBuf, GI_Zone, Globals, GlobalsV, aMyFunction, aPlayer, fShip2, aTranclucator, EC_Str, aRanger, aWarrior, aPirate, aTransport, aKling, GI_GAI;
 
 { @routine $57E824 TfScaner_InitializeLayout }
 procedure TfScaner.InitializeLayout;

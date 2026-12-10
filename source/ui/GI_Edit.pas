@@ -6,8 +6,6 @@ interface
 uses Classes, EC_BlockPar, EC_CacheBitmap, EC_CacheFont, GI_Main, GI_MessageLoop, Types;
 
 type
-  TEditAcceptCharEventGI = function(Sender: TObjectGI; Character: WideChar): Boolean of object;
-
   TEditGI = class(TObjectGI) // @size $144
   public
     FontCache: TCFontControlEC; // @offset $100
@@ -25,7 +23,7 @@ type
     ChangedCallback: TObjectNotifyEventGI; // @offset $130
     FocusLostCallback: TObjectNotifyEventGI; // @offset $138
     ClearFocusOnEnter: Boolean; // @offset $140
-
+    Gap141: array[0..2] of Byte; { @offset 321 }
     constructor Create(Owner: TObjectGI); // @addr $486E50
     destructor Destroy; override; // @addr $486F40
     procedure Clear; override; // @addr $486F8C
@@ -45,6 +43,11 @@ type
     procedure Draw(ClipRect: TRect); override; // @addr $488310
     procedure QueueImageLoad(PendingLoads: TList); override; // @addr $4886C8
   end;
+
+{$IFDEF DECOMP_METADATA}
+type
+  TEditAcceptCharEventGI = function(Sender: TObjectGI; Character: WideChar): Boolean of object;
+{$ENDIF}
 
 implementation
 

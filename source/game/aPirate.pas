@@ -2,12 +2,13 @@ unit aPirate;
 // Unit bracket (inferred): CODE 0x0058F2E4..0x00592DA7; inclusive evidence, not full bounds.
 // Pirate ship; native VMT $58F330.
 interface
-uses aNormalShip, aShip, aPlanet, aGalaxy, EC_Buf;
+uses aConst, aNormalShip, aShip, aPlanet, aGalaxy, EC_Buf;
+
 type
-  TPirate = class(TNormalShip) // @size $1D4 @methodorder source
+  TPirate = class(TNormalShip) // @size $1D4
   public
     PrisonTermRemaining: Byte; // @offset $1D0 Days, saved as one byte; ProcessImprisonment $59101C.
-
+    Gap1D1: array[0..2] of Byte; { @offset 465 }
     destructor Destroy; override; // @addr $58F3D0
     procedure InitGenerated(Planet: TPlanet; InitialMoney: Integer); // @addr $58F408
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $58F910
@@ -56,12 +57,13 @@ type
     function BuildPartnershipOfferResponse(OtherShip: TShip; var Response: WideString; PaymentAmount: Integer): Boolean; override; // @addr $592B64
     procedure TrainSkillsAutomatically; override; // @addr $592BA8
   end;
+
 implementation
 
 // @unit-initialization $592DA0
 // @unit-finalization $592D70
 
-uses Classes, SysUtils, Math, aConst, aMyFunction, aItem, aRanger, Globals, GR_Main, SE_Ship2, aTranclucator, aGroup, aAsteroid, aPlayer;
+uses Classes, SysUtils, Math, aMyFunction, aItem, aRanger, Globals, GR_Main, SE_Ship2, aTranclucator, aGroup, aAsteroid, aPlayer;
 
 { @routine $58F3D0 TPirate_Destroy }
 destructor TPirate.Destroy;

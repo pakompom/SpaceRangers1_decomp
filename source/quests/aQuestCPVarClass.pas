@@ -14,7 +14,7 @@ type
     Range: TQuestCPDiapazone; // @offset $04  Owned for every ValueKind.
     FloatValue: Extended; // @offset $08
     ValueKind: TCPValueKind; // @offset $12
-
+    Gap13: array[0..0] of Byte; { @offset 19 }
     constructor Create; // @addr $4D63E0
     destructor Destroy; override; // @addr $4D642C
     procedure Reset; // @addr $4D6464 @note "Resets to floating zero; retains the range object."

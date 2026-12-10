@@ -3,7 +3,9 @@ unit fStarMap;
 // Star-map backgrounds, camera, path overlays and animation ownership.
 interface
 uses aEFilm, SE_Space, GI_GraphButton, GI_Panel, GI_MessageLoop, GI_StarField, GI_SpaceImg, Types, EC_Struct, aAsteroid, fPanelMain, aShip, GI_Window, GI_Label, GI_SpaceCircle, GI_Circle, GI_Image;
+
 type
+  {$Z4}
   TStarMapPathKind = (smpNone, smpAsteroid, smpShip); // @size $04
   TStarMapReservedEntry = packed record // @size $08 Anonymous array RTTI $565708/$56572C; element meaning unresolved.
     Data: array[0..7] of Byte; // @offset $00
@@ -41,6 +43,7 @@ type
     procedure MapLeftButtonDown(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $569A94
     procedure MapRightButtonDown(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $56A7DC
     procedure MapMouseMove(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $56AA00
+  public
     PanelController: TfPanelMain; // @offset $B0 Owned, created at $5657EC and freed at $565880.
     Mode: Byte; // @offset $B4 2 while playing the turn film.
     ResumeMode: Byte; // @offset $B5 Conversation exit schedules native resume mode 3.
@@ -56,6 +59,7 @@ type
     ScannerSelectionActive: Boolean; // @offset $D0
     TalkSelectionActive: Boolean; // @offset $D1
     SelectedWeapons: array[0..4] of Boolean; // @offset $D2
+    GapD7: array[0..4] of Byte; { @offset 215 }
     MinimapPathKind: TStarMapPathKind; // @offset $DC 0 none, 1 asteroid, 2 ship.
     function FindObjectAtCursor: TObject; // @addr $568E14
     procedure RefreshActionRanges; // @addr $56EE50
@@ -65,12 +69,14 @@ type
     procedure UpdateActionCursor; // @addr $56F728
     procedure PartnerClicked(Sender: TObjectGI); // @addr $5688EC
     procedure CenterOnPlayer(Sender: TObjectGI); // @addr $56EA24
+  public
     PathAsteroid: TAsteroid; // @offset $E0 ClearAsteroidPath clears the reference and controls tagged 101.
     FilmFrameTimer: TCallbackTimerIdGI; // @offset $E4
     FilmStepIndex: Integer; // @offset $E8
     NextFilmCommand: PEFilmCommand; // @offset $EC
     FilmProgressTimer: TCallbackTimerIdGI; // @offset $F0
     procedure FilmMouseMove(Sender: TObjectGI; KeyState: Cardinal; Point: TPoint); // @addr $571224
+  public
     ContinueTurnCalculation: Boolean; // @offset $F4
     BreakRequested: Boolean; // @offset $F5
     BreakOnNextFilm: Boolean; // @offset $F6
@@ -83,6 +89,7 @@ type
     FilmCameraTargetUntilStep: Integer; // @offset $114
     FilmCameraEventIndex: Integer; // @offset $118
     procedure ShowObjectInfo(Obj: TObject); // @addr $56AE00
+  public
     FilmCameraTargetKind: Integer; // @offset $11C
     FilmCameraShakeAngle: Single; // @offset $120
     FilmCameraShakeOffset: TPointF; // @offset $124
@@ -91,6 +98,7 @@ type
     ReservedEntries1: array of TStarMapReservedEntry; // @offset $134 Allocated with 250 entries.
     ReservedEntries2: array of TStarMapReservedEntry; // @offset $138 Allocated with 250 entries.
     ReservedFilmState13C: Integer; // @offset $13C Cleared on film start/restart; meaning unresolved.
+    Gap140: array[0..3] of Byte; { @offset 320 }
     TrailingEffectSteps: Integer; // @offset $144
     DisplayedFilmObject: TObjectSE; // @offset $148 Cached scene object from the turn film.
     MapControls: TPanelGI; // @offset $14C Lazily resolved MainPanel in SetMapCenter.
@@ -114,6 +122,7 @@ type
     procedure AdvanceFilmFrame(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $5708E0
     procedure UpdateTurnCalculation(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $570A04
     procedure BreakTurnClicked(Sender: TObjectGI); // @addr $570A7C
+  public
     ShipInfoPanel: TPanelGI; // @offset $160
     PlanetInfoPanel: TPanelGI; // @offset $164
     StarInfoWindow: TPanelGI; // @offset $168
@@ -127,6 +136,7 @@ type
     procedure CenterFilmShipClicked(Sender: TObjectGI); // @addr $571210
     procedure RefreshFilmObjectInfoAtCursor; // @addr $5712CC Native cursor lookup also updates the information panel.
     procedure ShowFilmObjectInfo(Obj: TObjectSE; ObjectId: Cardinal); // @addr $571598
+  public
     WeaponImages: array[0..4] of TImageGI; // @offset $194
     AllWeaponsButton: TGraphButtonGI; // @offset $1A8
     HideWeaponPanelButton: TGraphButtonGI; // @offset $1AC
@@ -142,6 +152,7 @@ type
     procedure AddMapAnimation(Position: TPointF; ImagePath: WideString; DelayMs: Integer); // @addr $568CB0
     procedure ClearMapAnimations; // @addr $568DC8
     procedure MapAnimationFinished(Sender: TObjectGI); // @addr $568DFC
+  public
     ScannerButton: TGraphButtonGI; // @offset $1B0
     TalkButton: TGraphButtonGI; // @offset $1B4
     TurnFilmButton: TGraphButtonGI; // @offset $1B8
@@ -156,7 +167,7 @@ implementation
 // @unit-initialization $574C14
 // @unit-finalization $574BE4
 
-uses Globals, GlobalsV, SE_Process, SE_Space, aGalaxy, aMyFunction, GR_Main, GI_MultiImage, GI_GAI, Classes, GI_Image, GI_Label, aPath, aPlayer, aRanger, aPlanet, EC_Mem, SysUtils, Math, aItem, aConst, aRuins, SE_Hole, SE_Asteroid, SE_Planet, SE_Star, SE_Ship2, SE_Ruins, GI_GraphBuf, EC_Str, GR_gi, fShip2, aEObjInfo, SE_Container, aCalc, GR_Music, aKling, aEFilmEnd, Windows, fLoad, GR_Sound, GI_Main, fSaveManager, aSaveLoad, GI_MessageBox, GI_StarFieldImg, GR_Rect, ThreadCalc;
+uses GI_GI, SE_Weapon, Globals, GlobalsV, SE_Process, aGalaxy, aMyFunction, GR_Main, GI_MultiImage, GI_GAI, Classes, aPath, aPlayer, aRanger, aPlanet, EC_Mem, SysUtils, Math, aItem, aConst, aRuins, SE_Hole, SE_Asteroid, SE_Planet, SE_Star, SE_Ship2, SE_Ruins, GI_GraphBuf, EC_Str, GR_gi, fShip2, aEObjInfo, SE_Container, aCalc, GR_Music, aKling, aEFilmEnd, Windows, fLoad, GR_Sound, GI_Main, fSaveManager, aSaveLoad, GI_MessageBox, GI_StarFieldImg, GR_Rect, ThreadCalc;
 
 var
   FilmCameraLookAheadSteps: Integer = 30; // @addr $618780

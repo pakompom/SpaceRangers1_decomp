@@ -1,12 +1,13 @@
 unit aTransport;
 // Unit bracket (inferred): CODE 0x005942CC..0x00597CCF; inclusive evidence, not full bounds.
 interface
-uses aNormalShip, aShip, aPlanet, aGalaxy, EC_Buf;
+uses aConst, aNormalShip, aShip, aPlanet, aGalaxy, EC_Buf;
+
 type
-  TTransport = class(TNormalShip) // @size $1D4 @methodorder source Native VMT $5942CC.
+  TTransport = class(TNormalShip) // @size $1D4 Native VMT $5942CC.
   public
     TransportType: TTransportType; // @offset $1D0 Save/load $5949A8/$5949D0; name and cargo policy consumers.
-
+    Gap1D1: array[0..2] of Byte; { @offset 465 }
     destructor Destroy; override; // @addr $5943BC
     procedure InitGenerated(Planet: TPlanet; InitialMoney: Integer; SubType: TTransportType); // @addr $5943F4
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5949A8
@@ -54,12 +55,13 @@ type
     function BuildPartnershipOfferResponse(OtherShip: TShip; var Response: WideString; PaymentAmount: Integer): Boolean; override; // @addr $597758
     procedure TrainSkillsAutomatically; override; // @addr $59779C
   end;
+
 implementation
 
 // @unit-initialization $597CC8
 // @unit-finalization $597C98
 
-uses Classes, aItem, aMyFunction, aConst, aRanger, aPlayer, aTranclucator, GlobalsV, Globals, Math, GR_Main, SE_Ship2, EC_Struct, aAsteroid;
+uses Classes, aItem, aMyFunction, aRanger, aPlayer, aTranclucator, GlobalsV, Globals, Math, GR_Main, SE_Ship2, EC_Struct, aAsteroid;
 
 { @routine $5943BC TTransport_Destroy }
 destructor TTransport.Destroy;

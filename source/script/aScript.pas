@@ -3,7 +3,7 @@ unit aScript;
 
 interface
 
-uses Classes, EC_BlockPar, EC_Buf, EC_Ether, EC_Expression, EC_Str, EC_Struct, EC_Thread, Windows, aGalaxy, aItem, aMyFunction, aPlanet, aShip, Globals;
+uses aConst, Classes, EC_BlockPar, EC_Buf, EC_Ether, EC_Expression, EC_Str, EC_Struct, EC_Thread, Windows, aGalaxy, aItem, aMyFunction, aPlanet, aShip, Globals;
 
 const
   // Serialized PlaceKind IDs, decoded by TScriptPlace.GetPoint ($5375F8)
@@ -25,23 +25,21 @@ const
   sskNormalAI = 5;
 
 type
-
+  TScript = class;
+  TScriptConstellation = class;
+  TScriptDialog = class;
+  TScriptDialogAnswer = class;
+  TScriptDialogMsg = class;
+  TScriptGroup = class;
+  TScriptItem = class;
+  TScriptPlace = class;
+  TScriptShip = class;
+  TScriptStar = class;
+  TScriptState = class;
+  PScriptPlanetBinding = ^TScriptPlanet;
+  PScriptShipRequirement = ^TScriptShipOtb;
   TScriptEconomyMask = set of TPlanetEconomy; // @size $01
   TScriptGovernmentMask = set of TPlanetGovernment; // @size $01
-
-  TScriptStar = class;
-  TScriptConstellation = class;
-  TScriptShip = class;
-  TScriptPlace = class;
-  TScriptItem = class;
-  TScriptGroup = class;
-  TScriptState = class;
-  TScriptDialog = class;
-  TScriptDialogMsg = class;
-  TScriptDialogAnswer = class;
-  TScript = class;
-
-  PScriptStarConstraint = ^TScriptStarConstraint;
   TScriptStarConstraint = packed record // @size $20
     OtherStar: TScriptStar; // @offset $00
     RelativeBearingDegrees: Integer; // @offset $04
@@ -51,10 +49,8 @@ type
     ConstraintValue14: Integer; // @offset $14
     MaxBearingDeviationPercent: Integer; // @offset $18
     RequireBlackHole: Boolean; // @offset $1C
+    Gap1D: array[0..2] of Byte; { @offset 29 }
   end;
-
-  PScriptPlanetBinding = ^TScriptPlanet;
-  PScriptShipRequirement = ^TScriptShipOtb;
 
   TScriptGroupRelation = packed record // @size $18
     Group1: Integer; // @offset $00
@@ -136,6 +132,7 @@ type
     EndState: Boolean; // @offset $24
     Hit: Boolean; // @offset $25
     HitPlayer: Boolean; // @offset $26
+    Gap27: array[0..0] of Byte; { @offset 39 }
     function GetGroup: TScriptGroup; // @addr $537584
 
     constructor Create; // @addr $537510
@@ -161,7 +158,7 @@ type
     constructor Create; // @addr $537598
     destructor Destroy; override; // @addr $5375D0
   end;
-
+  {$Z4}
   TScriptItemKind = (sikEquipment = 0, sikWeapon = 1, sikGoods = 2, sikArtefact = 3, sikUselessItem = 4, sikNone = 5); // @size $04
   TScriptItem = class(TObjectEx) // @size $2C
   public
@@ -308,7 +305,7 @@ type
     procedure ChangeState(Binding: TScriptShip; StateIndex: Integer); // @addr $5387A8
     procedure SetPlanetRelation(Group: Integer; Planet: TPlanet; Level: TRelationLevel); // @addr $5388D0
     procedure BuildDialogAnswer(Index: Integer); // @addr $538594
-    procedure SetGroupRelation(SourceGroup, TargetGroup: Integer; Level: TRelationLevel); // @addr $53881C
+    procedure SetGroupRelation(SourceGroup: Integer; TargetGroup: Integer; Level: TRelationLevel); // @addr $53881C
     function TryBindStars(StarIndex: Integer): Boolean; // @addr $538938 @note "Recursively assigns remaining stars and their planets; earlier star bindings must already exist."
     function LoadFromBuffer(Buffer: TBufEC; AnchorStar: TStar; FirstPlanet: TPlanet; CreateObjects: Boolean): Boolean; // @addr $53935C @note "Accepts script-definition versions 5 through 8."
     function LoadFromFile(FileName: WideString; AnchorStar: TStar; FirstPlanet: TPlanet; CreateObjects: Boolean): Boolean; // @addr $53C6E0
@@ -320,6 +317,21 @@ type
     destructor Destroy; override; // @addr $537D7C
   end;
 
+var
+  CurrentScript: TScript; // @addr $61CF90
+  ScriptFunctionScope: TVarArrayEC; // @addr $61CF94
+  ScriptProcess: TCodeProcessEC; // @addr $61CF98
+
+procedure InitializeScriptEngine; // @addr $536318
+procedure FinalizeScriptEngine; // @addr $536358
+procedure RunStarTransitionScript(Star: TStar; Takeoff: Integer); // @addr $536390
+function TryStartScriptByName(AnchorStar: TStar; AnchorPlanet: TPlanet; Name: WideString): Boolean; // @addr $536474
+function TryStartScriptInstanceFromTemplate(AnchorStar: TStar; AnchorPlanet: TPlanet; TemplateIndex: Integer): Boolean; // @addr $5364D8
+
+procedure CompileScriptTemplateCondition(TemplateIndex: Integer); // @addr $536598
+function IsStarProtectedByScript(Star: TStar): Boolean; // @addr $5367DC
+
+function ScriptDefinitionBit(Value: Cardinal; BitIndex: Integer): Boolean; // @addr $53685C
 function DecodeScriptRaceMask(Value: Cardinal): TRaceSet; // @addr $536864
 function DecodeScriptOwnerMask(Value: Cardinal): TOwnerSet; // @addr $536924
 function DecodeScriptEconomyMask(Value: Cardinal): TScriptEconomyMask; // @addr $536A4C
@@ -330,30 +342,17 @@ function DecodeScriptRelationLevel(Value: Cardinal): TRelationLevel; // @addr $5
 function ScriptShipMatchesType(Ship: TShip; ShipTypeMask: THullShipTypeMask; StationNames: WideString): Boolean; // @addr $536DA0
 function CollectScriptCandidateShips(Star: TStar): TList; // @addr $536F18
 function FindScriptGroupCandidate(Candidates: TList; Group: TScriptGroup): TShip; // @addr $5371A0
-var
-  CurrentScript: TScript; // @addr $61CF90
-  ScriptFunctionScope: TVarArrayEC; // @addr $61CF94
-  ScriptProcess: TCodeProcessEC; // @addr $61CF98
-
-procedure InitializeScriptEngine; // @addr $536318
-procedure FinalizeScriptEngine; // @addr $536358
-function IsStarProtectedByScript(Star: TStar): Boolean; // @addr $5367DC
-
-function ScriptDefinitionBit(Value: Cardinal; BitIndex: Integer): Boolean; // @addr $53685C
-
 function GetScriptShipBindingForContext(Ship: TShip; Script: TScript): TScriptShip; // @addr $5373A4
 
-function TryStartScriptByName(AnchorStar: TStar; AnchorPlanet: TPlanet; Name: WideString): Boolean; // @addr $536474
-function TryStartScriptInstanceFromTemplate(AnchorStar: TStar; AnchorPlanet: TPlanet; TemplateIndex: Integer): Boolean; // @addr $5364D8
-
-procedure CompileScriptTemplateCondition(TemplateIndex: Integer); // @addr $536598
-
-procedure RunStarTransitionScript(Star: TStar; Takeoff: Integer); // @addr $536390
+{$IFDEF DECOMP_METADATA}
+type
+  PScriptStarConstraint = ^TScriptStarConstraint;
+{$ENDIF}
 
 implementation
 // @unit-initialization $53D1F8
 // @unit-finalization $53D1C8
-uses aRuins, aKling, EC_Cache, SysUtils, EC_CacheBuf, aConst, GR_Main, Math, GI_MessageLoop, aTranclucator, aRanger, aPlayer, aGalaxy, aShip, aItem, aWarrior, aScriptFun, GlobalsV;
+uses aRuins, aKling, EC_Cache, SysUtils, EC_CacheBuf, GR_Main, Math, GI_MessageLoop, aTranclucator, aRanger, aPlayer, aWarrior, aScriptFun, GlobalsV;
 
 { @routine $536318 InitializeScriptEngine }
 procedure InitializeScriptEngine;

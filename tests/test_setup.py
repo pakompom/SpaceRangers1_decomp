@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
-spec = importlib.util.spec_from_file_location("decomp_setup", Path(__file__).resolve().parents[1] / "toolchain/setup.py")
+spec = importlib.util.spec_from_file_location("decomp_setup", Path(__file__).resolve().parents[1] / "setup/setup.py")
 setup = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(setup)
 
@@ -42,7 +42,7 @@ class CompilerInputs(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "Missing Delphi test input"):
                     setup.compiler(Path(directory))
 
-    def test_only_selected_files_are_copied_and_stale_files_are_trashed(self):
+    def test_only_selected_files_are_copied_and_stale_files_are_removed(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             original = root / "original"
@@ -57,7 +57,8 @@ class CompilerInputs(unittest.TestCase):
             with (patch.object(setup, "LOCAL", root / "local"),
                   patch.object(setup, "INPUTS", inputs), patch.object(setup, "run") as run):
                 self.assertEqual(setup.compiler(original), target)
-                run.assert_called_once_with("trash", target / "bin/DCC70.DLL")
+                run.assert_not_called()
+                self.assertFalse((target / "bin/DCC70.DLL").exists())
                 self.assertTrue((original / "bin/DCC70.DLL").exists())
                 (original / "bin/DCC32.EXE").write_bytes(b"altered")
                 run.reset_mock()

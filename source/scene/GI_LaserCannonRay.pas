@@ -12,8 +12,10 @@ type
     Color: Word; // @offset $10
     SavedPixel1: Word; // @offset $12
     Alpha: Byte; // @offset $14
+    Gap15: array[0..2] of Byte; { @offset 21 }
     Velocity: TPointF; // @offset $18
     State: Byte; // @offset $20
+    Gap21: array[0..0] of Byte; { @offset 33 }
     RemainingTicks: Word; // @offset $22
     ByteOffset1: Integer; // @offset $24
     PreviousByteOffset1: Integer; // @offset $28
@@ -71,7 +73,7 @@ implementation
 // @unit-initialization $49D3F8
 // @unit-finalization $49D3C8
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $49BFD0 TPSLaserCannonRayGI_Create }
 constructor TPSLaserCannonRayGI.Create(Owner: TObjectGI);

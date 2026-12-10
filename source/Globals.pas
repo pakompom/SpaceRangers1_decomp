@@ -2,13 +2,15 @@ unit Globals;
 // Unit bracket (inferred): CODE 0x004E4954..0x004EFD87; inclusive evidence, not full bounds.
 // Shared screen references.
 interface
-uses fFilmFile, ThreadCalc, fShip2, fStarMap, fRuinsTalk, fGov, fPlanetQuest, fSaveManager, fHangar, fMainForm, fGameSettings, fIntroduction, fPlanet, fPlanetNO, fGameEnd, fGameMenu, fGameLoad, fAbout, fJump, fGoodsShop, fDebugMusic, fLoad, EC_CPUTime, fEquipmentShop, fCfgSettings, fInfo, fScore, fScaner, fGalaxy2, fTalk, fFilm, GI_MessageLoop, ab_MainForm, SE_Process, aGalaxy, aPlanet, aPlayer, aShip, EC_Struct, EC_Expression, aEFilm, EC_Buf, SyncObjs, SE_Space, SE_Planet, fRating, fRewards;
+uses Classes, aConst, aEFilmEnd, fFilmFile, ThreadCalc, fShip2, fStarMap, fRuinsTalk, fGov, fPlanetQuest, fSaveManager, fHangar, fMainForm, fGameSettings, fIntroduction, fPlanet, fPlanetNO, fGameEnd, fGameMenu, fGameLoad, fAbout, fJump, fGoodsShop, fDebugMusic, fLoad, EC_CPUTime, fEquipmentShop, fCfgSettings, fInfo, fScore, fScaner, fGalaxy2, fTalk, fFilm, GI_MessageLoop, ab_MainForm, SE_Process, aGalaxy, aPlanet, aPlayer, aShip, EC_Struct, EC_Expression, aEFilm, EC_Buf, SyncObjs, SE_Space, SE_Planet, fRating, fRewards;
+
 type
   TScriptTemplUnit = class(TObjectEx) // @size $20
   public
     destructor Destroy; override; // @addr $4E8E50
     constructor Create; // @addr $4E8E04
 
+  public
     ConfigValue: Integer; // @offset $04 TryStartScriptInstanceFromTemplate.
     Name: WideString; // @offset $08 SaveToBuffer and native template lookup.
     FileName: WideString; // @offset $0C CompileScriptTemplateCondition.
@@ -46,6 +48,7 @@ type
     PressedImage: WideString; // @offset $08
     LifetimeTurns: Integer; // @offset $0C
   end;
+
 var
   PlayerMessagePresentations: array[TPlayerMessageKind] of TMessagePlayerTypeGraph = (
     (NormalImage: 'GalaxyN'; ActiveImage: 'GalaxyA'; PressedImage: 'GalaxyD'; LifetimeTurns: 10),
@@ -66,6 +69,7 @@ var
   PreviousFilmActivity: Integer = 0; // @addr $618680
   FilmSoundEffectsEnabled: Boolean = True; // @addr $618684
   TurnCalculationThread: TThreadCalc = nil; // @addr $618688
+
 type
   TMessagePlayer = class(TObjectEx) // @size $2C
   public
@@ -78,10 +82,12 @@ type
     TargetIds: array[0..2] of Cardinal; // @offset $1C Ship dialogue uses the first two entries.
     WasRead: Boolean; // @offset $28
     NotificationSoundPlayed: Boolean; // @offset $29
+    Gap2A: array[0..1] of Byte; { @offset 42 }
     constructor Create; // @addr $4E877C
     procedure SaveToBuffer(Buffer: TBufEC); // @addr $4E87B4
     procedure LoadFromBuffer(Buffer: TBufEC); // @addr $4E8828
   end;
+
 var
   MainMenuScreen: TfMainForm; // @addr $61CBD0
   NewGameScreen: TfGameSettings; // @addr $61CBD4
@@ -148,8 +154,10 @@ var
   NewGameGenerationThread: TThreadCreateNewGame; // @addr $61CC8C Direct cleanup access at $4E9216.
   ShownPlayerTips: Cardinal; // @addr $61CC90
   StarMapWeaponPanelOpen: Boolean; // @addr $61CC94 Visibility of PS_Up; toggled by TfStarMap.ToggleWeaponPanelClicked.
+
 type
   TGreetingCountMask = set of 0..15; // @size $02
+
 var
   PrimaryFilm: TEFilm; // @addr $61CC98
   SecondaryFilm: TEFilm; // @addr $61CC9C
@@ -169,61 +177,16 @@ var
   ArcadeWeaponFirstSounds: array[0..14] of WideString; // @addr $61CCD4
   ArcadeWeaponLoopSounds: array[0..14] of WideString; // @addr $61CD10
   ArcadeWeaponLoopTicks: array[0..14] of Integer; // @addr $61CD4C
-procedure InitializeShipGreetingDefinitions; // @addr $4E92F4
-procedure InitializeGovernmentGreetingDefinitions; // @addr $4EDA48
-
-function FindScriptTemplateIndex(const Name: WideString): Integer; // @addr $4E8E84
-
-procedure ClearPersistentPlayerMessages; // @addr $4E88F8
-function AddOrUpdatePlayerBubble(Kind: TPlayerMessageKind; Turn: Integer; const Text, Key: WideString): TMessagePlayer; // @addr $4E8C0C
-
-function SelectSpaceImageTemplateFromSeed(Kind: Integer; Seed: Cardinal): Integer; // @addr $4E911C @note "Weighted selection restricted to Kind; returns 0 if no weight is available."
-
-function SelectSpaceImageTemplate(Kind: Integer): Integer; // @addr $4E91B8
-
-function CountPersistentPlayerMessages: Integer; // @addr $4E895C
-
-function IsPersistentPlayerMessageQueued(MessageEntry: TMessagePlayer): Boolean; // @addr $4E89B4
-
-procedure RemovePersistentPlayerMessage(MessageEntry: TMessagePlayer); // @addr $4E8A1C
-
-function FindPlayerBubbleByText(const Text: WideString): TMessagePlayer; // @addr $4E8AA0
-
-function FindPlayerBubbleByKey(const Key: WideString): TMessagePlayer; // @addr $4E8B0C
-
-function CreatePersistentPlayerMessage: TMessagePlayer; // @addr $4E8B78
-
-procedure PruneExpiredPersistentPlayerMessages; // @addr $4E8D24
-
-procedure CollectInactiveScriptTemplates(Dest: TList); // @addr $4E8EC8 @note "Clears Dest, borrows templates with ActiveScriptIndex < 0, then performs twice Count seeded swaps. Chaotic RNG mode ignores the seeds."
-
-function ShowPlayerTipOnce(Index: Integer): Boolean; // @addr $4E8FC0 @note "Sets the shown bit and enqueues localized Tips.00-style player text; returns whether a new tip was shown."
-
-function HasShownPlayerTip(Index: Integer): Boolean; // @addr $4E9108
-
-function IsKlingMotherShipFollowActive: Boolean; // @addr $4E4F08
-
-procedure InitializeGlobalUiRuntime; // @addr $4E5190
-procedure FinalizeGlobalUiRuntime; // @addr $4E808C
-procedure RecreateSpaceProcess(const ConfigName: WideString); // @addr $4E8640
-
-procedure SwapTurnFilms; // @addr $4E8764 Exchanges the producer and playback films.
-
-procedure InitializeScriptHostRuntime; // @addr $4E4F34
-procedure FinalizeScriptHostRuntime; // @addr $4E503C
-procedure RunMainScreenStateLoop; // @addr $4E8674
-
-procedure VerifyGalaxyIntegrityCallback; // @addr $4E91D4
-procedure ProtectGalaxyIntegrityCallback; // @addr $4E920C
-var
-  ShipRenderTemplates: array[oiMaloc..oiGaal, 0..5] of SShipFC; // @addr $61CD88 Coalition hull or planet owner, then ranger/warrior/pirate/transport/liner/diplomat.
+  ShipRenderTemplates: array[oiMaloc..oiGaal] of array[0..5] of SShipFC; // @addr $61CD88 Coalition hull or planet owner, then ranger/warrior/pirate/transport/liner/diplomat.
   KlissanRenderTemplates: array[0..5] of SShipFC; // @addr $61CE78 Indexed by Ord(KlingType).
   PlanetSpaceTemplates: array of TPlanetSpaceTemplate; // @addr $61CEA8 First seven entries describe the Solar system.
+
 const
   // A greeting definition with no goods condition.
   GreetingDefinitionNoGoods = t_Hull;
   // Skips the goods checks while selecting a greeting.
   GreetingSelectionNoGoods = t_PhotonGun;
+
 type
   TGreetingCondition = (gcYes = 0, gcNo = 1, gcAny = 2); // @size $01
   TGreetingFlightKind = (gfAny = 0, gfToPlanet = 1, gfToStar = 2, gfToItem = 3, gfToShip = 4); // @size $01
@@ -312,12 +275,14 @@ type
     KlingInToStar: TGreetingCountMask; // @offset $69
     WarriorInToStar: TGreetingCountMask; // @offset $6B
     TransportInToStar: TGreetingCountMask; // @offset $6D
+    Gap6F: array[0..0] of Byte; { @offset 111 }
     ItemType: WideString; // @offset $70
     ShipNeedInItem: TGreetingCondition; // @offset $74
     ToShipType: TGreetingShipCategories; // @offset $75
     ToShipRace: TOwnerSet; // @offset $76
     ToShipInPlanet: TGreetingCondition; // @offset $77
     ToShipBad: TGreetingCondition; // @offset $78
+    Gap79: array[0..2] of Byte; { @offset 121 }
   end;
   TGovGreetingsInfo = record // @size $38
     Name: WideString; // @offset $0
@@ -358,20 +323,57 @@ type
     TransportInToStar: TGreetingCountMask; // @offset $32
     ToStarControlByKling: TGreetingCondition; // @offset $34
     ToStarInBattle: TGreetingCondition; // @offset $35
+    Gap36: array[0..1] of Byte; { @offset 54 }
   end;
+
 var
   UselessItemRemainsCount: Integer; // @addr $61CEAC
   ShipGreetingDefinitions: array of TShipGreetingsInfo; // @addr $61CEB0
   ShipGreetingCount: Integer; // @addr $61CEB4
   GovernmentGreetingDefinitions: array of TGovGreetingsInfo; // @addr $61CEB8
   GovernmentGreetingCount: Integer; // @addr $61CEBC
+function IsKlingMotherShipFollowActive: Boolean; // @addr $4E4F08
+procedure InitializeScriptHostRuntime; // @addr $4E4F34
+procedure FinalizeScriptHostRuntime; // @addr $4E503C
+procedure InitializeGlobalUiRuntime; // @addr $4E5190
+procedure FinalizeGlobalUiRuntime; // @addr $4E808C
+procedure RecreateSpaceProcess(const ConfigName: WideString); // @addr $4E8640
+procedure RunMainScreenStateLoop; // @addr $4E8674
+procedure SwapTurnFilms; // @addr $4E8764 Exchanges the producer and playback films.
+procedure ClearPersistentPlayerMessages; // @addr $4E88F8
+function CountPersistentPlayerMessages: Integer; // @addr $4E895C
+
+function IsPersistentPlayerMessageQueued(MessageEntry: TMessagePlayer): Boolean; // @addr $4E89B4
+
+procedure RemovePersistentPlayerMessage(MessageEntry: TMessagePlayer); // @addr $4E8A1C
+
+function FindPlayerBubbleByText(const Text: WideString): TMessagePlayer; // @addr $4E8AA0
+
+function FindPlayerBubbleByKey(const Key: WideString): TMessagePlayer; // @addr $4E8B0C
+
+function CreatePersistentPlayerMessage: TMessagePlayer; // @addr $4E8B78
+function AddOrUpdatePlayerBubble(Kind: TPlayerMessageKind; Turn: Integer; const Text: WideString; const Key: WideString): TMessagePlayer; // @addr $4E8C0C
+procedure PruneExpiredPersistentPlayerMessages; // @addr $4E8D24
+function FindScriptTemplateIndex(const Name: WideString): Integer; // @addr $4E8E84
+procedure CollectInactiveScriptTemplates(Dest: TList); // @addr $4E8EC8 @note "Clears Dest, borrows templates with ActiveScriptIndex < 0, then performs twice Count seeded swaps. Chaotic RNG mode ignores the seeds."
+
+function ShowPlayerTipOnce(Index: Integer): Boolean; // @addr $4E8FC0 @note "Sets the shown bit and enqueues localized Tips.00-style player text; returns whether a new tip was shown."
+
+function HasShownPlayerTip(Index: Integer): Boolean; // @addr $4E9108
+function SelectSpaceImageTemplateFromSeed(Kind: Integer; Seed: Cardinal): Integer; // @addr $4E911C @note "Weighted selection restricted to Kind; returns 0 if no weight is available."
+
+function SelectSpaceImageTemplate(Kind: Integer): Integer; // @addr $4E91B8
+procedure VerifyGalaxyIntegrityCallback; // @addr $4E91D4
+procedure ProtectGalaxyIntegrityCallback; // @addr $4E920C
+procedure InitializeShipGreetingDefinitions; // @addr $4E92F4
+procedure InitializeGovernmentGreetingDefinitions; // @addr $4EDA48
 
 implementation
 
 // @unit-initialization $4EFD74
 // @unit-finalization $4EFB68
 
-uses Windows, aPath, GR_Demo, aKling, SysUtils, Math, GR_Main, EC_BlockPar, GlobalsV, EC_Str, GI_Main, EC_CacheGAI, SE_Ship2, aScript, aConst, fHangar, fSaveManager, fPlanetQuest, fRuinsTalk, fGov, fShip2, fStarMap;
+uses aMyFunction, Windows, aPath, GR_Demo, aKling, SysUtils, Math, GR_Main, EC_BlockPar, GlobalsV, EC_Str, GI_Main, EC_CacheGAI, SE_Ship2, aScript;
 { @routine $4E4F08 IsKlingMotherShipFollowActive }
 function IsKlingMotherShipFollowActive: Boolean;
 begin

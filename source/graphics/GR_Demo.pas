@@ -4,6 +4,7 @@ unit GR_Demo;
 // the TDemo.Get* exception strings identify this region.
 interface
 uses EC_Struct, EC_Buf, Types;
+
 type
   // Event tags; names follow the text demo format read by LoadFromTextBuffer.
   TDemoEventKind = (dekEnd = 0, dekMouseMove = 1, dekMouseLDown = 2, dekMouseLUp = 3, dekMouseRDown = 4, dekMouseRUp = 5, dekFormStart = 6, dekGameLoad = 7, dekSpacePos = 8, dekState = 9); // @size $01
@@ -38,6 +39,7 @@ type
     procedure AddState(TimeDelta: Cardinal; Text: WideString; Position: TPoint); // @addr $467DB4
     procedure GetState(var TimeDelta: Cardinal; var Text: WideString; var Position: TPoint); // @addr $467E4C
   end;
+
 implementation
 
 // @unit-initialization $468928

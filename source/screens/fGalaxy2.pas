@@ -3,6 +3,7 @@ unit fGalaxy2;
 // Galaxy navigation and star information.
 interface
 uses GI_PolyLine, Classes, EC_Struct, GI_GAI, GI_GraphBuf, GI_GraphButton, GI_Image, GI_Label, GI_MessageLoop, GI_Panel, Types, aGalaxy;
+
 type
   TfGalaxy2 = class(TMessageLoopGI) // @size $F0
   public
@@ -46,12 +47,13 @@ type
     constructor Create; // @addr $55A334
   end;
 function RunGalaxyMap(ParentLoop: TMessageLoopGI): Boolean; // @addr $55E0F0
+
 implementation
 
 // @unit-initialization $55E1E4
 // @unit-finalization $55E1B4
 
-uses Globals, GlobalsV, GR_Main, GR_GraphBuf, GI_Main, Windows, SysUtils, Math, aPlayer, aItem, aMyFunction, aConst, EC_Str, GR_Music, aPlanet, fStarMap, GI_MessageBox, aShip, aVector, GI_Circle, GI_Window, GI_GI, SE_Star, SE_Planet, SE_Ruins, aRuins, EC_BlockPar;
+uses aRanger, Globals, GlobalsV, GR_Main, GR_GraphBuf, GI_Main, Windows, SysUtils, Math, aPlayer, aItem, aMyFunction, aConst, EC_Str, GR_Music, aPlanet, fStarMap, GI_MessageBox, aShip, aVector, GI_Circle, GI_Window, GI_GI, SE_Star, SE_Planet, SE_Ruins, aRuins, EC_BlockPar;
 { @routine $55A334 TfGalaxy2_Create }
 constructor TfGalaxy2.Create;
 begin

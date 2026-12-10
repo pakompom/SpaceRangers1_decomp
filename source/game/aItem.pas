@@ -2,22 +2,22 @@ unit aItem;
 // Unit bracket (inferred): CODE 0x005D1538..0x005E148F; inclusive evidence, not full bounds.
 interface
 uses aConst, EC_Struct, EC_Buf, SE_Space, SE_Container, aEFilm;
+
 type
+  TCargoHook = class;
+  TDefGenerator = class;
+  TEngine = class;
+  TEquipment = class;
+  TFuelTanks = class;
+  THull = class;
+  TItem = class;
+  TRadar = class;
+  TRepairRobot = class;
+  TScaner = class;
+  TWeapon = class;
   TImprovementKind = (ikMinor, ikMedium, ikMajor, ikAny); // @size $1
   // Saved tag for TWeapon.Target.
   TWeaponTargetKind = (wtkNone = 0, wtkShip = 1, wtkItem = 2, wtkAsteroid = 3); // @size $01
-  TItem = class;
-  TEquipment = class;
-  THull = class;
-  TFuelTanks = class;
-  TEngine = class;
-  TRadar = class;
-  TScaner = class;
-  TRepairRobot = class;
-  TCargoHook = class;
-  TDefGenerator = class;
-  TWeapon = class;
-
   TItem = class(TObjectEx) // @size $34
   public
     GraphObject: TContainerSE; // @offset $4
@@ -55,6 +55,7 @@ type
   TEquipment = class(TItem) // @size $48
   public
     function NeedsRepair: Boolean; // @addr $5D37D8
+  public
     EquippedFlag: Boolean; // @offset $34
     ConditionPercent: Double; // @offset $38
     BrokenFlag: Boolean; // @offset $40
@@ -78,9 +79,11 @@ type
   public
     procedure Init(Equipped: Boolean; Capacity: Word; Level: TTechLevel; Owner: TOwnerId); // @addr $5D4378
     function CalculateGeneratedCost: Integer; // @addr $5D44E0
+  public
     HullPoints: Integer; // @offset $48
     TechLevel: TTechLevel; // @offset $4C
     Armor: Byte; // @offset $4D
+    Gap4E: array[0..1] of Byte; { @offset 78 }
     function GetDisplayName: WideString; override; // @addr $5D45BC
     function GetShortName: WideString; override; // @addr $5D46D8
     function GetInfoText(ColorTag: WideString): WideString; override; // @addr $5D4738
@@ -101,6 +104,7 @@ type
     TechLevel: TTechLevel; // @offset $48
     Fuel: Integer; // @offset $4C
     Capacity: Byte; // @offset $50
+    Gap51: array[0..2] of Byte; { @offset 81 }
     function GetDisplayName: WideString; override; // @addr $5D4FE8
     function GetShortName: WideString; override; // @addr $5D5160
     function GetInfoText(ColorTag: WideString): WideString; override; // @addr $5D51D8
@@ -123,6 +127,7 @@ type
     Speed: Integer; // @offset $4C
     JumpRange: Byte; // @offset $50
     OutputPercent: TPercent; // @offset $51
+    Gap52: array[0..1] of Byte; { @offset 82 }
     function GetDisplayName: WideString; override; // @addr $5D5C70
     function GetShortName: WideString; override; // @addr $5D5DD8
     function GetInfoText(ColorTag: WideString): WideString; override; // @addr $5D5E4C
@@ -164,6 +169,7 @@ type
   public
     TechLevel: TTechLevel; // @offset $48
     ScanPower: Byte; // @offset $49
+    Gap4A: array[0..1] of Byte; { @offset 74 }
     function GetDisplayName: WideString; override; // @addr $5D7328
     function GetShortName: WideString; override; // @addr $5D7490
     function GetInfoText(ColorTag: WideString): WideString; override; // @addr $5D7504
@@ -184,6 +190,7 @@ type
   public
     TechLevel: TTechLevel; // @offset $48
     RepairPoints: Byte; // @offset $49
+    Gap4A: array[0..1] of Byte; { @offset 74 }
     function GetDisplayName: WideString; override; // @addr $5D7DF0
     function GetShortName: WideString; override; // @addr $5D7F70
     function GetInfoText(ColorTag: WideString): WideString; override; // @addr $5D7FEC
@@ -223,6 +230,7 @@ type
   TDefGenerator = class(TEquipment) // @size $50
   public
     procedure Improve(Kind: TImprovementKind); override; // @addr $5D92B8
+  public
     TechLevel: TTechLevel; // @offset $48
     DamageFactor: Single; // @offset $4C
     function GetDisplayName: WideString; override; // @addr $5D947C
@@ -245,12 +253,14 @@ type
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5D9D6C
     procedure ClearReferences; override; // @addr $5D9EC4 Resolves serialized ship, item and asteroid target IDs.
     procedure Improve(Kind: TImprovementKind); override; // @addr $5DA174
+  public
     TechLevel: TTechLevel; // @offset $48
     Range: Integer; // @offset $4C
     MinDamage: Byte; // @offset $50
     MaxDamage: Byte; // @offset $51
     Target: TObject; // @offset $54
     LoadedTargetKind: TWeaponTargetKind; // @offset $58
+    Gap59: array[0..2] of Byte; { @offset 89 }
     function GetShotDelayFactor: Double; // @addr $5DAC74
     function DealsHullDamage: Boolean; // @addr $5DACB8
     function HasSpecialDamageMode: Boolean; // @addr $5DACD8
@@ -268,32 +278,11 @@ type
     procedure LoadFromBuffer(Buffer: TBufEC); override; // @addr $5D9E64
     procedure Init(Kind: TItemType; Equipped: Boolean; Weight: Integer; Level: TTechLevel; Owner: TOwnerId); // @addr $5D9CEC
   end;
-
-function CalculateGeneratedFuelCapacity(Weight: Cardinal; Level: Integer): Integer; // @addr $5D4DB4
-
-function GetGeneratedDefenseDamageFactor(Level: TTechLevel): Double; // @addr $5D91C0
-
-function DefenseDamageFactorToPercent(Factor: Double): TPercent; // @addr $5D91DC
-
-function CalculateGeneratedFuelTanksCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D4DFC
-
-function CalculateGeneratedEngineCost(Weight: Cardinal; Level: TTechLevel; Owner: TOwnerId): Integer; // @addr $5D594C
-
-function CalculateGeneratedRadarCost(Weight: Cardinal; Level: TTechLevel; Owner: TOwnerId): Integer; // @addr $5D65E0
-
-function CalculateGeneratedScanerCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D70B4
-
-function CalculateGeneratedRepairRobotCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D7B80
-
-function CalculateGeneratedCargoHookCost(Weight: Cardinal; Level: TTechLevel; Owner: TOwnerId): Integer; // @addr $5D86BC
-
-function CalculateGeneratedDefGeneratorCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D9200
-
-type
   TGoods = class(TItem) // @size $3C
   public
     Quantity: Integer; // @offset $34
     NaturalFlag: Boolean; // @offset $38
+    Gap39: array[0..2] of Byte; { @offset 57 }
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DADA0
     procedure LoadFromBuffer(Buffer: TBufEC); override; // @addr $5DADC8
     function GetDisplayName: WideString; override; // @addr $5DAE28
@@ -304,13 +293,13 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DB09C
     procedure Init(Kind: TGoodsIndex; Quantity: Integer); // @addr $5DAD78
   end;
-
-type
   TProtoplasm = class(TEquipment) // @size $50
   public
     procedure Init(Count: Integer; Drop: Byte); // @addr $5DB11C
+  public
     Quantity: Integer; // @offset $48
     DropFlag: Byte; // @offset $4C
+    Gap4D: array[0..2] of Byte; { @offset 77 }
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DB148
     procedure LoadFromBuffer(Buffer: TBufEC); override; // @addr $5DB170
     function GetDisplayName: WideString; override; // @addr $5DB1D0
@@ -320,8 +309,6 @@ type
     function IsBetterThan(Other: TItem): Boolean; override; // @addr $5DB198
     function GetBitmapResourceName: WideString; override; // @addr $5DB398
   end;
-
-type
   TUselessItem = class(TEquipment) // @size $4C
   public
     ConfigBlockName: WideString; // @offset $48
@@ -335,16 +322,12 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DBCF0
     procedure Init(ConfigName: WideString; Seed: Integer); // @addr $5DB4C8
   end;
-
-type
   TArtefact = class(TEquipment) // @size $48
   public
     function IsBetterThan(Other: TItem): Boolean; override; // @addr $5DC08C
     function GetBitmapResourceName: WideString; override; // @addr $5DC004
     constructor Create; // @addr $5DBFC8
   end;
-
-type
   TArtefactHull = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DC1F0
@@ -356,8 +339,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DC4D8
     procedure Init(Owner: TOwnerId); // @addr $5DC090
   end;
-
-type
   TArtefactFuel = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DC6C0
@@ -369,8 +350,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DC9A8
     procedure Init(Owner: TOwnerId); // @addr $5DC560
   end;
-
-type
   TArtefactSpeed = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DCB90
@@ -382,8 +361,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DCE80
     procedure Init(Owner: TOwnerId); // @addr $5DCA30
   end;
-
-type
   TArtefactPower = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DD068
@@ -395,8 +372,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DD358
     procedure Init(Owner: TOwnerId); // @addr $5DCF08
   end;
-
-type
   TArtefactRadar = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DD540
@@ -408,8 +383,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DD830
     procedure Init(Owner: TOwnerId); // @addr $5DD3E0
   end;
-
-type
   TArtefactScaner = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DDA18
@@ -421,8 +394,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DDD0C
     procedure Init(Owner: TOwnerId); // @addr $5DD8B8
   end;
-
-type
   TArtefactDroid = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DDEF8
@@ -434,8 +405,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DE1E8
     procedure Init(Owner: TOwnerId); // @addr $5DDD98
   end;
-
-type
   TArtefactNano = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DE3D0
@@ -447,8 +416,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DE6B8
     procedure Init(Owner: TOwnerId); // @addr $5DE270
   end;
-
-type
   TArtefactHook = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DE8A0
@@ -460,8 +427,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DEB88
     procedure Init(Owner: TOwnerId); // @addr $5DE740
   end;
-
-type
   TArtefactDef = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DED70
@@ -473,8 +438,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DF054
     procedure Init(Owner: TOwnerId); // @addr $5DEC10
   end;
-
-type
   TArtefactAnalyzer = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DF238
@@ -486,8 +449,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DF538
     procedure Init(Owner: TOwnerId); // @addr $5DF0D8
   end;
-
-type
   TArtefactMiniExpl = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DF728
@@ -499,8 +460,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DFA28
     procedure Init(Owner: TOwnerId); // @addr $5DF5C8
   end;
-
-type
   TArtefactAntigrav = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5DFC18
@@ -512,8 +471,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5DFF18
     procedure Init(Owner: TOwnerId); // @addr $5DFAB8
   end;
-
-type
   TArtefactTransmitter = class(TArtefact) // @size $4C
   public
     Charges: Integer; // @offset $48
@@ -526,8 +483,6 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5E04A0
     procedure Init(Owner: TOwnerId); // @addr $5DFFA8
   end;
-
-type
   TArtefactBomb = class(TArtefact) // @size $48
   public
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5E0690
@@ -539,11 +494,10 @@ type
     function GetBitmapResourceName: WideString; override; // @addr $5E0978
     procedure Init(Owner: TOwnerId); // @addr $5E0534
   end;
-
-type
   TArtefactTranclucator = class(TArtefact) // @size $4C
   public
     destructor Destroy; override; // @addr $5E0A00
+  public
     Ship: TObject; // @offset $48
     procedure SaveToBuffer(Buffer: TBufEC); override; // @addr $5E0C04
     procedure LoadFromBuffer(Buffer: TBufEC); override; // @addr $5E0C2C
@@ -553,21 +507,35 @@ type
     function GetDescriptionText: WideString; override; // @addr $5E0E4C
     function GetFullInfoText: WideString; override; // @addr $5E0EB4
     function GetBitmapResourceName: WideString; override; // @addr $5E1030
-    procedure Init(Owner: TOwnerId; OwnerShip, ExistingShip: TObject); // @addr $5E0A38
+    procedure Init(Owner: TOwnerId; OwnerShip: TObject; ExistingShip: TObject); // @addr $5E0A38
   end;
+function CalculateGeneratedHullCost(Capacity: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D4448
+function CalculateGeneratedFuelCapacity(Weight: Cardinal; Level: Integer): Integer; // @addr $5D4DB4
+function CalculateGeneratedFuelTanksCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D4DFC
 
-function CalculateGeneratedWeaponCost(ItemType: TItemType; Weight, Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5DA030
+function CalculateGeneratedEngineCost(Weight: Cardinal; Level: TTechLevel; Owner: TOwnerId): Integer; // @addr $5D594C
 
-function CalculateGeneratedHullCost(Capacity, Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D4448
+function CalculateGeneratedRadarCost(Weight: Cardinal; Level: TTechLevel; Owner: TOwnerId): Integer; // @addr $5D65E0
 
+function CalculateGeneratedScanerCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D70B4
+
+function CalculateGeneratedRepairRobotCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D7B80
+
+function CalculateGeneratedCargoHookCost(Weight: Cardinal; Level: TTechLevel; Owner: TOwnerId): Integer; // @addr $5D86BC
+function GetGeneratedDefenseDamageFactor(Level: TTechLevel): Double; // @addr $5D91C0
+
+function DefenseDamageFactorToPercent(Factor: Double): TPercent; // @addr $5D91DC
+function CalculateGeneratedDefGeneratorCost(Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5D9200
+function CalculateGeneratedWeaponCost(ItemType: TItemType; Weight: Cardinal; Level: Cardinal; Owner: TOwnerId): Integer; // @addr $5DA030
 function CreateRandomArtefact(Seed: Cardinal; Owner: TOwnerId): TItem; // @addr $5DBDF4
 function CreateItemByType(Kind: TItemType): TItem; // @addr $5E10C8 @note "Unsupported kinds allocate an exception without raising and return nil."
 
 function GetItemTypeBitmapPath(Kind: TItemType): WideString; // @addr $5E13DC
+
 implementation
 // @unit-initialization $5E1488
 // @unit-finalization $5E1458
-uses Classes, SE_Container, Math, SysUtils, EC_Str, GR_Main, aMyFunction, Globals, aGalaxy, aPlayer, aShip, aTranclucator, aScript, aAsteroid, EC_Data;
+uses SE_Process, Classes, Math, SysUtils, EC_Str, GR_Main, aMyFunction, Globals, aGalaxy, aPlayer, aShip, aTranclucator, aScript, aAsteroid, EC_Data;
 
 { @routine $5D26F4 TItem_Create }
 constructor TItem.Create;

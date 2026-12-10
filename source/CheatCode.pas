@@ -3,6 +3,15 @@ unit CheatCode;
 // Every command pays a turn cooldown.
 interface
 
+var
+  CheatCodes: array[0..22] of WideString = (
+    'REPAIR', 'KLISSANMAX', 'KLISSANCALL', 'RANGERPOINTS', 'NEXTRANK',
+    'COOLWEAPON', 'LOWCOSTWEAPON', 'BOMB', 'ARTEFACT', 'MONEY', 'DROP',
+    'PACKING', 'KLISSANITEM', 'WEAPONSTRENGTH', '10BOMB', 'RNDBASE',
+    'OPENMAPSECTOR', 'HUGEMONEY', 'PELENGSURPRISE', 'SUPERHULL', 'BOOM',
+    'HATERANGERS', 'PIRATES'); // @addr $618900
+  CheatCandidateIndex: Integer = 0; // @addr $61895C
+  CheatPrefixLength: Integer = 0; // @addr $618960
 function TryUseCheat(Points: Integer; const Name: WideString): Boolean; // @addr $5E2B90
 procedure CheatRepair; // @addr $5E2F3C
 procedure CheatKlissanmax; // @addr $5E307C
@@ -29,24 +38,10 @@ procedure CheatHaterangers; // @addr $5E4B70
 procedure CheatPirates; // @addr $5E4C44
 procedure HandleDebugKey(Key: Word); // @addr $5E4D44
 
-var
-  CheatCodes: array[0..22] of WideString = (
-    'REPAIR', 'KLISSANMAX', 'KLISSANCALL', 'RANGERPOINTS', 'NEXTRANK',
-    'COOLWEAPON', 'LOWCOSTWEAPON', 'BOMB', 'ARTEFACT', 'MONEY', 'DROP',
-    'PACKING', 'KLISSANITEM', 'WEAPONSTRENGTH', '10BOMB', 'RNDBASE',
-    'OPENMAPSECTOR', 'HUGEMONEY', 'PELENGSURPRISE', 'SUPERHULL', 'BOOM',
-    'HATERANGERS', 'PIRATES'); // @addr $618900
-  CheatCandidateIndex: Integer = 0; // @addr $61895C
-  CheatPrefixLength: Integer = 0; // @addr $618960
-
 implementation
 // @unit-initialization $5E4FD0
 // @unit-finalization $5E4ECC
-uses SysUtils, Math, Classes, EC_Struct, aMyFunction, aConst, aGalaxy, aPlanet,
-  aShip, aPlayer, aRanger, aKling, aItem, aRuins, aRuinsRC, aRuinsPB, aRuinsWB,
-  aRuinsSB, Globals, GlobalsV, GR_Main, GI_MessageLoop, GI_MessageBox,
-  fStarMap, fRuinsTalk, fEquipmentShop, fPlanet, fPlanetNO, fGoodsShop, fInfo,
-  fPanelMain, SE_Process, ab_Global, ab_Ship;
+uses SysUtils, Math, Classes, EC_Struct, aMyFunction, aConst, aGalaxy, aPlanet, aShip, aPlayer, aRanger, aKling, aItem, aRuins, aRuinsRC, aRuinsPB, aRuinsWB, aRuinsSB, Globals, GlobalsV, GR_Main, GI_MessageLoop, GI_MessageBox, fStarMap, fRuinsTalk, fEquipmentShop, fPlanet, fPlanetNO, fGoodsShop, fInfo, fPanelMain, SE_Process, ab_Global, ab_Ship;
 
 { @routine $5E2B90 TryUseCheat }
 function TryUseCheat(Points: Integer; const Name: WideString): Boolean;

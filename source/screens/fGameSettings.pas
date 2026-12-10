@@ -1,7 +1,8 @@
 unit fGameSettings;
 // Unit bracket (inferred): CODE 0x00604D34..0x00606D9F; inclusive evidence, not full bounds.
 interface
-uses GI_MessageLoop, EC_Thread, Types;
+uses aConst, GI_MessageLoop, EC_Thread, Types;
+
 type
   TfGameSettings = class(TMessageLoopGI) // @size $B8
   public
@@ -36,8 +37,10 @@ type
     Difficulty: TDifficulty; // @offset $2D
     CaptainName: WideString; // @offset $30
     PreferredCareer: TRangerCareer; // @offset $34
+    Gap35: array[0..2] of Byte; { @offset 53 }
     procedure Execute; override; // @addr $60645C @slot $00
   end;
+
 const
   RaceUpperOffsets: array[TRaceId] of Integer = (-1, 3, -7, -4, -6); // @addr $618970
   RaceLowerOffsets: array[TRaceId] of Integer = (1, 6, 6, 4, 6); // @addr $618984
@@ -47,9 +50,7 @@ implementation
 // @unit-initialization $606D98
 // @unit-finalization $606D68
 
-uses Classes, aGalaxy, aPlanet, aRanger, aPlayer, aKling, aRuins, aRuinsRC,
-  aRuinsSB, aRuinsPB, aRuinsWB, aConst, aMyFunction, aScript, aCalc, GlobalsV, GR_Main, fIntroduction, GI_Image, GI_Edit, GI_Label, GI_GraphButton,
-  GI_GAI, GI_Main, EC_Str, EC_Struct, SysUtils, Windows, GR_Music, Globals, fFilmFile;
+uses Classes, aGalaxy, aPlanet, aRanger, aPlayer, aKling, aRuins, aRuinsRC, aRuinsSB, aRuinsPB, aRuinsWB, aMyFunction, aScript, aCalc, GlobalsV, GR_Main, fIntroduction, GI_Image, GI_Edit, GI_Label, GI_GraphButton, GI_GAI, GI_Main, EC_Str, EC_Struct, SysUtils, Windows, GR_Music, Globals, fFilmFile;
 
 { @routine $604E38 TfGameSettings_OnOpen }
 procedure TfGameSettings.OnOpen;

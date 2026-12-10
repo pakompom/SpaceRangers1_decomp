@@ -7,33 +7,36 @@ uses Classes, EC_Buf, SysUtils, Windows;
 
 type
   ExceptionExpressionEC = class;
-  TVarEC = class;
-  TVarArrayEC = class;
-  TCodeAnalyzerUnitEC = class;
   TCodeAnalyzerEC = class;
+  TCodeAnalyzerUnitEC = class;
+  TCodeEC = class;
+  TCodeProcessEC = class;
+  TCodeUnitEC = class;
+  TCompilerEC = class;
+  TCompilerUnitEC = class;
+  TExpressionEC = class;
   TExpressionInstrEC = class;
   TExpressionVarEC = class;
-  TExpressionEC = class;
-  TCodeUnitEC = class;
-  TCodeProcessEC = class;
-  TCodeEC = class;
-  TCompilerUnitEC = class;
-  TCompilerEC = class;
   TScriptDebugState = class;
-
+  TVarArrayEC = class;
+  TVarEC = class;
+  PExpressionVarEC = ^TExpressionVarEC;
+  PExpressionInstrEC = ^TExpressionInstrEC;
+  PCodeAnalyzerUnitEC = ^TCodeAnalyzerUnitEC;
+  PCodeExceptionHandler = ^TCodeExceptionHandler;
+  PVarEC = ^TVarEC;
   ExceptionExpressionEC = class(Exception) // @size $0C
   end;
-
-  TLibrarySignature = array of Dword;
 
   TVarKind = (vkEmpty = 0, vkInt = 1, vkDword = 2, vkFloat = 3,
     vkString = 4, vkExternFun = 5, vkLibraryFun = 6, vkFunction = 7,
     vkClass = 8, vkArray = 9, vkRef = 10); // @size $1
 
   // DLL signature words use a separate numbering from TVarKind.
+  {$Z4}
   TLibraryValueKind = (lvVoid = 0, lvInt = 1, lvDword = 2,
     lvString = 3); // @size $4
-
+  {$Z1}
   TCodeTokenKind = (ctNewline = 0, ctOpenParen = 1, ctCloseParen = 2,
     ctOpenBrace = 3, ctCloseBrace = 4, ctOpenBracket = 5, ctCloseBracket = 6,
     ctBlockCommentStart = 7, ctBlockCommentEnd = 8, ctLineComment = 9,
@@ -64,9 +67,6 @@ type
   TCodeOpcode = (coLabel = 0, coExpression = 1, coBranchFalse = 2,
     coJump = 3, coExit = 4, coPushHandler = 5, coPopHandler = 6,
     coThrow = 7); // @size $1
-
-  PCodeAnalyzerUnitEC = ^TCodeAnalyzerUnitEC;
-
   TVarEC = class(TObject) // @size $3C
   public
     Name: WideString; // @offset $04
@@ -106,25 +106,24 @@ type
     procedure OMinus(Value: TVarEC); // @addr $45B1C4
     procedure OBitNot(Value: TVarEC); // @addr $45B318
     procedure ONot(Value: TVarEC); // @addr $45B420
-    procedure OAdd(Left, Right: TVarEC); // @addr $4594D4
-    procedure OSub(Left, Right: TVarEC); // @addr $459670
-    procedure OMul(Left, Right: TVarEC); // @addr $45980C
-    procedure ODiv(Left, Right: TVarEC); // @addr $4599A8
-    procedure OMod(Left, Right: TVarEC); // @addr $459B50
-    procedure OBitAnd(Left, Right: TVarEC); // @addr $459CAC
-    procedure OBitOr(Left, Right: TVarEC); // @addr $459E08
-    procedure OBitXor(Left, Right: TVarEC); // @addr $459F64
-    procedure OAnd(Left, Right: TVarEC); // @addr $45A0C0
-    procedure OOr(Left, Right: TVarEC); // @addr $45A238
-    procedure OShl(Left, Right: TVarEC); // @addr $45A3B0
-    procedure OShr(Left, Right: TVarEC); // @addr $45A508
-    procedure OEqual(Left, Right: TVarEC); // @addr $45A660
-    procedure ONotEqual(Left, Right: TVarEC); // @addr $45A844
-    procedure OLess(Left, Right: TVarEC); // @addr $45AA2C
-    procedure OMore(Left, Right: TVarEC); // @addr $45AC10
-    procedure OLessEqual(Left, Right: TVarEC); // @addr $45ADF4
-    procedure OMoreEqual(Left, Right: TVarEC); // @addr $45AFDC
-
+    procedure OAdd(Left: TVarEC; Right: TVarEC); // @addr $4594D4
+    procedure OSub(Left: TVarEC; Right: TVarEC); // @addr $459670
+    procedure OMul(Left: TVarEC; Right: TVarEC); // @addr $45980C
+    procedure ODiv(Left: TVarEC; Right: TVarEC); // @addr $4599A8
+    procedure OMod(Left: TVarEC; Right: TVarEC); // @addr $459B50
+    procedure OBitAnd(Left: TVarEC; Right: TVarEC); // @addr $459CAC
+    procedure OBitOr(Left: TVarEC; Right: TVarEC); // @addr $459E08
+    procedure OBitXor(Left: TVarEC; Right: TVarEC); // @addr $459F64
+    procedure OAnd(Left: TVarEC; Right: TVarEC); // @addr $45A0C0
+    procedure OOr(Left: TVarEC; Right: TVarEC); // @addr $45A238
+    procedure OShl(Left: TVarEC; Right: TVarEC); // @addr $45A3B0
+    procedure OShr(Left: TVarEC; Right: TVarEC); // @addr $45A508
+    procedure OEqual(Left: TVarEC; Right: TVarEC); // @addr $45A660
+    procedure ONotEqual(Left: TVarEC; Right: TVarEC); // @addr $45A844
+    procedure OLess(Left: TVarEC; Right: TVarEC); // @addr $45AA2C
+    procedure OMore(Left: TVarEC; Right: TVarEC); // @addr $45AC10
+    procedure OLessEqual(Left: TVarEC; Right: TVarEC); // @addr $45ADF4
+    procedure OMoreEqual(Left: TVarEC; Right: TVarEC); // @addr $45AFDC
     constructor Create(InitialKind: TVarKind); // @addr $4575E0
     destructor Destroy; override; // @addr $457638
 
@@ -143,15 +142,14 @@ type
     procedure UnpackAnsiString; // @addr $459110 @note "Non-string cells are converted to string without unpacking."
     procedure CreateArray(Dimensions: array of Integer); // @addr $4593FC @note "Requires at least one dimension."
     procedure FreeArray; // @addr $4594A4 @note "Frees nested arrays; retains vkArray with a nil pointer."
-    procedure ResizeArray(Count, Dimension: Integer); // @addr $459450 @note "Nonpositive Count frees the array; positive Count resizes only when Dimension <= 0."
+    procedure ResizeArray(Count: Integer; Dimension: Integer); // @addr $459450 @note "Nonpositive Count frees the array; positive Count resizes only when Dimension <= 0."
   end;
 
   TVarArrayEC = class(TObject) // @size $10
   public
     Count: Integer; // @offset $04
     Data: PVarEC; // @offset $08
-    NameOrder: ^Integer; // @offset $0C
-
+    NameOrder: PInteger; // @offset $0C
     procedure Clear; // @addr $45BD00
     procedure CopyFrom(Source: TVarArrayEC); // @addr $45BD30
     function GetItem(Index: Integer): TVarEC; // @addr $45BEE0
@@ -165,7 +163,7 @@ type
 
     procedure ClearStorage; // @addr $45BCBC @note "Does not free cells; use Clear for owned entries."
     function FindNameInsertionIndex(const Name: WideString): Integer; // @addr $45BDF0
-    procedure SetNameOrderIndex(Index, DataIndex: Integer); // @addr $45BE70 @note "Does not validate either index."
+    procedure SetNameOrderIndex(Index: Integer; DataIndex: Integer); // @addr $45BE70 @note "Does not validate either index."
     function GetNameOrderIndex(Index: Integer): Integer; // @addr $45BE84
     function GetItemByNameOrder(Index: Integer): TVarEC; // @addr $45BE94
     function FindNameOrderForDataIndex(DataIndex: Integer): Integer; // @addr $45BEAC
@@ -202,7 +200,7 @@ type
     procedure ClearTokens; // @addr $45C4A0 @note "Retains token storage for reuse."
     function AddToken: TCodeAnalyzerUnitEC; // @addr $45C4B8
     procedure DeleteToken(Token: TCodeAnalyzerUnitEC); // @addr $45C4E8
-    procedure AppendText(Text: WideString; SourceOffset, NewlineOffset: Integer); // @addr $45C520 @note "NewlineOffset is added to the source-position base at each newline."
+    procedure AppendText(Text: WideString; SourceOffset: Integer; NewlineOffset: Integer); // @addr $45C520 @note "NewlineOffset is added to the source-position base at each newline."
     procedure Tokenize(Text: WideString; NewlineOffset: Integer = 0); // @addr $45DA38 @note "Replaces existing tokens; source offsets start at zero."
     function ValidateDelimiters: WideString; // @addr $45DABC @note "Returns an empty string on success."
     procedure RemoveWhitespace; // @addr $45DD54
@@ -213,8 +211,6 @@ type
   TScriptIncludeResolver = function(SourceContext: Pointer; const Name: WideString;
     InsertSource: Boolean; var IncludedContext: Pointer; Analyzer: TCodeAnalyzerEC): Integer;
   TExpressionCallback = procedure(av: array of TVarEC; Code: TCodeEC);
-  PVarEC = ^TVarEC;
-
   TExpressionInstrEC = class(TObject) // @size $10
   public
     Opcode: TExpressionOpcode; // @offset $04
@@ -247,9 +243,9 @@ type
   TExpressionEC = class(TObject) // @size $1C
   public
     VariableCount: Integer; // @offset $04
-    Variables: ^TExpressionVarEC; // @offset $08
+    Variables: PExpressionVarEC; // @offset $08
     InstructionCount: Integer; // @offset $0C
-    Instructions: ^TExpressionInstrEC; // @offset $10
+    Instructions: PExpressionInstrEC; // @offset $10
     SharedInstructions: Boolean; // @offset $14
     ResultIndex: Integer; // @offset $18
 
@@ -271,7 +267,7 @@ type
     function AddInstruction: Integer; // @addr $45E6A4
     procedure DeleteInstruction(Index: Integer); // @addr $45E708
     procedure SetInstruction(Index: Integer; Value: TExpressionInstrEC); cdecl; // @addr $45E78C @ida "void __cdecl $name(TExpressionEC *Self, int Index, TExpressionInstrEC *Value);"
-    function Compile(Analyzer: TCodeAnalyzerEC; CompilationContext: Pointer; FirstToken, EndToken: TCodeAnalyzerUnitEC; NextToken: PCodeAnalyzerUnitEC): WideString; // @addr $45E7A8 @note "EndToken is exclusive; nil FirstToken starts at Analyzer.First. NextToken may be nil. Clears the previous expression before compiling."
+    function Compile(Analyzer: TCodeAnalyzerEC; CompilationContext: Pointer; FirstToken: TCodeAnalyzerUnitEC; EndToken: TCodeAnalyzerUnitEC; NextToken: PCodeAnalyzerUnitEC): WideString; // @addr $45E7A8 @note "EndToken is exclusive; nil FirstToken starts at Analyzer.First. NextToken may be nil. Clears the previous expression before compiling."
   end;
 
   TCodeUnitEC = class(TObject) // @size $2C
@@ -286,7 +282,7 @@ type
     SourceLength: Integer; // @offset $20
     SourceContext: Pointer; // @offset $24  Compiler-supplied source/debug identity.
     Breakpoint: Boolean; // @offset $28
-
+    Gap29: array[0..2] of Byte; { @offset 41 }
     destructor Destroy; override; // @addr $4608CC
   end;
 
@@ -333,7 +329,7 @@ type
 
     function InsertCodeUnitBefore(BeforeUnit: TCodeUnitEC): TCodeUnitEC; // @addr $460E98 @note "Inserts before BeforeUnit; nil appends."
     function Compile(Analyzer: TCodeAnalyzerEC; SourceContext: Pointer; IncludeResolver: TScriptIncludeResolver; FirstToken: TCodeAnalyzerUnitEC; NextToken: PCodeAnalyzerUnitEC; CompilationContext: Pointer): WideString; // @addr $460EDC @note "NextToken may be nil."
-    function CompileBlock(Analyzer: TCodeAnalyzerEC; SourceContext: Pointer; IncludeResolver: TScriptIncludeResolver; Token: TCodeAnalyzerUnitEC; BeforeUnit: TCodeUnitEC; NextToken, StatementEnd: PCodeAnalyzerUnitEC; BreakTarget, ContinueTarget: TCodeUnitEC; CompilationContext: Pointer): WideString; // @addr $461388
+    function CompileBlock(Analyzer: TCodeAnalyzerEC; SourceContext: Pointer; IncludeResolver: TScriptIncludeResolver; Token: TCodeAnalyzerUnitEC; BeforeUnit: TCodeUnitEC; NextToken: PCodeAnalyzerUnitEC; StatementEnd: PCodeAnalyzerUnitEC; BreakTarget: TCodeUnitEC; ContinueTarget: TCodeUnitEC; CompilationContext: Pointer): WideString; // @addr $461388
     procedure LinkLocalScopes; // @addr $463240
   end;
 
@@ -341,7 +337,6 @@ type
     Code: TCodeEC; // @offset $00
     Handler: TCodeUnitEC; // @offset $04
   end;
-  PCodeExceptionHandler = ^TCodeExceptionHandler;
 
   TCompilerUnitEC = class(TObject) // @size $30
   public
@@ -382,12 +377,9 @@ type
     CurrentCode: TCodeEC; // @offset $18
   end;
 
-procedure FreeScriptArrayTree(Values: TVarArrayEC); // @addr $459184 @note "Requires an acyclic ownership tree."
-procedure GrowScriptArray(Values: TVarArrayEC; Dimensions: array of Integer; DimensionIndex: Integer); // @addr $4591D0 @note "Does not shrink or resize existing children."
-procedure ResizeScriptArray(Values: TVarArrayEC; Count: Integer); // @addr $45930C @note "Shrinks the outer dimension; the native growth branch retains the existing dimensions."
-procedure RegisterExpressionBuiltins(Scope: TVarArrayEC); // @addr $4647D8
-
-function CompareScriptNames(Left, Right: PWideChar): Integer; cdecl; // @addr $456B44 @note "Case-sensitive ordinal comparison; accepts nil and returns -1, 0 or 1."
+const
+  ScriptHexDigits: array[0..15] of WideChar = ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'); // @addr $617EF8
+function CompareScriptNames(Left: PWideChar; Right: PWideChar): Integer; cdecl; // @addr $456B44 @note "Case-sensitive ordinal comparison; accepts nil and returns -1, 0 or 1."
 function TrimScriptString(Text: WideString): WideString; // @addr $456B9C
 function ScriptStringToInt(Text: WideString): Integer; // @addr $456C80 @note "Collects decimal digits while ignoring other characters; negative only for a leading minus."
 function ScriptFloatToString(Value: Double): WideString; // @addr $456D50 @note "Uses a dot decimal separator."
@@ -395,12 +387,16 @@ function ScriptDwordToHex(Value: Dword): WideString; // @addr $456DC0
 function ScriptStringToFloat(Text: WideString): Double; // @addr $456E58 @note "Ignores nonnumeric characters; not a strict literal validator."
 function IsScriptIntegerText(Text: WideString): Boolean; // @addr $456F7C @note "Also accepts empty text and a lone minus."
 function IsNonIntegerScriptText(Text: WideString): Boolean; // @addr $456FFC
+function FormatScriptError(Code: Integer; Position: Integer): WideString; // @addr $45704C @note "Encodes error code and source position as a comma-separated decimal pair."
 function TryReadFloatLiteral(var Token: TCodeAnalyzerUnitEC; out Value: Double): Boolean; // @addr $4570D8 @note "Requires a decimal point and fractional digits; supports an exponent suffix. Token advances only on success; Value may change on failure."
 function TryReadIntegerLiteral(var Token: TCodeAnalyzerUnitEC; out Value: Integer): Boolean; // @addr $4573A4
 function TryReadStringLiteral(var Token: TCodeAnalyzerUnitEC; var Value: WideString): Boolean; // @addr $457404
 function TryReadDwordLiteral(var Token: TCodeAnalyzerUnitEC; out Value: Dword): Boolean; // @addr $457430 @note "Reads h/H hexadecimal and b/B binary suffixes. Token advances only on success; Value may change on failure."
 function TryReadMemberName(var Token: TCodeAnalyzerUnitEC; var Name: WideString): Boolean; // @addr $45754C @note "Requires a nonnil initial Token."
-
+procedure FreeScriptArrayTree(Values: TVarArrayEC); // @addr $459184 @note "Requires an acyclic ownership tree."
+procedure GrowScriptArray(Values: TVarArrayEC; Dimensions: array of Integer; DimensionIndex: Integer); // @addr $4591D0 @note "Does not shrink or resize existing children."
+procedure ResizeScriptArray(Values: TVarArrayEC; Count: Integer); // @addr $45930C @note "Shrinks the outer dimension; the native growth branch retains the existing dimensions."
+procedure InitInstr(Instruction: TExpressionInstrEC; Token: TCodeTokenKind); // @addr $45DE58 @note "Sets Opcode only. Accepts arithmetic, logical and comparison tokens; other tokens raise."
 // Native expression callbacks: av[0] is the script result; code is the caller.
 procedure EF_Min(av: array of TVarEC; code: TCodeEC); // @addr $463620
 procedure EF_Max(av: array of TVarEC; code: TCodeEC); // @addr $463690
@@ -436,13 +432,12 @@ procedure EF_FreeLibrary(av: array of TVarEC; code: TCodeEC); // @addr $464460
 procedure EF_LibraryFunction(av: array of TVarEC; code: TCodeEC); // @addr $46449C @note "av[1..3] are the module handle, return-kind name and export name; later arguments name parameter kinds."
 procedure EF_New(av: array of TVarEC; code: TCodeEC); // @addr $4646CC @note "Looks up class definitions in the root scope; the instance shares their expression instructions."
 procedure EF_Delete(av: array of TVarEC; code: TCodeEC); // @addr $464790 @note "Also resets av[1]."
+procedure RegisterExpressionBuiltins(Scope: TVarArrayEC); // @addr $4647D8
 
-procedure InitInstr(Instruction: TExpressionInstrEC; Token: TCodeTokenKind); // @addr $45DE58 @note "Sets Opcode only. Accepts arithmetic, logical and comparison tokens; other tokens raise."
-
-function FormatScriptError(Code, Position: Integer): WideString; // @addr $45704C @note "Encodes error code and source position as a comma-separated decimal pair."
-
-const
-  ScriptHexDigits: array[0..15] of WideChar = ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'); // @addr $617EF8
+{$IFDEF DECOMP_METADATA}
+type
+  TLibrarySignature = array of Dword;
+{$ENDIF}
 
 implementation
 

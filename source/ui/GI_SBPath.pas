@@ -6,7 +6,6 @@ interface
 uses EC_BlockPar, GI_Image, GI_MessageLoop, Types;
 
 type
-  TSBPathPointsGI = array of TPoint;
   TSBPathGI = class(TObjectGI) // @size $128
   public
     PointCount: Integer; // @offset $100
@@ -38,12 +37,17 @@ type
     procedure LoadPathProperties(Block: TBlockParEC); // @addr $47CAA4
   end;
 
+{$IFDEF DECOMP_METADATA}
+type
+  TSBPathPointsGI = array of TPoint;
+{$ENDIF}
+
 implementation
 
 // @unit-initialization $47CD90
 // @unit-finalization $47CD60
 
-uses Classes, SysUtils, GI_Main;
+uses GR_Main, Classes, SysUtils, GI_Main;
 
 { @routine $47C5A8 TSBPathGI_Create }
 constructor TSBPathGI.Create(Owner: TObjectGI);

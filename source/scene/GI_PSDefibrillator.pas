@@ -12,13 +12,16 @@ type
     Depth: Double; // @offset $10
     Color: Word; // @offset $18
     Alpha: Byte; // @offset $1A
+    Gap1B: array[0..0] of Byte; { @offset 27 }
     Velocity: TPointF; // @offset $1C
     State: Byte; // @offset $24
+    Gap25: array[0..2] of Byte; { @offset 37 }
   end;
   TPSDefibrillatorGI = class(TPSWeaponGI) // @size $150
   public
     procedure Draw(ClipRect: TRect); override; // @addr $4A394C
     procedure Advance(Timer: TCallbackTimerIdGI; UserData: Cardinal); override; // @addr $4A3250
+  public
     HalfWidth: Integer; // @offset $110 Used by native projection geometry.
     FirstParticle: PDefibrillatorParticle; // @offset $114
     LastParticle: PDefibrillatorParticle; // @offset $118

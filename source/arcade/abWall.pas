@@ -24,19 +24,18 @@ type
     procedure UpdateVisuals; override; // @addr $4F9974
   end;
 
-function ab_Wall_FindZone(Zone: PabZone): TabWall; // @addr $4F9A90
-procedure ab_Wall_BuildBarrierImages; // @addr $4F9B20
-
 var
   BarrierColor: Cardinal = 822062080; // @addr $6186D0
   BarrierHaloColors: array[0..1] of Cardinal = (1090509568, 553626624); // @addr $6186D4
+function ab_Wall_FindZone(Zone: PabZone): TabWall; // @addr $4F9A90
+procedure ab_Wall_BuildBarrierImages; // @addr $4F9B20
 
 implementation
 
 // @unit-initialization $4F9CD4
 // @unit-finalization $4F9CA4
 
-uses Math, EC_Str, EC_Struct, GI_Tail, ab_Global, GR_Main;
+uses aMyFunction, Math, EC_Str, EC_Struct, GI_Tail, ab_Global, GR_Main;
 
 { @routine $4F95F8 TabWall_Create }
 constructor TabWall.Create;

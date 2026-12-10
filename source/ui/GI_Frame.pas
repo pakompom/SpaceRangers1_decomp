@@ -14,7 +14,7 @@ type
     FillColor: Cardinal; // @offset $108
     Fill: Boolean; // @offset $10C
     FillAlpha: Byte; // @offset $10D
-
+    Gap10E: array[0..1] of Byte; { @offset 270 }
     constructor Create(Owner: TObjectGI); // @addr $48D650
     destructor Destroy; override; // @addr $48D69C
     procedure Draw(ClipRect: TRect); override; // @addr $48D930

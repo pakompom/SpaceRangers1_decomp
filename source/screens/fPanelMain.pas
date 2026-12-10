@@ -2,6 +2,7 @@ unit fPanelMain;
 // Unit bracket (inferred): CODE 0x00602DA8..0x00604D33; inclusive evidence, not full bounds.
 interface
 uses EC_Struct, GI_MessageLoop, GI_Label, GI_GraphButton, GI_Panel, GI_Image, Types;
+
 type
   TfPanelMain = class(TObjectEx) // @size $40
   public
@@ -53,12 +54,12 @@ type
     procedure MessageClicked(Sender: TObjectGI); // @addr $604860
     procedure PlayUnreadMessageSounds; // @addr $604B34
   end;
+
 implementation
 // @unit-initialization $604D2C
 // @unit-finalization $604CFC
 
-uses Classes, GR_Main, aGalaxy, aPlayer, aMyFunction, SysUtils, aCalc, Globals, GR_gi, GI_Window, GlobalsV, Windows, GI_GAI, fShip2, fRating, fGalaxy2,
-  fStarMap, fSaveManager, aShip, aPlanet, aEFilm;
+uses GI_GI, GI_Main, aConst, Classes, GR_Main, aGalaxy, aPlayer, aMyFunction, SysUtils, aCalc, Globals, GR_gi, GI_Window, GlobalsV, Windows, GI_GAI, fShip2, fRating, fGalaxy2, fStarMap, fSaveManager, aShip, aPlanet, aEFilm;
 
 { @routine $602E00 TfPanelMain_Create }
 constructor TfPanelMain.Create;

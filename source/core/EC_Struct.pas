@@ -7,11 +7,11 @@ interface
 uses Types;
 
 type
+  PPointF = ^TPointF;
   TPointF = record // @size $08
     X: Single; // @offset $00
     Y: Single; // @offset $04
   end;
-  PPointF = ^TPointF;
 
   TVector3D = record // @size $18
     X: Double; // @offset $00
@@ -25,21 +25,20 @@ type
     destructor Destroy; override; // @addr $00456040
   end;
 
-function MakeVector3D(X, Y, Z: Double): TVector3D; // @addr $00455DD8
-function MakePointF(X, Y: Single): TPointF; // @addr $00455DC4
+var
+  StartupCleanupObject: TObject; // @addr $61BCBC Unused cleanup slot.
+function MakePointF(X: Single; Y: Single): TPointF; // @addr $00455DC4
+function MakeVector3D(X: Double; Y: Double; Z: Double): TVector3D; // @addr $00455DD8
 function TruncatePointF(Point: TPointF): TPoint; // @addr $00455E04 @note "Truncates each coordinate toward zero."
 function RoundPointF(Point: TPointF): TPoint; // @addr $455E30
 function PointToPointF(Point: TPoint): TPointF; // @addr $00455E5C
 function HalfPoint(Point: TPoint): TPoint; // @addr $00455E7C @note "Integer division rounds toward zero."
-function AddPoints(Left, Right: TPoint): TPoint; // @addr $00455EA8
-function SubtractPoints(Left, Right: TPoint): TPoint; // @addr $00455ED8
+function AddPoints(Left: TPoint; Right: TPoint): TPoint; // @addr $00455EA8
+function SubtractPoints(Left: TPoint; Right: TPoint): TPoint; // @addr $00455ED8
 function HalfPointF(Point: TPointF): TPointF; // @addr $455F08
-function AddPointsF(Left, Right: TPointF): TPointF; // @addr $455F38
-function SubtractPointsF(Left, Right: TPointF): TPointF; // @addr $455F68
-function IntersectRects(out Intersection: TRect; const First, Second: TRect): Boolean; // @addr $00455F98 @note "Returns false without writing Intersection when the rectangles do not overlap."
-
-var
-  StartupCleanupObject: TObject; // @addr $61BCBC Unused cleanup slot.
+function AddPointsF(Left: TPointF; Right: TPointF): TPointF; // @addr $455F38
+function SubtractPointsF(Left: TPointF; Right: TPointF): TPointF; // @addr $455F68
+function IntersectRects(out Intersection: TRect; const First: TRect; const Second: TRect): Boolean; // @addr $00455F98 @note "Returns false without writing Intersection when the rectangles do not overlap."
 
 implementation
 

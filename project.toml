@@ -1,4 +1,5 @@
 [project]
+toolchain = "pasmatch"
 binary = "game/Rangers.exe"
 source = "source"
 cache = ".local"
@@ -15,7 +16,6 @@ executable = ".local/toolchains/delphi7-ordered/DCC32.EXE"
 wine = "wine"
 no_config = false
 source_encoding = "windows-1251"
-implicit_class_padding = true
 # D7 uses declaration ordinals in register allocation; preserve the Pascal order.
 source_method_order = true
 locale = "ru_RU.UTF-8"

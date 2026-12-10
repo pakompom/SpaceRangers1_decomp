@@ -2,13 +2,14 @@ unit aPlayer;
 // Unit bracket (inferred): CODE 0x00512C08..0x005155CF; inclusive evidence, not full bounds.
 interface
 // Create $512CF8, Destroy $512D78 and save/load $512E68/$512F34.
-uses aRanger, Classes, aPlanet, aItem, EC_Buf, aShip;
+uses aConst, aRanger, Classes, aPlanet, aItem, EC_Buf, aShip;
+
 type
+  PStorageEntry = ^TStorageEntry;
   TStorageEntry = packed record // @size $08
     Planet: TPlanet; // @offset $00 Borrowed; serialized as a planet ID.
     Item: TItem; // @offset $04 Owned; destructor frees it before disposing the record.
   end;
-  PStorageEntry = ^TStorageEntry;
 
   TPlayer = class(TRanger) // @size $214
   public
@@ -23,6 +24,7 @@ type
     function GetShipRatingComparison(Ship: TShip): TStandardCount; // @addr $514DBC Native compares ship experience against player rating place.
     function GetShipRankComparison(Ship: TShip): TStandardCount; // @addr $514F08
     function GetShipStrengthComparison(Ship: TShip): TStandardCount; // @addr $515000
+  public
     InPrison: Boolean; // @offset $1F0
     HaveCommunicator: Boolean; // @offset $1F1
     HaveHyperspaceLocator: Boolean; // @offset $1F2 Awarded in the military-base promotion greeting; serialized after HaveCommunicator.
@@ -42,14 +44,16 @@ type
     procedure InitializeAtPlanet(Planet: TPlanet; InitialMoney: Integer); override; // @addr $51308C Fifteen race/career loadouts.
     procedure ResolveLoadedReferences; override; // @addr $51303C
   end;
-var Player: TPlayer; // @addr $61CF64
+
+var
+  Player: TPlayer; // @addr $61CF64
 
 implementation
 
 // @unit-initialization $5155C8
 // @unit-finalization $515598
 
-uses Globals, Math, aKling, aScript, aGalaxy, aMyFunction, aNormalShip, GR_Main, GlobalsV, SysUtils, aConst;
+uses Globals, Math, aKling, aScript, aGalaxy, aMyFunction, aNormalShip, GR_Main, GlobalsV, SysUtils;
 
 { @routine $512CF8 TPlayer_Create }
 constructor TPlayer.Create;

@@ -45,6 +45,7 @@ type
     RecentHitCount: Integer; // @offset $338
     IncomingThreat: Boolean; // @offset $33C
     RetreatRequested: Boolean; // @offset $33D
+    Gap33E: array[0..1] of Byte; { @offset 830 }
     constructor Create; // @addr $4F74AC
     destructor Destroy; override; // @addr $4F74EC
     procedure ApplyDamage(Amount: Integer; Source: TabObject; Disrupt: Boolean); override; // @addr $4F752C
@@ -52,12 +53,12 @@ type
     procedure Advance; override; // @addr $4F7C58
     procedure ResetIntent; // @addr $4F7F10
     procedure DecideActions; // @addr $4F7F50
-    procedure SetDirectDestination(Longitude, PolarAngle: Single); // @addr $4F8804
+    procedure SetDirectDestination(Longitude: Single; PolarAngle: Single); // @addr $4F8804
     procedure FollowDirectDestination; // @addr $4F88C8
     procedure AvoidImmediateObstacle; // @addr $4F8938
     procedure SetRoute(Target: PabZone); // @addr $4F89AC
     procedure FollowRoute; // @addr $4F89F8
-    function TryMoveToDestination(Zone: PabZone; Longitude, PolarAngle: Double): Boolean; // @addr $4F9130
+    function TryMoveToDestination(Zone: PabZone; Longitude: Double; PolarAngle: Double): Boolean; // @addr $4F9130
     procedure SetAndFollowRoute(Target: PabZone); // @addr $4F9224
     procedure FollowDestinationRoute; // @addr $4F9284
     procedure ApproachTarget; // @addr $4F8C94

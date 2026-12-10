@@ -23,7 +23,7 @@ implementation
 // @unit-initialization $60B7D0
 // @unit-finalization $60B7A0
 
-uses GlobalsV, GI_Image;
+uses GI_Main, GlobalsV, GI_Image;
 { @routine $60B58C TStarsFieldSE_AttachToSpace }
 procedure TStarsFieldSE.AttachToSpace(ASpace: TSpaceSE);
 begin

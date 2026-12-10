@@ -10,6 +10,7 @@ type
     Next: PWindParticle; // @offset $4
     Position: TPointF; // @offset $8
     Color: Word; // @offset $10
+    Gap12: array[0..1] of Byte; { @offset 18 }
     ByteOffset1: Integer; // @offset $14
     ByteOffset2: Integer; // @offset $18
     PreviousByteOffset1: Integer; // @offset $1C
@@ -18,15 +19,18 @@ type
     SavedPixel2: Word; // @offset $26
     Alpha: Byte; // @offset $28
     MaximumAlpha: Byte; // @offset $29
+    Gap2A: array[0..1] of Byte; { @offset 42 }
     AlphaStep: Integer; // @offset $2C
     Velocity: TPointF; // @offset $30
     State: Byte; // @offset $38
+    Gap39: array[0..2] of Byte; { @offset 57 }
   end;
   TPSWindGI = class(TPSWeaponGI) // @size $150
   public
     HalfWidth: Integer; // @offset $110 Used by native projection geometry.
     FirstParticle: PWindParticle; // @offset $114
     LastParticle: PWindParticle; // @offset $118
+    Gap11C: array[0..3] of Byte; { @offset 284 }
     CallbackTimer: TCallbackTimerIdGI; // @offset $120
     Color1: Word; // @offset $124
     Color2: Word; // @offset $126
@@ -68,7 +72,7 @@ implementation
 // @unit-initialization $4A15E0
 // @unit-finalization $4A15B0
 
-uses Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
+uses GlobalsV, Classes, Math, SysUtils, EC_Mem, GI_Main, GR_Main;
 
 { @routine $4A0468 TPSWindGI_Create }
 constructor TPSWindGI.Create(Owner: TObjectGI);

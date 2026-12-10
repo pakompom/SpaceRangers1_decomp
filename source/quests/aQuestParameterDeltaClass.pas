@@ -3,7 +3,9 @@ unit aQuestParameterDeltaClass;
 // Field layouts follow the native protection traversals at $5E98EC and $5EB564.
 interface
 uses EC_Buf, aArtifactTextFieldClass, aQuestValueListClass;
+
 type
+  {$Z4}
   TParameterVisibilityChange = (pvcUnchanged = 0, pvcShow = 1, pvcHide = 2); // @size $04
   TQuestParameterDelta = class(TObject) // @size $30
   public
@@ -14,6 +16,7 @@ type
     procedure Reset; // @addr $4D0B58
     destructor Destroy; override; // @addr $4D0AEC
     constructor Create(Index: Integer); // @addr $4D0A74
+  public
     ValueConstraint: TValuesList; // @offset $4
     MultipleConstraint: TValuesList; // @offset $8
     RequiredBits: Integer; // @offset $C
@@ -27,7 +30,9 @@ type
     CriticalText: TTextField; // @offset $24
     VisibilityChange: TParameterVisibilityChange; // @offset $28
     LegacyFlag: Boolean; // @offset $2C
+    Gap2D: array[0..2] of Byte; { @offset 45 }
   end;
+
 implementation
 
 // @unit-initialization $4D0BE0

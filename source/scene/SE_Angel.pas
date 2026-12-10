@@ -18,6 +18,7 @@ type
     FrameIndex: Integer; // @offset $28
     MovingUp: Boolean; // @offset $2C
     FrameVariant: Byte; // @offset $2D
+    Gap2E: array[0..1] of Byte; { @offset 46 }
   end;
 
   TAngelSE = class(TObjectSE) // @size $B8
@@ -39,7 +40,7 @@ type
     Target: TPointF; // @offset $A8
     TargetDelay: Integer; // @offset $B0
     MoveState: Byte; // @offset $B4 0=wander, 1=seek target, 2=turn before seeking.
-
+    GapB5: array[0..2] of Byte; { @offset 181 }
     procedure AttachToSpace(ASpace: TSpaceSE); override; // @addr $60D048
     procedure DetachFromSpace; override; // @addr $60D0C0
     procedure SetPosition(APosition: TPointF); override; // @addr $60D0F0

@@ -27,8 +27,8 @@ type
     function AllocateRectNode: TRectGR; // @addr $468ACC
     procedure RemoveRectNode(RectNode: TRectGR); // @addr $468B00
     procedure AddRect(Rect: TRect); // @addr $468B3C @note "Maintains nonoverlapping coverage."
-    procedure InsertRectFragment(Left, Top, Right, Bottom: Integer); // @addr $468BD8
-    procedure AddScreenClippedRect(Rect: TRect; UnusedPoint1, UnusedPoint2: TPoint; UnusedValue: Integer); // @addr $468F80
+    procedure InsertRectFragment(Left: Integer; Top: Integer; Right: Integer; Bottom: Integer); // @addr $468BD8
+    procedure AddScreenClippedRect(Rect: TRect; UnusedPoint1: TPoint; UnusedPoint2: TPoint; UnusedValue: Integer); // @addr $468F80
   end;
 
 implementation

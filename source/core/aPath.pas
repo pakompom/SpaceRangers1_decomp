@@ -30,12 +30,12 @@ type
     procedure AppendWaypoint(Position: TPointF; Heading: Single); // @addr $5BEFC0
     function InsertNodeBefore(Node: PSPathNode): PSPathNode; // @addr $5BF014 @note "Nil appends. Payload is uninitialized."
     procedure RemoveNode(Node: PSPathNode); // @addr $5BEEC8 @note "Node must belong to this path; it is recycled."
-    procedure RemoveNodeRange(FirstNode, LastNode: PSPathNode); // @addr $5BEF1C @note "Inclusive range must be ordered and belong to this path; nodes are recycled."
+    procedure RemoveNodeRange(FirstNode: PSPathNode; LastNode: PSPathNode); // @addr $5BEF1C @note "Inclusive range must be ordered and belong to this path; nodes are recycled."
     procedure Clear; // @addr $5BEF84 @note "Recycles active nodes into this path's free list."
     function GetFollowingNode(Node: PSPathNode; SkipCount: Integer): PSPathNode; // @addr $5BF050 @note "Starts at Node.Next; nonpositive SkipCount selects that immediate successor. Node must be non-nil."
     function FindNearestFollowingNode(Node: PSPathNode; Position: TPointF): PSPathNode; // @addr $5BF06C @note "Excludes Node itself, which must be non-nil. Ties keep the earlier node."
-    procedure ResampleBezierRange(FirstNode, LastNode: PSPathNode; SampleCount: Integer); // @addr $5BF114 @note "Uses the inclusive nodes as Bezier controls, unwraps headings, inserts samples and recycles the controls."
-    function CountNodeRangeInclusive(FirstNode, LastNode: PSPathNode): Integer; // @addr $5BF0C4 @note "Returns zero for nil endpoints or when LastNode is not reachable from FirstNode."
+    procedure ResampleBezierRange(FirstNode: PSPathNode; LastNode: PSPathNode; SampleCount: Integer); // @addr $5BF114 @note "Uses the inclusive nodes as Bezier controls, unwraps headings, inserts samples and recycles the controls."
+    function CountNodeRangeInclusive(FirstNode: PSPathNode; LastNode: PSPathNode): Integer; // @addr $5BF0C4 @note "Returns zero for nil endpoints or when LastNode is not reachable from FirstNode."
   end;
 
 var
@@ -52,7 +52,7 @@ implementation
 // @unit-initialization $5BF498
 // @unit-finalization $5BF468
 
-uses EC_Mem, GR_Main, Math, SysUtils, Windows;
+uses aMyFunction, EC_Mem, GR_Main, Math, SysUtils, Windows;
 
 var
   PathInitialBlock: Pointer; // @addr $61D058

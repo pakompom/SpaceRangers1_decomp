@@ -7,10 +7,9 @@ The prepared compiler initializes one otherwise uninitialized intermediate
 representation (IR) field when compiling the final `TrimWideString` call in
 `GR_Music.GetMusicFile`. This makes the recovered routine reproduce the native
 400-byte body without depending on memory left by previously compiled routines.
-The rule is implemented in [music_ir.s](../toolchain/delphi/music_ir.s) and
-installed by [prepare.py](../toolchain/delphi/prepare.py). The project uses the
-prepared compiler. Delphi emits the resulting instructions; the executable is
-not post-processed.
+The [hook](../setup/delphi/music_ir.s) is installed by
+[compiler preparation](../setup/delphi/prepare.py) during `python3 setup/setup.py`.
+`project.toml` selects the resulting compiler for matching and verification.
 
 ## Native teardown
 

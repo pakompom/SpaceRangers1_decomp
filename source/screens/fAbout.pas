@@ -3,6 +3,7 @@ unit fAbout;
 // Scrolling credits and close/navigation behavior.
 interface
 uses GI_MessageLoop, GI_Panel, Types;
+
 type
   TfAbout = class(TMessageLoopGI) // @size $C0
   public
@@ -14,7 +15,7 @@ type
     procedure OnOpen; override; // @addr $515718
     procedure OnClose; override; // @addr $515934
     procedure ClearCredits; // @addr $515954
-    procedure AddCreditLine(Text: WideString; Red, Green, Blue: Byte); // @addr $515968
+    procedure AddCreditLine(Text: WideString; Red: Byte; Green: Byte; Blue: Byte); // @addr $515968
     procedure AddCreditSeparator; // @addr $515A94
     procedure AddCreditSpacing(Height: Integer); // @addr $515BC0
     procedure ScrollCredits(Timer: TCallbackTimerIdGI; UserData: Cardinal); // @addr $515BC8
@@ -22,12 +23,13 @@ type
     procedure CloseKeyDown(Sender: TObjectGI; Key: Cardinal); // @addr $515C48
     procedure SelectMusic; override; // @addr $515C5C
   end;
+
 implementation
 
 // @unit-initialization $515CB0
 // @unit-finalization $515C80
 
-uses Classes, EC_BlockPar, EC_Str, GI_Image, GI_Label, GR_Main, GlobalsV, GR_Music;
+uses GI_Main, Classes, EC_BlockPar, EC_Str, GI_Image, GI_Label, GR_Main, GlobalsV, GR_Music;
 
 { @routine $515654 TfAbout_InitializeLayout }
 procedure TfAbout.InitializeLayout;

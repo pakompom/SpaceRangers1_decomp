@@ -2,6 +2,7 @@ unit fPlanetQuest;
 // Unit bracket (inferred): CODE 0x0053D224..0x0054356F; inclusive evidence, not full bounds.
 interface
 uses GI_MessageLoop, aArtifact, EC_Buf, Types, aRanger, aQuestCalcParseClass, aQuestParameterDeltaClass, aQuestValueListClass;
+
 type
   TQuestParameterChanges = array[1..48] of TQuestParameterDelta;
   TQuestChoiceEvent = procedure of object;
@@ -9,6 +10,7 @@ type
     PathIndex: Integer; // @offset $00
     DisplayOrder: Integer; // @offset $04
     Enabled: Boolean; // @offset $08
+    Gap9: array[0..2] of Byte; { @offset 9 }
     Text: WideString; // @offset $0C
   end;
   ATAnswer = array of TAnswer;
@@ -16,6 +18,7 @@ type
   SituationDescriptionText = record // @size $08
     Text: WideString; // @offset $00
     Pending: Boolean; // @offset $04
+    Gap5: array[0..2] of Byte; { @offset 5 }
   end;
   TfPlanetQuest = class(TMessageLoopGI) // @size $1D518C
   public
@@ -25,13 +28,14 @@ type
     CurrentDate: WideString; // @offset $BC
     ChoiceCallbacks: array[0..50] of TQuestChoiceEvent; // @offset $C0
     ChoicePathIndexes: array[0..50] of Integer; // @offset $258
-    procedure ContinueAlongPath(PathIndex, AutomaticStepCount: Integer); // @addr $540BE0
+    procedure ContinueAlongPath(PathIndex: Integer; AutomaticStepCount: Integer); // @addr $540BE0
     function SelectWeightedPath(Choices: ATAnswer; Count: Integer): TAnswer; // @addr $53E670
     function BuildPathChoices(SkipPathChoiceRefresh: Boolean): Integer; // @addr $540D90 Success action is added even when path-choice refresh is skipped.
     procedure AdvanceQuest(AutomaticStepCount: Integer); // @addr $54162C
     procedure SelectQuestPicture; // @addr $53D7A4
     procedure StartLoadedQuest; // @addr $53FD3C
     procedure OnOpen; override; // @addr $542578
+  public
     ChoiceEnabled: array[0..50] of Boolean; // @offset $324
     Quest: TQuestGameContent; // @offset $358
     DaysElapsed: Integer; // @offset $35C
@@ -45,18 +49,19 @@ type
     LastPathIndex: Integer; // @offset $520
     Description: SituationDescriptionText; // @offset $524 Native managed-record descriptor $53D24C.
     UnresolvedFlag52C: Boolean; // @offset $52C
-    RemainingPathVisits: array[1..400, 1..1200] of Integer; // @offset $530 Native row stride is 4800 bytes.
+    RemainingPathVisits: array[1..400] of array[1..1200] of Integer; // @offset $530 Native row stride is 4800 bytes.
     MoneyLimitComplement: Cardinal; // @offset $1D5130
     NextChoiceTop: Integer; // @offset $1D5134
     ChoiceCount: Integer; // @offset $1D5138
     VisibleChoiceCallbacks: array[0..8] of TQuestChoiceEvent; // @offset $1D5140
     WaitFinished: Boolean; // @offset $1D5188
     WaitingForContinuation: Boolean; // @offset $1D5189
-    function CheckPathFailure(Index: Integer; var Values, PreviousValues: TQuestParameterValues): Boolean; // @addr $53DF28
-    function CheckPathSuccess(Index: Integer; var Values, PreviousValues: TQuestParameterValues): Boolean; // @addr $53E05C
-    function CheckLocationFailure(Index: Integer; var Values, PreviousValues: TQuestParameterValues): Boolean; // @addr $53E1C8
-    function CheckLocationSuccess(Index: Integer; var Values, PreviousValues: TQuestParameterValues): Boolean; // @addr $53E31C
-    function HasAvailablePath(LocationIndex, ParameterIndex: Integer; var Values: TQuestParameterValues): Boolean; // @addr $53E164
+    Gap1D518A: array[0..1] of Byte; { @offset 1921418 }
+    function CheckPathFailure(Index: Integer; var Values: TQuestParameterValues; var PreviousValues: TQuestParameterValues): Boolean; // @addr $53DF28
+    function CheckPathSuccess(Index: Integer; var Values: TQuestParameterValues; var PreviousValues: TQuestParameterValues): Boolean; // @addr $53E05C
+    function CheckLocationFailure(Index: Integer; var Values: TQuestParameterValues; var PreviousValues: TQuestParameterValues): Boolean; // @addr $53E1C8
+    function CheckLocationSuccess(Index: Integer; var Values: TQuestParameterValues; var PreviousValues: TQuestParameterValues): Boolean; // @addr $53E31C
+    function HasAvailablePath(LocationIndex: Integer; ParameterIndex: Integer; var Values: TQuestParameterValues): Boolean; // @addr $53E164
     function CheckPathConditions(var Values: TQuestParameterValues; PathIndex: Integer): Boolean; // @addr $53E41C
     procedure ApplyParameterVisibility(Changes: TQuestParameterChanges); // @addr $53E954 @ida "void __usercall $name(TfPlanetQuest *Self@<eax>, TQuestParameterChanges *Changes@<edx>);"
     procedure ApplyParameterChanges(var Values: TQuestParameterValues; var Changes: TQuestParameterChanges); // @addr $53E9A4
@@ -64,7 +69,7 @@ type
     function HasNoOutgoingPaths(LocationIndex: Integer): Boolean; // @addr $53EC5C
     function MatchesValueList(Value: Integer; List: TValuesList): Boolean; // @addr $53E5A4
     function MatchesMultipleList(Value: Integer; List: TValuesList): Boolean; // @addr $53E5FC
-    function MatchesRequiredBits(Value, RequiredBits: Integer): Boolean; // @addr $53E928
+    function MatchesRequiredBits(Value: Integer; RequiredBits: Integer): Boolean; // @addr $53E928
     procedure StartQuestLoop; // @addr $53DAC8
     procedure SetPendingText(Text: WideString); // @addr $53D358
     procedure RefreshMessageText; // @addr $53D438
@@ -88,7 +93,7 @@ type
     procedure RequestExit(Sender: TObjectGI); // @addr $54336C
     procedure QuestKeyDown(Sender: TObjectGI; Key: Cardinal); // @addr $54342C
     procedure SelectMusic; override; // @addr $543470
-    procedure SetNamedLabelText(Name, Text: WideString); // @addr $541C70
+    procedure SetNamedLabelText(Name: WideString; Text: WideString); // @addr $541C70
     procedure ClearChoices; // @addr $541CE4
     procedure ChoiceMouseEnter(Sender: TObjectGI); // @addr $542178
     procedure ChoiceMouseLeave(Sender: TObjectGI); // @addr $5421A4
@@ -156,7 +161,7 @@ type
 implementation
 // @unit-initialization $543568
 // @unit-finalization $543538
-uses EC_CacheBuf, EC_Cache, EC_Buf, EC_Expression, SysUtils, GR_Main, Globals, GlobalsV, aGalaxy, aPlayer, aPlanet, aConst, aMyFunction, EC_Str, GI_GraphBuf, GI_Main, GI_MessageBox, GR_Music, Windows, GI_PanelScrollBar, GI_Label, Classes, GI_GraphButton, GI_Panel, aRanger, Math, aArtifactPathClass, aItem, fSaveManager, fScore, fHangar, ThreadCalc, aCalc;
+uses aQuestParameterClass, EC_CacheBuf, EC_Cache, EC_Expression, SysUtils, GR_Main, Globals, GlobalsV, aGalaxy, aPlayer, aPlanet, aConst, aMyFunction, EC_Str, GI_GraphBuf, GI_Main, GI_MessageBox, GR_Music, Windows, GI_PanelScrollBar, GI_Label, Classes, GI_GraphButton, GI_Panel, Math, aArtifactPathClass, aItem, fSaveManager, fScore, fHangar, ThreadCalc, aCalc;
 var
   ActiveGovernmentQuest: PQuest; // @addr $61CFA4 Direct assignment in OnOpen; consumed by quest outcomes.
 

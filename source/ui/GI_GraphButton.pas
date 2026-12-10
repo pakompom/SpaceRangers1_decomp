@@ -40,7 +40,7 @@ type
     // Color order: normal, normal-active, down, down-active, disabled, disabled-active.
     ImageAutoUpdateFlags: Cardinal; // @offset $18C
     UpOnlyDown: Boolean; // @offset $190
-
+    Gap191: array[0..2] of Byte; { @offset 401 }
     procedure Clear; override; // @addr $4847A0
     procedure SetSize(Size: TPoint); override; // @addr $4852E8
     procedure SetOrigin(Origin: TPoint); override; // @addr $485310

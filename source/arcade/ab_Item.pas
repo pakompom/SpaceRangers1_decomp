@@ -26,7 +26,7 @@ type
   end;
 
 procedure ab_Item_Update; // @addr $509A44
-procedure ab_Item_Drop(Origin: TabObject; Item: TItem; MinDistance, MaxDistance: Integer); // @addr $509E08
+procedure ab_Item_Drop(Origin: TabObject; Item: TItem; MinDistance: Integer; MaxDistance: Integer); // @addr $509E08
 function ab_Item_FindNearestBonus(Origin: PabZone): TabItem; // @addr $509EFC
 function ab_Item_FindBonusRoute(Origin: PabZone; var Zone: PabZone): TabItem; // @addr $509FA4
 function ab_Item_FindRepairRoute(Origin: PabZone; var Zone: PabZone): TabItem; // @addr $50A08C
@@ -36,7 +36,7 @@ implementation
 // @unit-initialization $50A174
 // @unit-finalization $50A144
 
-uses Windows, Classes, SysUtils, EC_Struct, GI_Tail, ab_Global, SE_Process, ab_MainForm, ab_ShipAI, aMyFunction, ab_Ship, GR_Main, GR_Sound, Globals, GlobalsV;
+uses aConst, aPlayer, Windows, Classes, SysUtils, EC_Struct, GI_Tail, ab_Global, SE_Process, ab_MainForm, ab_ShipAI, aMyFunction, ab_Ship, GR_Main, GR_Sound, Globals, GlobalsV;
 
 { @routine $50962C TabItem_Create }
 constructor TabItem.Create;

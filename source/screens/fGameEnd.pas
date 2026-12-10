@@ -3,6 +3,7 @@ unit fGameEnd;
 // Victory texts depend on the mother ship and ScenarioState.
 interface
 uses GI_MessageLoop;
+
 type
   TfGameEnd = class(TMessageLoopGI) // @size $C0
   public
@@ -18,11 +19,11 @@ type
     procedure MainPanelKeyDown(Sender: TObjectGI; Key: Cardinal); // @addr $543D90
     procedure SelectMusic; override; // @addr $543DD8
   end;
+
 implementation
 // @unit-initialization $543E54
 // @unit-finalization $543E24
-uses Classes, Windows, EC_Struct, GR_Main, GR_Music, GI_Main, GI_GraphBuf, GI_GraphButton,
-  GI_Label, Globals, GlobalsV, aShip, aPlayer, aPlanet, aGalaxy, aKling, aMyFunction, fScore;
+uses aConst, Classes, Windows, EC_Struct, GR_Main, GR_Music, GI_Main, GI_GraphBuf, GI_GraphButton, GI_Label, Globals, GlobalsV, aShip, aPlayer, aPlanet, aGalaxy, aKling, aMyFunction, fScore;
 
 { @routine $5435F8 TfGameEnd_InitializeLayout }
 procedure TfGameEnd.InitializeLayout;
