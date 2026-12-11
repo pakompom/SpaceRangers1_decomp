@@ -34,8 +34,6 @@ executable against the original SHA-256.
 
 See also:
 
-- [pasmatch](https://github.com/pakompom/pasmatch) - the shared Pascal compilation and matching tools.
-- [Cossacks3_decomp](https://github.com/pakompom/Cossacks3_decomp) - recovered Delphi and Free Pascal source for Cossacks 3.
 - [okgf](https://github.com/pakompom/okgf) - a portable C reimplementation of
   `okgf.dll`, with support for Space Rangers 1.
 - [SpaceRangersHD_decomp](https://github.com/pakompom/SpaceRangersHD_decomp) -
